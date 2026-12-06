@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0e17">
+<title>Work Dashboard</title>
+<meta name="description" content="A simple work planner: tasks, deadlines, hours logged, and a weekly view of where your time went.">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<style>
+/* nav used by the dark pages */
+.site-header{position:sticky;top:0;z-index:80;border-bottom:1px solid rgba(0,0,0,.06);background:#fff}
+.navigation{display:flex;align-items:center;justify-content:space-between;width:min(1040px,calc(100% - 48px));min-height:54px;margin:0 auto}
+.navigation .brand{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:15px;color:#1d1d1f;text-decoration:none;letter-spacing:-.01em}
+.navigation .brand .mark{width:22px;height:22px;border-radius:6px;background:#06c;color:#fff;font-size:12px;display:inline-flex;align-items:center;justify-content:center;font-weight:800}
+.nav-links{display:flex;align-items:center;gap:22px;font-size:13px}
+.nav-links a{color:#1d1d1f;opacity:.78;text-decoration:none;white-space:nowrap}
+.nav-links a:hover{opacity:1}
+.nav-links .menu-item{position:relative}
+.nav-links .menu-trigger{background:none;border:0;font:inherit;font-size:13px;color:#1d1d1f;opacity:.78;cursor:pointer;padding:0;padding:6px 2px}
+.nav-links .menu-trigger:hover,.nav-links .menu-item.open .menu-trigger{opacity:1}
+.mega{position:absolute;top:100%;left:50%;transform:translateX(-50%) translateY(4px);padding-top:18px;
+  display:flex;gap:34px;padding:18px 22px;min-width:300px;background:#fff;
+  border:1px solid rgba(0,0,0,.08);border-radius:16px;box-shadow:0 18px 40px rgba(0,0,0,.12);
+  opacity:0;visibility:hidden;transition:opacity .16s ease,transform .16s ease;z-index:90}
+.menu-item.open .mega{opacity:1;visibility:visible;transform:translateX(-50%) translateY(6px)}
+.mega-col{display:flex;flex-direction:column;gap:8px;min-width:140px}
+.mega-col h4{margin:0 0 2px;font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;color:#9a9aa0;font-weight:700}
+.mega-col a{font-size:13.5px;color:#1d1d1f;opacity:.82;text-decoration:none;white-space:nowrap}
+.mega-col a:hover{opacity:1}
+.nav-links .account-nav-link{padding:6px 13px;border:1px solid rgba(0,102,204,.32);border-radius:999px;background:#eef6ff;color:#06c!important;font-weight:600;opacity:1}
+.nav-links .account-signup-link{margin-left:-12px;background:#06c;color:#fff!important;border-color:#06c}
+
+</style>
+<style>
+:root{
+  --bg:#0b0e17; --card:#151a27; --card2:#1c2333; --line:#252d3f;
+  --text:#e8ecf5; --muted:#8b96ad; --accent:#5b8cff; --green:#34d399;
+  --warn:#fbbf24; --danger:#f87171; --radius:18px; color-scheme:dark;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:radial-gradient(1100px 520px at 50% -12%, #1b2745 0%, #0b0e17 58%) no-repeat, var(--bg);
+  background-attachment:fixed; color:var(--text); font-size:15px; line-height:1.5;
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;min-height:100dvh;
+}
+.app{max-width:560px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column}
+.topbar{position:sticky;top:0;z-index:40;padding:14px 18px 10px;
+  background:linear-gradient(to bottom, rgba(11,14,23,.96) 55%, rgba(11,14,23,0));
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);}
+.topbar h1{margin:0;font-size:17px;font-weight:700;display:flex;align-items:center;gap:8px}
+.topbar h1 span{font-weight:400;font-size:12px;color:var(--muted)}
+main{flex:1;padding:6px 16px 104px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+.card+.card{margin-top:12px}
+.muted{color:var(--muted)} .tiny{font-size:12px}
+.h2{font-size:14px;font-weight:700;margin:0 0 12px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.h2 em{font-style:normal;font-weight:400;font-size:12px;color:var(--muted)}
+.row{display:flex;align-items:center;gap:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line);
+  background:var(--card2);color:var(--text);border-radius:14px;padding:12px 18px;font:inherit;font-size:15px;
+  font-weight:600;cursor:pointer;min-height:46px;transition:transform .08s}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:linear-gradient(180deg,#6b95ff,#4a7bf0);border-color:transparent;color:#fff}
+.btn-sm{min-height:38px;padding:8px 14px;font-size:13px;border-radius:11px}
+.btn-ghost{background:transparent}
+.btn-danger{color:#ffb4b4;border-color:rgba(248,113,113,.35);background:rgba(248,113,113,.08)}
+.btn-wide{width:100%}
+input,textarea,select{width:100%;background:var(--card2);border:1px solid var(--line);color:var(--text);
+  border-radius:12px;padding:12px 14px;font:inherit;font-size:16px;outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(91,140,255,.16)}
+label.field{display:block;margin-bottom:12px}
+label.field>span{display:block;font-size:12.5px;color:var(--muted);margin-bottom:6px;font-weight:600}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:9px 15px;border-radius:999px;background:var(--card2);
+  border:1px solid var(--line);color:var(--muted);font-size:13.5px;font-weight:600;white-space:nowrap;cursor:pointer;min-height:40px;font:inherit}
+.chip.on{background:rgba(91,140,255,.16);border-color:rgba(91,140,255,.55);color:#cddaff}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.tag{display:inline-block;padding:3px 9px;border-radius:7px;font-size:11.5px;font-weight:700;background:rgba(91,140,255,.14);color:#a9c1ff}
+.badge{display:inline-block;padding:3px 9px;border-radius:8px;font-size:11.5px;font-weight:700}
+.badge.due{background:rgba(251,191,36,.15);color:var(--warn)}
+.badge.late{background:rgba(248,113,113,.15);color:var(--danger)}
+.badge.ok{background:rgba(52,211,153,.13);color:var(--green)}
+.stats3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.stat{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:11px 8px;text-align:center}
+.stat b{display:block;font-size:17px} .stat span{font-size:11px;color:var(--muted)}
+.task{display:flex;gap:11px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line)}
+.task:last-child{border-bottom:0;padding-bottom:0}
+.check{width:22px;height:22px;border-radius:7px;border:1.6px solid var(--line);flex:none;margin-top:2px;
+  cursor:pointer;display:grid;place-items:center;color:transparent;font-size:13px;background:var(--card2)}
+.check.done{background:var(--green);border-color:var(--green);color:#0b2a1f}
+.task .grow{flex:1;min-width:0}
+.task .t{font-size:14.5px;font-weight:600;word-break:break-word}
+.task.done .t{text-decoration:line-through;color:var(--muted)}
+.task .meta{display:flex;gap:8px;align-items:center;margin-top:5px;flex-wrap:wrap}
+.icon-btn{border:0;background:transparent;color:var(--muted);font-size:19px;padding:8px;border-radius:10px;cursor:pointer}
+.pri{width:7px;height:7px;border-radius:50%;display:inline-block}
+.chart{width:100%;height:auto;display:block}
+.subbar{margin-top:11px}
+.subbar .lab{display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:5px}
+.subbar .track{height:8px;border-radius:99px;background:#1b2131;overflow:hidden}
+.subbar .fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#6b95ff,#8f6bff)}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;justify-content:center;
+  padding:0 10px calc(10px + env(safe-area-inset-bottom));
+  background:linear-gradient(to top, rgba(11,14,23,.98) 55%, rgba(11,14,23,0));}
+.tabbar-inner{width:100%;max-width:560px;display:grid;grid-template-columns:repeat(5,1fr);gap:2px;
+  background:rgba(21,26,39,.94);border:1px solid var(--line);border-radius:19px;padding:6px;
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);}
+.tab{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 0;border:0;
+  border-radius:14px;background:none;color:var(--muted);font:inherit;font-size:10.5px;font-weight:600;cursor:pointer}
+.tab svg{width:20px;height:20px}
+.tab.active{color:#fff;background:linear-gradient(180deg,rgba(91,140,255,.24),rgba(91,140,255,.07));
+  box-shadow:inset 0 0 0 1px rgba(91,140,255,.38)}
+.modal-wrap{position:fixed;inset:0;z-index:100;display:none;align-items:flex-end;justify-content:center;
+  background:rgba(0,0,0,.62);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.modal-wrap.open{display:flex}
+.modal{width:100%;max-width:560px;max-height:90dvh;overflow-y:auto;background:var(--card);
+  border:1px solid var(--line);border-radius:22px 22px 0 0;padding:20px 18px calc(22px + env(safe-area-inset-bottom))}
+.modal h3{margin:0 0 16px;font-size:16px;display:flex;justify-content:space-between;align-items:center}
+.modal-close{border:0;background:var(--card2);color:var(--muted);width:32px;height:32px;border-radius:50%;
+  font-size:17px;cursor:pointer;line-height:1}
+#toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translate(-50%,12px);
+  background:rgba(35,44,62,.97);border:1px solid var(--line);padding:11px 18px;border-radius:13px;
+  font-size:13.5px;font-weight:600;z-index:200;opacity:0;pointer-events:none;transition:.2s;max-width:88vw}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+.empty{text-align:center;padding:26px 10px;color:var(--muted);font-size:13.5px;line-height:1.8}
+.sep{height:1px;background:var(--line);margin:14px 0}
+.back{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);text-decoration:none}
+</style>
+</head>
+<body>
+<header class="site-header">
+  <nav class="navigation">
+    <a class="brand" href="../index.html"><span class="mark">M</span>Milo</a>
+    <div class="nav-links">
+      <div class="menu-item">
+        <button type="button" class="menu-trigger">Study</button>
+        <div class="mega">
+          <div class="mega-col">
+            <h4>Study</h4>
+            <a href="../study/">Dashboard</a>
+            <a href="../timer/">Focus timer</a>
+            <a href="../mistakes/">Mistakes</a>
+            <a href="../stats/">Progress</a>
+          </div>
+          <div class="mega-col">
+            <h4>Work</h4>
+            <a href="../study/?mode=work">Work dashboard</a>
+          </div>
+        </div>
+      </div>
+      <div class="menu-item">
+        <button type="button" class="menu-trigger">Play</button>
+        <div class="mega">
+          <div class="mega-col">
+            <h4>Play</h4>
+            <a href="../games/">Games</a>
+            <a href="../plant/">Plant</a>
+            <a href="../cursor/">Cursor particles</a>
+          </div>
+          <div class="mega-col">
+            <h4>Mochi</h4>
+            <a href="../desktop/">Download</a>
+            <a href="../guide/">指南 Guide</a>
+          </div>
+        </div>
+      </div>
+      <a href="../market/">Market</a>
+      <a href="../games/">Games</a>
+      <a href="../about.html">About us</a>
+      <a href="mailto:milo.shao@hotmail.com">Contact</a>
+      <a class="account-nav-link" href="../study/">Sign in</a>
+      <a class="account-nav-link account-signup-link" href="../desktop/">Get Mochi</a>
+    </div>
+  </nav>
+</header>
+<div class="app">
+  <header class="topbar">
+    <h1>Work Dashboard <span id="todayLabel"></span></h1>
+  </header>
+  <main id="view"></main>
+  <nav class="tabbar">
+    <div class="tabbar-inner">
+      <button class="tab" data-tab="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Today</button>
+      <button class="tab" data-tab="tasks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h9M4 12h9M4 18h6"/><path d="M16 5l2 2 3.5-3.5M16 13l2 2 3.5-3.5"/></svg>Tasks</button>
+      <button class="tab" data-tab="time"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 1.8"/></svg>Hours</button>
+      <button class="tab" data-tab="stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Stats</button>
+      <button class="tab" data-tab="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="2.4" fill="#151a27"/><circle cx="15" cy="12" r="2.4" fill="#151a27"/><circle cx="8" cy="17" r="2.4" fill="#151a27"/></svg>Settings</button>
+    </div>
+  </nav>
+</div>
+<div class="modal-wrap" id="modalWrap"><div class="modal" id="modal"></div></div>
+<div id="toast"></div>
+
+<script>
+"use strict";
+var KEY = "work_dash_v1";
+var DEFAULTS = { dailyGoalH: 6, projects: ["Client work", "Internal", "Admin", "Personal"] };
+
+var S = load();
+var tab = "today";
+var taskFilter = "open";
+
+var $ = function (s, r) { return (r || document).querySelector(s); };
+var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+var uid = function () { return Math.random().toString(36).slice(2, 9) + Date.now().toString(36); };
+var pad = function (n) { return String(n).padStart(2, "0"); };
+var dayKey = function (d) { d = d || new Date(); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); };
+var today = function () { return dayKey(); };
+var addDays = function (k, n) { var p = k.split("-").map(Number); var d = new Date(p[0], p[1] - 1, p[2]); d.setDate(d.getDate() + n); return dayKey(d); };
+var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]; }); };
+var fmtH = function (h) { h = Math.round(h * 10) / 10; return h + " h"; };
+var WEEK = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+var dateLabel = function () { var d = new Date(); return WEEK[d.getDay()] + ", " + (d.getMonth() + 1) + "/" + d.getDate(); };
+
+function defaults() { return JSON.parse(JSON.stringify({ settings: DEFAULTS, tasks: [], logs: [] })); }
+function load() {
+  try { var o = JSON.parse(localStorage.getItem(KEY) || "null"); if (o && o.settings) return o; } catch (e) {}
+  return defaults();
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast("Storage full"); } }
+function toast(t) { var el = $("#toast"); if (!el) return; el.textContent = t; el.classList.add("show"); clearTimeout(toast._t); toast._t = setTimeout(function () { el.classList.remove("show"); }, 1800); }
+
+/* ---------- helpers ---------- */
+function openTasks() { return S.tasks.filter(function (t) { return !t.done; }); }
+function dueToday() { var d = today(); return openTasks().filter(function (t) { return t.due && t.due <= d; }); }
+function overdue() { var d = today(); return openTasks().filter(function (t) { return t.due && t.due < d; }); }
+function hoursOn(day) { return S.logs.filter(function (l) { return dayKey(new Date(l.ts)) === day; }).reduce(function (a, l) { return a + l.hours; }, 0); }
+function hoursRange(from, to) { return S.logs.filter(function (l) { var k = dayKey(new Date(l.ts)); return k >= from && k <= to; }).reduce(function (a, l) { return a + l.hours; }, 0); }
+function weekHours() { return hoursRange(addDays(today(), -6), today()); }
+function priColor(p) { return p === 1 ? "#f87171" : p === 2 ? "#fbbf24" : "#34d399"; }
+function priName(p) { return p === 1 ? "High" : p === 2 ? "Medium" : "Low"; }
+function projColor(n) { var pal = ["#5b8cff", "#34d399", "#fbbf24", "#f472b6", "#a78bfa", "#22d3ee", "#f97316", "#94a3b8"]; var h = 0; for (var i = 0; i < String(n).length; i++) h = (h * 31 + String(n).charCodeAt(i)) >>> 0; return pal[h % pal.length]; }
+
+/* ---------- views ---------- */
+function viewToday() {
+  var t = today();
+  var open = openTasks();
+  var due = open.filter(function (x) { return x.due && x.due <= t; });
+  var doneToday = S.tasks.filter(function (x) { return x.done && x.doneAt && dayKey(new Date(x.doneAt)) === t; }).length;
+  var goal = Math.max(1, S.settings.dailyGoalH);
+  var h = hoursOn(t);
+  var pct = Math.min(1, h / goal);
+  var C = 2 * Math.PI * 44;
+  var list = due.concat(open.filter(function (x) { return !x.due || x.due > t; })).slice(0, 6);
+
+  return `
+  <section class="card">
+    <div class="row" style="gap:18px">
+      <div style="position:relative;width:104px;height:104px;flex:none">
+        <svg viewBox="0 0 100 100" width="104" height="104" style="transform:rotate(-90deg)">
+          <circle cx="50" cy="50" r="44" fill="none" stroke="#1e2536" stroke-width="9"/>
+          <circle cx="50" cy="50" r="44" fill="none" stroke="url(#g)" stroke-width="9" stroke-linecap="round"
+            stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - pct)}"/>
+          <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#6b95ff"/><stop offset="100%" stop-color="#34d399"/>
+          </linearGradient></defs>
+        </svg>
+        <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center">
+          <div style="font-size:19px;font-weight:800">${Math.round(pct * 100)}%</div>
+          <div class="tiny muted">today</div>
+        </div>
+      </div>
+      <div style="flex:1;min-width:0">
+        <div style="font-size:19px;font-weight:800">${greeting()}</div>
+        <div class="tiny muted" style="margin-top:4px">${fmtH(h)} tracked / ${goal} h goal</div>
+        <div class="row" style="margin-top:12px">
+          <button class="btn btn-primary btn-sm" data-act="new-task" style="flex:1">+ New task</button>
+          <button class="btn btn-sm" data-act="log-hours" style="flex:1">Log hours</button>
+        </div>
+      </div>
+    </div>
+    <div class="stats3">
+      <div class="stat"><b>${fmtH(weekHours())}</b><span>Last 7 days</span></div>
+      <div class="stat"><b>${open.length}</b><span>Open tasks</span></div>
+      <div class="stat"><b style="color:${overdue().length ? "var(--danger)" : "inherit"}">${overdue().length}</b><span>Overdue</span></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="h2">Today's list <em>${due.length} due · ${doneToday} done</em></div>
+    ${list.length ? list.map(taskRow).join("") : '<div class="empty">Nothing on the list.<br><span class="tiny">Press “+ New task”.</span></div>'}
+  </section>`;
+}
+
+function greeting() {
+  var h = new Date().getHours();
+  if (h < 6) return "Late night";
+  if (h < 12) return "Good morning";
+  if (h < 18) return "Good afternoon";
+  return "Good evening";
+}
+
+function taskRow(t) {
+  var late = t.due && t.due < today() && !t.done;
+  var dueBadge = t.due ? (late ? '<span class="badge late">' + t.due.slice(5) + ' late</span>' : (t.due === today() ? '<span class="badge due">Today</span>' : '<span class="badge ok">' + t.due.slice(5) + "</span>")) : "";
+  return `<div class="task ${t.done ? "done" : ""}">
+    <button class="check ${t.done ? "done" : ""}" data-act="toggle-task" data-id="${t.id}">✓</button>
+    <div class="grow">
+      <div class="t">${esc(t.title)}</div>
+      <div class="meta">
+        <span class="pri" style="background:${priColor(t.priority)}" title="${priName(t.priority)}"></span>
+        ${t.project ? '<span class="tag" style="background:' + projColor(t.project) + '22;color:' + projColor(t.project) + '">' + esc(t.project) + "</span>" : ""}
+        ${dueBadge}
+      </div>
+    </div>
+    <button class="icon-btn" data-act="del-task" data-id="${t.id}">×</button>
+  </div>`;
+}
+
+function viewTasks() {
+  var t = today();
+  var list = S.tasks.slice().sort(function (a, b) {
+    if (a.done !== b.done) return a.done ? 1 : -1;
+    var ad = a.due || "9999", bd = b.due || "9999";
+    if (ad !== bd) return ad < bd ? -1 : 1;
+    return a.priority - b.priority;
+  });
+  if (taskFilter === "open") list = list.filter(function (x) { return !x.done; });
+  else if (taskFilter === "today") list = list.filter(function (x) { return !x.done && x.due && x.due <= t; });
+  else if (taskFilter === "late") list = list.filter(function (x) { return !x.done && x.due && x.due < t; });
+  else if (taskFilter === "done") list = list.filter(function (x) { return x.done; });
+
+  return `
+  <section class="card" style="display:flex;gap:10px;align-items:center">
+    <div style="flex:1">
+      <div style="font-size:17px;font-weight:800">${openTasks().length} open</div>
+      <div class="tiny muted">${S.tasks.filter(function (x) { return x.done; }).length} finished all time</div>
+    </div>
+    <button class="btn btn-primary btn-sm" data-act="new-task">+ New</button>
+  </section>
+
+  <div class="chips" style="margin:14px 0 12px">
+    ${[["open", "Open"], ["today", "Due today"], ["late", "Overdue"], ["done", "Done"], ["all", "All"]].map(function (f) {
+      return '<button class="chip ' + (taskFilter === f[0] ? "on" : "") + '" data-act="filter" data-f="' + f[0] + '">' + f[1] + "</button>";
+    }).join("")}
+  </div>
+
+  <section class="card">
+    ${list.length ? list.map(taskRow).join("") : '<div class="empty">Nothing here.</div>'}
+  </section>`;
+}
+
+function viewTime() {
+  var t = today();
+  var todays = S.logs.filter(function (l) { return dayKey(new Date(l.ts)) === t; }).sort(function (a, b) { return b.ts - a.ts; });
+  var total = todays.reduce(function (a, l) { return a + l.hours; }, 0);
+
+  return `
+  <section class="card">
+    <div class="h2">Log hours <em>${fmtH(total)} today</em></div>
+    <div class="row" style="gap:8px">
+      <select id="logProject" style="flex:1">${S.settings.projects.map(function (p) { return '<option>' + esc(p) + "</option>"; }).join("")}</select>
+      <input id="logHours" type="number" inputmode="decimal" min="0.25" step="0.25" placeholder="h" style="width:86px;text-align:center">
+      <button class="btn btn-sm btn-primary" data-act="add-log">Add</button>
+    </div>
+    <input id="logNote" placeholder="What did you work on? (optional)" style="margin-top:8px;font-size:14px">
+  </section>
+
+  <section class="card">
+    <div class="h2">Today <em>${todays.length} entries</em></div>
+    ${todays.length ? todays.map(function (l) {
+      return `<div class="row" style="padding:10px 0;border-bottom:1px solid var(--line)">
+        <span class="tag" style="background:${projColor(l.project)}22;color:${projColor(l.project)}">${esc(l.project)}</span>
+        <div style="flex:1;min-width:0">
+          <div style="font-size:14px;font-weight:600">${fmtH(l.hours)}</div>
+          <div class="tiny muted">${new Date(l.ts).toTimeString().slice(0, 5)}${l.note ? " · " + esc(l.note) : ""}</div>
+        </div>
+        <button class="icon-btn" data-act="del-log" data-id="${l.id}">×</button>
+      </div>`;
+    }).join("") : '<div class="empty">No hours logged today.</div>'}
+  </section>`;
+}
+
+function viewStats() {
+  var days = [];
+  for (var i = 6; i >= 0; i--) { var k = addDays(today(), -i); days.push({ k: k, h: hoursOn(k), label: WEEK[new Date(k + "T00:00:00").getDay()] }); }
+  var max = Math.max(1, Math.max.apply(null, days.map(function (d) { return d.h; })));
+  var W = 340, H = 150, padB = 26, padT = 16;
+  var bw = (W - 12) / days.length;
+  var bars = "";
+  days.forEach(function (d, i) {
+    var bh = (d.h / max) * (H - padB - padT);
+    var x = 6 + i * bw + bw * 0.2, w = bw * 0.6, y = H - padB - bh;
+    bars += '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + Math.max(bh, 3).toFixed(1) + '" rx="5" fill="url(#bg)" opacity="' + (d.h ? 1 : .22) + '"/>';
+    bars += '<text x="' + (x + w / 2).toFixed(1) + '" y="' + (H - 9) + '" text-anchor="middle" font-size="10" fill="#8b96ad">' + d.label + "</text>";
+    if (d.h) bars += '<text x="' + (x + w / 2).toFixed(1) + '" y="' + (y - 6).toFixed(1) + '" text-anchor="middle" font-size="9.5" fill="#c9d3e6">' + d.h.toFixed(1) + "</text>";
+  });
+
+  var byProj = {};
+  S.logs.filter(function (l) { return dayKey(new Date(l.ts)) >= addDays(today(), -29); }).forEach(function (l) {
+    byProj[l.project] = (byProj[l.project] || 0) + l.hours;
+  });
+  var rows = Object.keys(byProj).map(function (k) { return [k, byProj[k]]; }).sort(function (a, b) { return b[1] - a[1]; });
+  var pmax = Math.max(1, Math.max.apply(null, rows.map(function (r) { return r[1]; }).concat([0])));
+
+  return `
+  <section class="card">
+    <div class="h2">Last 7 days <em>${fmtH(days.reduce(function (a, d) { return a + d.h; }, 0))}</em></div>
+    <svg class="chart" viewBox="0 0 ${W} ${H}">
+      <defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#7fa4ff"/><stop offset="100%" stop-color="#4a7bf0"/>
+      </linearGradient></defs>${bars}
+    </svg>
+  </section>
+
+  <section class="card">
+    <div class="h2">Where the time went <em>last 30 days</em></div>
+    ${rows.length ? rows.map(function (r) {
+      return '<div class="subbar"><div class="lab"><span>' + esc(r[0]) + '</span><span class="muted">' + fmtH(r[1]) + '</span></div>' +
+        '<div class="track"><div class="fill" style="width:' + Math.max(4, (r[1] / pmax) * 100).toFixed(1) + '%;background:linear-gradient(90deg,' + projColor(r[0]) + ',' + projColor(r[0]) + '99)"></div></div></div>';
+    }).join("") : '<div class="empty">No hours logged yet.</div>'}
+  </section>
+
+  <section class="card">
+    <div class="h2">Totals</div>
+    <div class="stats3" style="grid-template-columns:1fr 1fr">
+      <div class="stat" style="text-align:left;padding:14px"><b>${fmtH(S.logs.reduce(function (a, l) { return a + l.hours; }, 0))}</b><span>All time</span></div>
+      <div class="stat" style="text-align:left;padding:14px"><b>${S.tasks.filter(function (t) { return t.done; }).length}</b><span>Tasks done</span></div>
+      <div class="stat" style="text-align:left;padding:14px"><b>${openTasks().length}</b><span>Open</span></div>
+      <div class="stat" style="text-align:left;padding:14px"><b>${overdue().length}</b><span>Overdue</span></div>
+    </div>
+  </section>`;
+}
+
+function viewSettings() {
+  return `
+  <section class="card">
+    <div class="h2">Daily goal</div>
+    <div class="row"><input id="goal" type="number" min="1" max="16" step="0.5" value="${S.settings.dailyGoalH}" style="flex:1">
+      <span class="tiny muted">hours / day</span></div>
+  </section>
+
+  <section class="card">
+    <div class="h2">Projects <em>comma separated</em></div>
+    <textarea id="projects" rows="3" style="font-size:15px">${esc(S.settings.projects.join(", "))}</textarea>
+  </section>
+
+  <section class="card">
+    <div class="h2">Data</div>
+    <div class="row" style="gap:10px">
+      <button class="btn btn-sm" data-act="export" style="flex:1">Export</button>
+      <button class="btn btn-sm" data-act="import" style="flex:1">Import</button>
+    </div>
+    <input type="file" id="importFile" accept="application/json,.json" style="display:none">
+    <div class="sep"></div>
+    <button class="btn btn-sm btn-danger btn-wide" data-act="clear">Clear all data</button>
+    <div class="sep"></div>
+    <a class="back" href="../index.html">← Back to the website</a>
+  </section>`;
+}
+
+/* ---------- render ---------- */
+var VIEWS = { today: viewToday, tasks: viewTasks, time: viewTime, stats: viewStats, settings: viewSettings };
+
+function render() {
+  $("#view").innerHTML = VIEWS[tab]();
+  $("#todayLabel").textContent = dateLabel();
+  $$(".tab").forEach(function (b) { b.classList.toggle("active", b.dataset.tab === tab); });
+  window.scrollTo(0, 0);
+  if (tab === "settings") {
+    var g = $("#goal"), p = $("#projects");
+    if (g) g.addEventListener("change", function () { S.settings.dailyGoalH = Math.max(1, Math.min(16, Number(this.value) || 6)); save(); toast("Saved"); });
+    if (p) p.addEventListener("change", function () {
+      var list = this.value.split(/[,，、\n]+/).map(function (x) { return x.trim(); }).filter(Boolean);
+      if (list.length) { S.settings.projects = list; save(); toast("Saved"); }
+    });
+  }
+}
+
+/* ---------- modal ---------- */
+function openModal(html) { $("#modal").innerHTML = html; $("#modalWrap").classList.add("open"); }
+function closeModal() { $("#modalWrap").classList.remove("open"); }
+$("#modalWrap").addEventListener("click", function (e) { if (e.target.id === "modalWrap") closeModal(); });
+
+function newTaskModal() {
+  openModal(`<h3>New task <button class="modal-close" data-act="close">×</button></h3>
+    <form id="taskForm">
+      <label class="field"><span>What needs doing?</span>
+        <input name="title" required autocomplete="off" placeholder="e.g. Finish the Q4 report">
+      </label>
+      <label class="field"><span>Project</span>
+        <select name="project">${S.settings.projects.map(function (p) { return "<option>" + esc(p) + "</option>"; }).join("")}</select>
+      </label>
+      <label class="field"><span>Priority</span>
+        <select name="priority"><option value="1">High</option><option value="2" selected>Medium</option><option value="3">Low</option></select>
+      </label>
+      <label class="field"><span>Due date</span>
+        <input name="due" type="date" value="${today()}">
+      </label>
+      <button class="btn btn-primary btn-wide" type="submit">Add task</button>
+    </form>`);
+}
+
+function logModal() {
+  openModal(`<h3>Log hours <button class="modal-close" data-act="close">×</button></h3>
+    <form id="logForm">
+      <label class="field"><span>Project</span>
+        <select name="project">${S.settings.projects.map(function (p) { return "<option>" + esc(p) + "</option>"; }).join("")}</select>
+      </label>
+      <label class="field"><span>Hours</span>
+        <input name="hours" type="number" min="0.25" step="0.25" required placeholder="1.5">
+      </label>
+      <label class="field"><span>Note</span>
+        <input name="note" placeholder="optional">
+      </label>
+      <button class="btn btn-primary btn-wide" type="submit">Save</button>
+    </form>`);
+}
+
+/* ---------- events ---------- */
+document.addEventListener("click", function (e) {
+  var tabBtn = e.target.closest("[data-tab]");
+  if (tabBtn) { tab = tabBtn.dataset.tab; render(); return; }
+
+  var el = e.target.closest("[data-act]");
+  if (!el) return;
+  var act = el.dataset.act, id = el.dataset.id;
+
+  if (act === "new-task") return newTaskModal();
+  if (act === "log-hours") return logModal();
+  if (act === "close") return closeModal();
+  if (act === "filter") { taskFilter = el.dataset.f; return render(); }
+
+  if (act === "toggle-task") {
+    var t = S.tasks.find(function (x) { return x.id === id; });
+    if (!t) return;
+    t.done = !t.done;
+    t.doneAt = t.done ? Date.now() : 0;
+    save(); render();
+    return;
+  }
+  if (act === "del-task") {
+    if (!confirm("Delete this task?")) return;
+    S.tasks = S.tasks.filter(function (x) { return x.id !== id; });
+    save(); render(); return;
+  }
+  if (act === "add-log") {
+    var h = Number($("#logHours").value);
+    if (!h || h <= 0) return toast("Enter hours first");
+    S.logs.push({ id: uid(), project: $("#logProject").value, hours: h, note: $("#logNote").value.trim(), ts: Date.now() });
+    save(); render(); toast("Logged");
+    return;
+  }
+  if (act === "del-log") {
+    S.logs = S.logs.filter(function (x) { return x.id !== id; });
+    save(); render(); return;
+  }
+  if (act === "export") {
+    var blob = new Blob([JSON.stringify(S, null, 2)], { type: "application/json" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "work-backup-" + today() + ".json";
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+    return toast("Downloaded");
+  }
+  if (act === "import") return $("#importFile").click();
+  if (act === "clear") {
+    if (!confirm("Delete all tasks and hours?")) return;
+    S = defaults(); save(); render(); toast("Cleared");
+    return;
+  }
+});
+
+document.addEventListener("submit", function (e) {
+  var f = e.target;
+  if (f.id === "taskForm") {
+    e.preventDefault();
+    var fd = new FormData(f);
+    var title = String(fd.get("title") || "").trim();
+    if (!title) return toast("Give it a title");
+    S.tasks.push({
+      id: uid(), title: title, project: fd.get("project") || "",
+      priority: Number(fd.get("priority") || 2), due: fd.get("due") || "",
+      done: false, doneAt: 0, createdAt: Date.now()
+    });
+    save(); closeModal(); render(); toast("Added");
+  }
+  if (f.id === "logForm") {
+    e.preventDefault();
+    var fd2 = new FormData(f);
+    var hh = Number(fd2.get("hours"));
+    if (!hh || hh <= 0) return toast("Enter hours");
+    S.logs.push({ id: uid(), project: fd2.get("project") || "", hours: hh, note: String(fd2.get("note") || "").trim(), ts: Date.now() });
+    save(); closeModal(); render(); toast("Saved");
+  }
+});
+
+document.addEventListener("change", function (e) {
+  if (e.target.id !== "importFile") return;
+  var file = e.target.files && e.target.files[0];
+  e.target.value = "";
+  if (!file) return;
+  var r = new FileReader();
+  r.onload = function () {
+    try {
+      var data = JSON.parse(String(r.result));
+      if (!data || !data.settings) return toast("Not a valid backup");
+      if (!confirm("Replace all current data?")) return;
+      S = data; save(); render(); toast("Imported");
+    } catch (err) { toast("Could not read file"); }
+  };
+  r.readAsText(file);
+});
+
+document.addEventListener("keydown", function (e) {
+  if (e.key === "Escape") closeModal();
+});
+
+render();
+</script>
+<script>
+/* click to open, click outside to close */
+(function () {
+  "use strict";
+  document.addEventListener("click", function (e) {
+    var trigger = e.target.closest(".menu-trigger");
+    var items = document.querySelectorAll(".menu-item");
+    if (trigger) {
+      var item = trigger.parentElement;
+      var wasOpen = item.classList.contains("open");
+      Array.prototype.forEach.call(items, function (i) { i.classList.remove("open"); });
+      if (!wasOpen) item.classList.add("open");
+      e.stopPropagation();
+      return;
+    }
+    if (!e.target.closest(".mega")) {
+      Array.prototype.forEach.call(items, function (i) { i.classList.remove("open"); });
+    }
+  });
+})();
+
+</script>
+<footer class="site-footer" style="border-top:1px solid rgba(0,0,0,.07);margin-top:50px;padding:22px 0;font-size:12.5px;color:#8a8a90">
+  <div class="wrap" style="display:flex;gap:18px;flex-wrap:wrap;justify-content:center">
+    <a href="../index.html" style="color:inherit">Home</a>
+    <a href="../guide/" style="color:inherit">指南</a>
+    <a href="../admin/" style="color:inherit">Admin</a>
+    <a href="../terms.html" style="color:inherit">Terms</a>
+    <a href="../privacy.html" style="color:inherit">Privacy</a>
+    <span>© Milo</span>
+  </div>
+</footer>
+</body>
+</html>

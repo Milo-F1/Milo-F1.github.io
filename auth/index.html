@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Signing in…</title>
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<style>
+  body{margin:0;height:100vh;display:flex;align-items:center;justify-content:center;
+    font:15px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;background:#0b0b0f;color:#f2f2f5}
+  .box{text-align:center;max-width:390px;padding:30px}
+  .dot{width:34px;height:34px;border-radius:50%;border:3px solid rgba(255,255,255,.2);
+    border-top-color:#fff;margin:0 auto 18px;animation:spin .8s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  a{color:#8fb4ff}
+  .err{color:#ff9d9d;margin-top:10px;font-size:13px;line-height:1.6}
+</style></head>
+<body>
+<div class="box">
+  <div class="dot" id="spinner"></div>
+  <div id="msg">Signing you in…</div>
+  <div class="err" id="err"></div>
+  <p style="margin-top:18px"><a href="../index.html">Home</a></p>
+</div>
+<script src="../assets/supabase.js"></script>
+<script>
+(function () {
+  "use strict";
+  var URL_ = "https://zrjgbkdhtrnidzgyzkiv.supabase.co";
+  var KEY  = "sb_publishable_TJHNTfap3rSp0E8SLvmdqA_sx3FeRYm";
+
+  var params = new URLSearchParams(location.search);
+  var hash   = new URLSearchParams(location.hash.replace(/^#/, ""));
+  var next   = params.get("next") || "/study/";
+
+  var sb = window.supabase.createClient(URL_, KEY, {
+    auth: { detectSessionInUrl: true, persistSession: true }
+  });
+
+  function go() {
+    document.getElementById("msg").textContent = "Signed in. Taking you back…";
+    location.replace(next);
+  }
+  function fail(text) {
+    document.getElementById("spinner").style.display = "none";
+    document.getElementById("msg").textContent = "Could not finish signing in.";
+    document.getElementById("err").innerHTML = text || "";
+  }
+
+  // 1) 邮件里的错误（过期、已被使用）
+  var errDesc = hash.get("error_description") || params.get("error_description");
+  if (errDesc) { fail(decodeURIComponent(errDesc.replace(/\+/g, " "))); return; }
+
+  // 2) implicit 流程：token 在 #access_token=...
+  var at = hash.get("access_token");
+  var rt = hash.get("refresh_token");
+  if (at && rt) {
+    sb.auth.setSession({ access_token: at, refresh_token: rt }).then(function (r) {
+      if (r.error) fail(r.error.message); else go();
+    });
+    return;
+  }
+
+  // 3) pkce 流程：?code=...
+  var code = params.get("code");
+  if (code) {
+    sb.auth.exchangeCodeForSession(code).then(function (r) {
+      if (r.error) fail(r.error.message); else go();
+    });
+    return;
+  }
+
+  // 4) 兜底：等 session（可能已存在）
+  var tries = 0;
+  var iv = setInterval(function () {
+    sb.auth.getSession().then(function (r) {
+      if (r.data && r.data.session) { clearInterval(iv); go(); return; }
+      if (++tries > 12) {
+        clearInterval(iv);
+        fail("No session found. The link may have been used already or expired.<br>Go back and send a fresh one.");
+      }
+    });
+  }, 500);
+})();
+</script>
+</body></html>

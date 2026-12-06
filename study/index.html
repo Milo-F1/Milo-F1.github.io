@@ -1,0 +1,2142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0e17">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="Study Dashboard: focus timer, mistake notebook with photos, study stats. Saved locally, with optional cloud sync.">
+<title>Study Dashboard</title>
+<style>
+/* nav used by the dark pages */
+.site-header{position:sticky;top:0;z-index:80;border-bottom:1px solid rgba(0,0,0,.06);background:#fff}
+.navigation{display:flex;align-items:center;justify-content:space-between;width:min(1040px,calc(100% - 48px));min-height:54px;margin:0 auto}
+.navigation .brand{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:15px;color:#1d1d1f;text-decoration:none;letter-spacing:-.01em}
+.navigation .brand .mark{width:22px;height:22px;border-radius:6px;background:#06c;color:#fff;font-size:12px;display:inline-flex;align-items:center;justify-content:center;font-weight:800}
+.nav-links{display:flex;align-items:center;gap:22px;font-size:13px}
+.nav-links a{color:#1d1d1f;opacity:.78;text-decoration:none;white-space:nowrap}
+.nav-links a:hover{opacity:1}
+.nav-links .menu-item{position:relative}
+.nav-links .menu-trigger{background:none;border:0;font:inherit;font-size:13px;color:#1d1d1f;opacity:.78;cursor:pointer;padding:0;padding:6px 2px}
+.nav-links .menu-trigger:hover,.nav-links .menu-item.open .menu-trigger{opacity:1}
+.mega{position:absolute;top:100%;left:50%;transform:translateX(-50%) translateY(4px);padding-top:18px;
+  display:flex;gap:34px;padding:18px 22px;min-width:300px;background:#fff;
+  border:1px solid rgba(0,0,0,.08);border-radius:16px;box-shadow:0 18px 40px rgba(0,0,0,.12);
+  opacity:0;visibility:hidden;transition:opacity .16s ease,transform .16s ease;z-index:90}
+.menu-item.open .mega{opacity:1;visibility:visible;transform:translateX(-50%) translateY(6px)}
+.mega-col{display:flex;flex-direction:column;gap:8px;min-width:140px}
+.mega-col h4{margin:0 0 2px;font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;color:#9a9aa0;font-weight:700}
+.mega-col a{font-size:13.5px;color:#1d1d1f;opacity:.82;text-decoration:none;white-space:nowrap}
+.mega-col a:hover{opacity:1}
+.nav-links .account-nav-link{padding:6px 13px;border:1px solid rgba(0,102,204,.32);border-radius:999px;background:#eef6ff;color:#06c!important;font-weight:600;opacity:1}
+.nav-links .account-signup-link{margin-left:-12px;background:#06c;color:#fff!important;border-color:#06c}
+
+</style>
+<style>
+:root{
+  --bg:#0b0e17; --card:#151a27; --card2:#1c2333; --line:#252d3f;
+  --text:#e8ecf5; --muted:#8b96ad; --accent:#5b8cff; --green:#34d399;
+  --warn:#fbbf24; --danger:#f87171; --radius:18px;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:radial-gradient(1100px 520px at 50% -12%, #1b2745 0%, #0b0e17 58%) no-repeat, var(--bg);
+  background-attachment:fixed;
+  color:var(--text); font-size:15px; line-height:1.5;
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased; -webkit-text-size-adjust:100%; min-height:100dvh;
+}
+.app{max-width:560px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column}
+.topbar{
+  position:sticky;top:0;z-index:40;padding:14px 18px 10px;
+  background:linear-gradient(to bottom, rgba(11,14,23,.96) 55%, rgba(11,14,23,0));
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+}
+.topline{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.modes{display:flex;background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:3px;flex:none}
+.mode{border:0;background:transparent;color:var(--muted);font:inherit;font-size:12.5px;font-weight:700;
+  padding:6px 12px;border-radius:999px;cursor:pointer;min-height:28px}
+.mode.on{background:var(--accent);color:#fff}
+.topbar h1{margin:0;font-size:17px;font-weight:700;letter-spacing:.3px;display:flex;align-items:center;gap:8px}
+.topbar h1 span{font-weight:400;font-size:12px;color:var(--muted)}
+main{flex:1;padding:6px 16px 104px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+.card+.card{margin-top:12px}
+.muted{color:var(--muted)}
+.tiny{font-size:12px}
+.h2{font-size:14px;font-weight:700;margin:0 0 12px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.h2 em{font-style:normal;font-weight:400;font-size:12px;color:var(--muted)}
+.row{display:flex;align-items:center;gap:10px}
+.between{display:flex;align-items:center;justify-content:space-between;gap:10px}
+
+/* Buttons */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  border:1px solid var(--line);background:var(--card2);color:var(--text);
+  border-radius:14px;padding:12px 18px;font:inherit;font-size:15px;font-weight:600;
+  cursor:pointer;min-height:48px;transition:transform .08s ease,filter .15s ease;
+  -webkit-user-select:none;user-select:none;
+}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:linear-gradient(180deg,#6b95ff,#4a7bf0);border-color:transparent;color:#fff;box-shadow:0 10px 24px -8px rgba(74,123,240,.7)}
+.btn-wide{width:100%}
+.btn-sm{min-height:38px;padding:8px 14px;font-size:13px;border-radius:11px}
+.btn-xs{min-height:32px;padding:5px 10px;font-size:12px;border-radius:9px}
+.btn-ghost{background:transparent}
+.btn-danger{color:#ffb4b4;border-color:rgba(248,113,113,.35);background:rgba(248,113,113,.08)}
+.btn:disabled{opacity:.45;pointer-events:none}
+
+/* Forms */
+input,textarea,select{
+  width:100%;background:var(--card2);border:1px solid var(--line);color:var(--text);
+  border-radius:12px;padding:12px 14px;font:inherit;font-size:16px;outline:none;
+  transition:border-color .15s ease,box-shadow .15s ease;
+}
+textarea{resize:vertical;min-height:76px;line-height:1.55}
+input:focus,textarea:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(91,140,255,.16)}
+label.field{display:block;margin-bottom:12px}
+label.field>span{display:block;font-size:12.5px;color:var(--muted);margin-bottom:6px;font-weight:600}
+.check{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0}
+.check input{width:auto;accent-color:var(--accent);transform:scale(1.15);margin:0}
+
+/* Chips */
+.chip{
+  display:inline-flex;align-items:center;gap:6px;padding:9px 15px;border-radius:999px;
+  background:var(--card2);border:1px solid var(--line);color:var(--muted);
+  font-size:13.5px;font-weight:600;white-space:nowrap;cursor:pointer;min-height:40px;
+}
+.chip.on{background:rgba(91,140,255,.16);border-color:rgba(91,140,255,.55);color:#cddaff}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px;scrollbar-width:none;-ms-overflow-style:none}
+.chips::-webkit-scrollbar{display:none}
+.tag{display:inline-block;padding:3px 9px;border-radius:7px;font-size:11.5px;font-weight:700;background:rgba(91,140,255,.14);color:#a9c1ff}
+.badge{display:inline-block;padding:3px 9px;border-radius:8px;font-size:11.5px;font-weight:700}
+.badge.due{background:rgba(251,191,36,.15);color:var(--warn)}
+.badge.late{background:rgba(248,113,113,.15);color:var(--danger)}
+.badge.ok{background:rgba(52,211,153,.13);color:var(--green)}
+
+/* Today */
+.hero{display:flex;align-items:center;gap:18px}
+.goal-ring{position:relative;width:104px;height:104px;flex:none}
+.goal-ring svg{transform:rotate(-90deg)}
+.goal-ring .num{
+  position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font-size:19px;font-weight:800;letter-spacing:-.5px;
+}
+.goal-ring .num small{font-size:10.5px;font-weight:600;color:var(--muted);letter-spacing:0}
+.stats3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.stat{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:11px 8px;text-align:center}
+.stat b{display:block;font-size:17px;letter-spacing:-.3px}
+.stat span{font-size:11px;color:var(--muted)}
+
+/* Timer */
+.dial{position:relative;width:236px;height:236px;margin:6px auto 4px}
+.dial svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring-bg{fill:none;stroke:#1e2536;stroke-width:12}
+.ring-fg{fill:none;stroke:url(#tick);stroke-width:12;stroke-linecap:round;transition:stroke-dashoffset .25s linear}
+.dial-mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}
+.dial-time{font-size:45px;font-weight:800;letter-spacing:-2px;font-variant-numeric:tabular-nums}
+.dial-mode{font-size:12.5px;color:var(--muted);margin-top:2px;letter-spacing:1px}
+
+/* Mistakes */
+.mk{padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--card2)}
+.mk+.mk{margin-top:10px}
+.mk-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:9px}
+.mk-topic{font-size:12.5px;color:var(--muted);font-weight:600}
+.mk-body{display:flex;gap:11px;align-items:flex-start}
+.mk-q{font-size:14.5px;line-height:1.6;white-space:pre-wrap;word-break:break-word;flex:1;min-width:0}
+.mk-thumb{width:72px;height:72px;object-fit:cover;border-radius:11px;border:1px solid var(--line);cursor:pointer;display:block;flex:none;background:#0d1220}
+details.mk-more{margin-top:10px;border-top:1px dashed var(--line);padding-top:9px}
+details.mk-more summary{cursor:pointer;font-size:12.5px;color:var(--accent);font-weight:600;list-style:none;outline:none}
+details.mk-more summary::-webkit-details-marker{display:none}
+details.mk-more summary::before{content:"▸ ";display:inline-block;transition:transform .15s}
+details.mk-more[open] summary::before{transform:rotate(90deg)}
+.kv{font-size:13.5px;margin-top:8px;line-height:1.6;white-space:pre-wrap;word-break:break-word}
+.kv b{display:block;font-size:11px;color:var(--muted);letter-spacing:.5px;margin-bottom:2px}
+.kv.good b{color:var(--green)}
+.kv.bad b{color:var(--danger)}
+.mk-actions{display:flex;gap:8px;margin-top:12px}
+.mk-actions .btn{flex:1}
+
+/* Lists */
+.list-item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.list-item:last-child{border-bottom:0;padding-bottom:0}
+.list-item .grow{flex:1;min-width:0}
+.list-item .t{font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.list-item .s{font-size:11.5px;color:var(--muted)}
+.icon-btn{
+  border:0;background:transparent;color:var(--muted);font-size:19px;line-height:1;
+  padding:10px;border-radius:10px;cursor:pointer;
+}
+.icon-btn:active{background:var(--line)}
+
+/* Charts */
+.chart{width:100%;height:auto;display:block}
+.heat{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;margin-top:6px}
+.heat i{display:block;aspect-ratio:1;border-radius:4px;background:#1b2131}
+.heat i[data-l="1"]{background:rgba(91,140,255,.28)}
+.heat i[data-l="2"]{background:rgba(91,140,255,.5)}
+.heat i[data-l="3"]{background:rgba(91,140,255,.72)}
+.heat i[data-l="4"]{background:#6b95ff}
+.subbar{margin-top:11px}
+.subbar .lab{display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:5px}
+.subbar .track{height:8px;border-radius:99px;background:#1b2131;overflow:hidden}
+.subbar .fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#6b95ff,#8f6bff)}
+
+/* Bottom nav */
+.tabbar{
+  position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;justify-content:center;
+  padding:0 10px calc(10px + env(safe-area-inset-bottom));
+  background:linear-gradient(to top, rgba(11,14,23,.98) 55%, rgba(11,14,23,0));
+}
+.tabbar-inner{
+  width:100%;max-width:560px;display:grid;grid-template-columns:repeat(5,1fr);gap:2px;
+  background:rgba(21,26,39,.94);border:1px solid var(--line);border-radius:19px;padding:6px;
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+}
+.tab{
+  position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;
+  padding:7px 0;border:0;border-radius:14px;background:none;color:var(--muted);
+  font:inherit;font-size:10.5px;font-weight:600;cursor:pointer;
+}
+.tab svg{width:21px;height:21px}
+.tab.active{color:#fff;background:linear-gradient(180deg,rgba(91,140,255,.24),rgba(91,140,255,.07));box-shadow:inset 0 0 0 1px rgba(91,140,255,.38)}
+.tab .dot{position:absolute;top:5px;right:calc(50% - 16px);width:7px;height:7px;border-radius:50%;background:var(--warn);display:none;box-shadow:0 0 0 2px var(--card)}
+
+/* Modal */
+.modal-wrap{position:fixed;inset:0;z-index:100;display:none;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.62);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.modal-wrap.open{display:flex}
+.modal{
+  width:100%;max-width:560px;max-height:90dvh;overflow-y:auto;
+  background:var(--card);border:1px solid var(--line);border-radius:22px 22px 0 0;
+  padding:20px 18px calc(22px + env(safe-area-inset-bottom));
+  animation:slideUp .22s ease;
+}
+@keyframes slideUp{from{transform:translateY(28px);opacity:.6}to{transform:translateY(0);opacity:1}}
+.modal h3{margin:0 0 16px;font-size:16px;display:flex;justify-content:space-between;align-items:center}
+.modal-close{border:0;background:var(--card2);color:var(--muted);width:32px;height:32px;border-radius:50%;font-size:17px;cursor:pointer;line-height:1}
+
+/* Photos */
+.photo-preview{margin-top:10px}
+.photo-preview img{width:100%;max-height:240px;object-fit:contain;border-radius:12px;background:#0d1220;border:1px solid var(--line);display:block}
+.viewer-img{width:100%;border-radius:14px;display:block;background:#0d1220}
+
+/* Sign-in */
+.auth-wrap{
+  position:fixed;inset:0;z-index:55;display:none;align-items:center;justify-content:center;padding:80px 22px 22px;
+  background:rgba(245,245,247,.97);backdrop-filter:blur(8px);
+}
+.auth-wrap.open{display:flex}
+.auth-card{width:100%;max-width:400px;background:#fff;color:#1d1d1f;border:1px solid #e8e8ed;border-radius:22px;
+  padding:26px 24px;box-shadow:0 18px 50px rgba(0,0,0,.10)}
+.auth-card h2{margin:0 0 4px;font-size:21px;color:#1d1d1f}
+.auth-card .tiny.muted,.auth-card .field span{color:#86868b}
+.auth-card .field input{background:#fff;border:1px solid #e0e0e6;color:#1d1d1f;border-radius:11px}
+.auth-card .field input::placeholder{color:#b0b0b8}
+.auth-card .btn-ghost{background:#f4f5f8;color:#1d1d1f;border-color:#e2e2e8}
+.auth-card .btn-primary{background:#0066cc;border-color:#0066cc;color:#fff}
+.auth-card .auth-msg{color:#6e6e73}
+.auth-brand{display:flex;align-items:center;gap:9px;margin-bottom:16px}
+.auth-brand .mark{width:26px;height:26px;border-radius:8px;background:#0066cc;color:#fff;display:inline-flex;
+  align-items:center;justify-content:center;font-weight:800;font-size:13px}
+.auth-brand b{font-size:15px}
+.auth-kicker{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#9a9aa0;font-weight:700;margin-bottom:6px}
+.auth-card h2{margin:0 0 4px;font-size:20px}
+.auth-msg{margin-top:12px;font-size:12.5px;line-height:1.6;min-height:18px}
+.auth-msg.err{color:var(--danger)}
+.auth-msg.ok{color:var(--green)}
+
+/* Toast */
+#toast{
+  position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translate(-50%,12px);
+  background:rgba(35,44,62,.97);border:1px solid var(--line);color:var(--text);
+  padding:11px 18px;border-radius:13px;font-size:13.5px;font-weight:600;z-index:200;
+  opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease;max-width:88vw;text-align:center;
+  box-shadow:0 12px 32px -10px rgba(0,0,0,.8);
+}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+.empty{text-align:center;padding:26px 10px;color:var(--muted);font-size:13.5px;line-height:1.8}
+.sep{height:1px;background:var(--line);margin:14px 0}
+</style>
+</head>
+<body>
+<header class="site-header">
+  <nav class="navigation">
+    <a class="brand" href="../index.html"><span class="mark">M</span>Milo</a>
+    <div class="nav-links">
+      <div class="menu-item">
+        <button type="button" class="menu-trigger">Study</button>
+        <div class="mega">
+          <div class="mega-col">
+            <h4>Study</h4>
+            <a href="../study/">Dashboard</a>
+            <a href="../timer/">Focus timer</a>
+            <a href="../mistakes/">Mistakes</a>
+            <a href="../stats/">Progress</a>
+          </div>
+          <div class="mega-col">
+            <h4>Work</h4>
+            <a href="../study/?mode=work">Work dashboard</a>
+          </div>
+        </div>
+      </div>
+      <div class="menu-item">
+        <button type="button" class="menu-trigger">Play</button>
+        <div class="mega">
+          <div class="mega-col">
+            <h4>Play</h4>
+            <a href="../games/">Games</a>
+            <a href="../plant/">Plant</a>
+            <a href="../cursor/">Cursor particles</a>
+          </div>
+          <div class="mega-col">
+            <h4>Mochi</h4>
+            <a href="../desktop/">Download</a>
+            <a href="../guide/">指南 Guide</a>
+          </div>
+        </div>
+      </div>
+      <a href="../market/">Market</a>
+      <a href="../games/">Games</a>
+      <a href="../about.html">About us</a>
+      <a href="mailto:milo.shao@hotmail.com">Contact</a>
+      <a class="account-nav-link" href="../study/">Sign in</a>
+      <a class="account-nav-link account-signup-link" href="../desktop/">Get Mochi</a>
+    </div>
+  </nav>
+</header>
+<div class="app">
+  <header class="topbar">
+    <div class="topline">
+      <h1><span id="appTitle">Study Dashboard</span> <span id="todayLabel"></span></h1>
+      <div class="modes">
+        <button class="mode on" data-mode="study">Study</button>
+        <button class="mode" data-mode="work">Work</button>
+      </div>
+    </div>
+  </header>
+  <main id="view"></main>
+  <nav class="tabbar">
+    <div class="tabbar-inner" id="tabs"></div>
+  </nav>
+</div>
+
+<!-- Sign-in layer -->
+<div class="auth-wrap" id="authWrap">
+  <div class="auth-card" id="authCard"></div>
+</div>
+
+<div class="modal-wrap" id="modalWrap"><div class="modal" id="modal"></div></div>
+<div id="toast"></div>
+
+<script>
+"use strict";
+/* ============================================================
+   Study Dashboard — single-file app
+   · Local data: localStorage
+   · Optional cloud sync: Supabase (email sign-in + one JSON record)
+   ============================================================ */
+
+const STORE_KEY = "study_dashboard_v1";
+const CLOUD_CFG_KEY = "sd_cloud_cfg_v1";
+const INTERVALS = [1, 3, 7, 15, 30];
+const DEFAULT_SUBJECTS = ["Math","Physics","Biology","Chemistry","Economics","History","English","Other"];
+const SUPABASE_CDN = "../assets/supabase.js";
+
+/* ---------- Helpers ---------- */
+const $  = (sel, root=document) => root.querySelector(sel);
+const $$ = (sel, root=document) => Array.from(root.querySelectorAll(sel));
+const pad2 = n => String(n).padStart(2, "0");
+const dayKeyOf = d => `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`;
+const dayKey = ts => dayKeyOf(new Date(ts));
+const today = () => dayKeyOf(new Date());
+const addDays = (key, n) => {
+  const [y,m,d] = key.split("-").map(Number);
+  const dt = new Date(y, m-1, d);
+  dt.setDate(dt.getDate() + n);
+  return dayKeyOf(dt);
+};
+const daysAgoKey = n => addDays(today(), -n);
+const uid = () => Math.random().toString(36).slice(2, 9) + Date.now().toString(36);
+const sum = arr => arr.reduce((a,b) => a + b, 0);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function fmtMin(m){
+  m = Math.round(m);
+  if (m < 1) return "0m";
+  if (m < 60) return m + "m";
+  const h = Math.floor(m/60), r = m % 60;
+  return r ? `${h}h ${r}m` : `${h}h`;
+}
+function fmtBytes(n){
+  if (n < 1024) return n + " B";
+  if (n < 1024*1024) return (n/1024).toFixed(0) + " KB";
+  return (n/1024/1024).toFixed(1) + " MB";
+}
+const WEEK = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+const dateLabel = key => {
+  const [y,m,d] = key.split("-").map(Number);
+  const dt = new Date(y, m-1, d);
+  return `${WEEK[dt.getDay()]} ${m}/${d}`;
+};
+
+/* ---------- Data ---------- */
+let S = loadState();
+let tab = "today";
+try {
+  const qv = new URLSearchParams(location.search).get("view");
+  if (qv) tab = qv;
+} catch (e) {}
+let misFilter = "due";
+
+function defaultState(){
+  return {
+    version: 1,
+    settings: {
+      dailyGoalMin: 120, focusMin: 25, shortBreakMin: 5, longBreakMin: 15,
+      sound: true, subjects: DEFAULT_SUBJECTS.slice()
+    },
+    sessions: [],
+    mistakes: [],
+    work: {
+      dailyGoalH: 6,
+      projects: ["Client work", "Internal", "Admin", "Personal"],
+      tasks: [],
+      logs: []
+    }
+  };
+}
+
+function normalize(raw){
+  const base = defaultState();
+  if (!raw || typeof raw !== "object") return base;
+  return {
+    version: 1,
+    settings: Object.assign(base.settings, raw.settings || {}),
+    sessions: Array.isArray(raw.sessions) ? raw.sessions : [],
+    mistakes: Array.isArray(raw.mistakes) ? raw.mistakes.map(m => Object.assign({ stage: 0, reviewCount: 0 }, m)) : [],
+    work: Object.assign({ dailyGoalH: 6, projects: ["Client work", "Internal", "Admin", "Personal"], tasks: [], logs: [] }, raw.work || {})
+  };
+}
+
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STORE_KEY);
+    return raw ? normalize(JSON.parse(raw)) : defaultState();
+  }catch(e){ return defaultState(); }
+}
+
+function save(){
+  try{
+    localStorage.setItem(STORE_KEY, JSON.stringify(S));
+  }catch(e){
+    toast("Local storage is full. Delete some photos or export a backup.");
+    return;
+  }
+  scheduleSync();
+}
+
+function dataSize(){
+  try{ return new Blob([JSON.stringify(S)]).size; }catch(e){ return JSON.stringify(S).length; }
+}
+
+/* ---------- Toast ---------- */
+let toastTimer = null;
+function toast(msg){
+  const el = $("#toast");
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 2100);
+}
+
+/* ---------- Sound ---------- */
+let audioCtx = null;
+function primeAudio(){
+  try{
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+  }catch(e){}
+}
+function beep(){
+  if (!S.settings.sound) return;
+  try{
+    primeAudio();
+    if (!audioCtx) return;
+    [0, 0.18].forEach((offset, i) => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.value = i === 0 ? 880 : 1180;
+      gain.gain.setValueAtTime(0.0001, audioCtx.currentTime + offset);
+      gain.gain.exponentialRampToValueAtTime(0.22, audioCtx.currentTime + offset + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + offset + 0.16);
+      osc.connect(gain).connect(audioCtx.destination);
+      osc.start(audioCtx.currentTime + offset);
+      osc.stop(audioCtx.currentTime + offset + 0.18);
+    });
+  }catch(e){}
+}
+
+/* ---------- Cloud sync (Supabase, optional) ---------- */
+/* supabase project url + anon key */
+   anon key 是公开密钥，写在前端是安全的；真正的数据权限由数据库 RLS 控制。 */
+const BUILTIN_CLOUD = {
+  url: "https://zrjgbkdhtrnidzgyzkiv.supabase.co",
+  key: "sb_publishable_TJHNTfap3rSp0E8SLvmdqA_sx3FeRYm"
+};
+let cloudCfg = resolveCloudCfg();
+let sb = null;
+let sbUser = null;
+let authSkipped = false;
+let authMode = "otp";        // otp | password | signup
+let authEmail = "";
+let otpSent = false;
+let otpEmail = "";
+let otpLeft = 0;
+let otpTimer = null;
+let cloudEditing = false;
+let syncTimer = null;
+let syncState = "off";       // off | connecting | syncing | synced | error
+let lastSyncAt = 0;
+let sbLoading = null;
+
+function loadCloudCfg(){
+  try{
+    const o = JSON.parse(localStorage.getItem(CLOUD_CFG_KEY) || "null");
+    if (o && typeof o.url === "string") return { url: o.url, key: o.key || "" };
+  }catch(e){}
+  return { url: "", key: "" };
+}
+
+function resolveCloudCfg(){
+  const local = loadCloudCfg();
+  if (local.url && local.key) return local;
+  return { url: BUILTIN_CLOUD.url || "", key: BUILTIN_CLOUD.key || "" };
+}
+function saveCloudCfg(){
+  try{ localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify(cloudCfg)); }catch(e){}
+}
+const cloudReady = () => !!(cloudCfg.url && cloudCfg.key);
+
+function loadSb(){
+  if (window.supabase) return Promise.resolve();
+  if (sbLoading) return sbLoading;
+  sbLoading = new Promise((resolve, reject) => {
+    const s = document.createElement("script");
+    s.src = SUPABASE_CDN;
+    s.async = true;
+    s.onload = () => resolve();
+    s.onerror = () => { sbLoading = null; reject(new Error("Couldn't load Supabase. Check your connection.")); };
+    document.head.appendChild(s);
+  });
+  return sbLoading;
+}
+
+async function ensureSb(){
+  if (sb) return sb;
+  if (!cloudReady()) throw new Error("No server configured yet");
+  await loadSb();
+  sb = window.supabase.createClient(cloudCfg.url, cloudCfg.key);
+  sb.auth.onAuthStateChange((evt, session) => {
+    const was = sbUser;
+    sbUser = session ? session.user : null;
+    if (!sbUser && was){ updateCloudUI(); if (tab === "settings") render(); }
+    updateCloudUI();
+  });
+  return sb;
+}
+
+async function initCloud(){
+  if (!cloudReady()){ syncState = "off"; updateCloudUI(); return; }
+  syncState = "connecting"; updateCloudUI();
+  try{
+    await ensureSb();
+    const { data } = await sb.auth.getSession();
+    if (data && data.session) sbUser = data.session.user;
+    if (!sbUser) syncState = "off";
+    updateCloudUI();
+    if (sbUser) await pullRemote();
+  }catch(e){
+    console.warn(e);
+    syncState = "error";
+    updateCloudUI();
+    toast(e.message || "Cloud sync failed to start");
+  }
+}
+
+async function pullRemote(){
+  if (!sb || !sbUser) return;
+  syncState = "syncing"; updateCloudUI();
+  try{
+    const { data, error } = await sb.from("study_data").select("payload,updated_at").eq("user_id", sbUser.id).maybeSingle();
+    if (error) throw error;
+    if (data && data.payload){
+      S = normalize(data.payload);
+      localStorage.setItem(STORE_KEY, JSON.stringify(S));
+      render();
+      syncState = "synced"; lastSyncAt = Date.now();
+      toast("Data restored from the cloud");
+    }else{
+      await pushRemote();
+    }
+  }catch(e){
+    console.warn(e);
+    syncState = "error";
+    toast("Couldn't read from the cloud: " + (e.message || "Unknown error"));
+  }
+  updateCloudUI();
+}
+
+async function pushRemote(){
+  if (!sb || !sbUser) return;
+  syncState = "syncing"; updateCloudUI();
+  try{
+    const { error } = await sb.from("study_data").upsert({
+      user_id: sbUser.id,
+      payload: S,
+      updated_at: new Date().toISOString()
+    }, { onConflict: "user_id" });
+    if (error) throw error;
+    syncState = "synced"; lastSyncAt = Date.now();
+  }catch(e){
+    console.warn(e);
+    syncState = "error";
+  }
+  updateCloudUI();
+}
+
+function scheduleSync(){
+  if (!sb || !sbUser) return;
+  clearTimeout(syncTimer);
+  syncTimer = setTimeout(pushRemote, 1200);
+}
+
+async function doAuth(mode, email, password){
+  try{
+    const c = await ensureSb();
+    authMsg("One moment…");
+    if (mode === "signup"){
+      const { data, error } = await c.auth.signUp({ email, password });
+      if (error) throw error;
+      if (data && data.session){
+        sbUser = data.session.user;
+        authWrap(false);
+        await pullRemote();
+      }else{
+        authMode = "password";
+        renderAuthCard();
+        authMsg("Account created. Confirm the email, then sign in with your password.", false);
+        return;
+      }
+    }else{
+      const { data, error } = await c.auth.signInWithPassword({ email, password });
+      if (error) throw error;
+      sbUser = data.user;
+      authWrap(false);
+      await pullRemote();
+    }
+  }catch(e){
+    authMsg(translateAuthError(e), true);
+  }
+  updateCloudUI();
+}
+
+function translateAuthError(e){
+  const m = String((e && e.message) || e);
+  if (/Invalid login credentials/i.test(m)) return "Wrong email or password";
+  if (/Email not confirmed/i.test(m)) return "Email not confirmed yet. Check your inbox.";
+  if (/already registered/i.test(m)) return "That email is already registered. Just sign in.";
+  if (/Password should be at least/i.test(m)) return "Password too short (6+ characters)";
+  if (/Unable to validate email/i.test(m)) return "That email doesn't look right";
+  if (/Token has expired or is invalid/i.test(m)) return "Code is wrong or expired. Send a new one.";
+  if (/Email rate limit exceeded/i.test(m)) return "Too many sends. Wait a minute.";
+  if (/Signups not allowed/i.test(m)) return "Sign-ups are disabled in your Supabase project";
+  if (/Failed to fetch|NetworkError/i.test(m)) return "Can't reach the server. Check the URL and network.";
+  return m;
+}
+
+function authMsg(text, isErr){
+  const el = $("#authMsg");
+  if (!el) return;
+  el.textContent = text || "";
+  el.className = "auth-msg" + (text ? (isErr ? " err" : " ok") : "");
+}
+function authWrap(open){
+  const el = $("#authWrap");
+  if (el) el.classList.toggle("open", !!open);
+}
+
+function renderAuthCard(){
+  const card = $("#authCard");
+  if (!card) return;
+
+  const sub = authMode === "signup"
+    ? "One account, synced across devices"
+    : (otpSent ? "Link sent — check your inbox" : "Sign in with an email link — no password to remember");
+
+  let body = "";
+  if (authMode === "otp"){
+    body = otpSent ? `
+      <div style="margin-top:18px;padding:18px;border:1px solid var(--line);border-radius:14px;background:var(--card2)">
+        <div style="font-weight:700;margin-bottom:6px">Check your inbox</div>
+        <div class="tiny muted" style="line-height:1.7">
+          We sent a sign-in link to <b style="color:var(--text)">${esc(otpEmail)}</b>.<br>
+          Open it and you'll be signed in here automatically.
+        </div>
+      </div>
+      <div class="row" style="justify-content:space-between;margin-top:14px;gap:8px">
+        <button class="btn btn-sm btn-ghost" data-act="otp-resend" ${otpLeft > 0 ? "disabled" : ""}>${otpLeft > 0 ? otpLeft + "s to resend" : "Resend link"}</button>
+        <button class="btn btn-sm btn-ghost" data-act="otp-back">Change email</button>
+      </div>`
+    : `
+      <form id="form-auth" style="margin-top:18px">
+        <label class="field"><span>Email</span>
+          <input name="email" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" value="${esc(authEmail)}" required>
+        </label>
+        <button class="btn btn-primary btn-wide" type="submit">Email me a link</button>
+      </form>
+      <div class="row" style="justify-content:space-between;margin-top:14px;gap:8px">
+        <button class="btn btn-sm btn-ghost" data-act="auth-mode" data-authmode="password">Use password</button>
+        <button class="btn btn-sm btn-ghost" data-act="auth-mode" data-authmode="signup">Sign up</button>
+      </div>`;
+  }else{
+    const isSignup = authMode === "signup";
+    body = `
+      <form id="form-auth" style="margin-top:18px">
+        <label class="field"><span>Email</span>
+          <input name="email" type="email" autocomplete="username" placeholder="you@example.com" value="${esc(authEmail)}" required>
+        </label>
+        <label class="field"><span>Password</span>
+          <input name="password" type="password" autocomplete="${isSignup ? "new-password" : "current-password"}" placeholder="6+ characters" minlength="6" required>
+        </label>
+        <button class="btn btn-primary btn-wide" type="submit">${isSignup ? "Sign up" : "Sign in"}</button>
+      </form>
+      <div class="row" style="justify-content:space-between;margin-top:14px;gap:8px">
+        <button class="btn btn-sm btn-ghost" data-act="auth-mode" data-authmode="otp">Use email link</button>
+        <button class="btn btn-sm btn-ghost" data-act="auth-mode" data-authmode="${isSignup ? "password" : "signup"}">${isSignup ? "Have an account?" : "Create account"}</button>
+      </div>`;
+  }
+
+  card.innerHTML = `
+    <div class="auth-brand"><span class="mark">M</span><b>Milo</b></div>
+    <div class="auth-kicker">Study dashboard</div>
+    <h2>Sign in</h2>
+    <div class="tiny muted" style="margin-bottom:6px">登录后数据同步到云端，换设备也在。<br>不想登录也行，点最下面的「继续不登录」，数据只存这台电脑。</div>
+    ${body}
+    <div class="auth-msg" id="authMsg"></div>
+    <div style="text-align:center;margin-top:14px">
+      <button class="btn btn-sm btn-ghost" data-act="auth-skip">继续不登录（只存本机）</button>
+    </div>
+    <div class="tiny muted" style="margin-top:14px;line-height:1.7;border-top:1px solid #eee;padding-top:12px">
+      邮箱只用来发登录链接，不会收到广告，也不会被公开。
+    </div>`;
+}
+
+async function sendOtp(email){
+  try{
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ authMsg("That email doesn't look right", true); return; }
+    const c = await ensureSb();
+    authMsg("Sending…");
+    const redirectTo = /^https?:$/.test(location.protocol)
+      ? location.origin + "/auth/?next=" + encodeURIComponent(location.pathname)
+      : undefined;
+    const { error } = await c.auth.signInWithOtp({
+      email,
+      options: { shouldCreateUser: true, emailRedirectTo: redirectTo }
+    });
+    if (error) throw error;
+    authEmail = email; otpEmail = email; otpSent = true;
+    renderAuthCard();
+    authMsg("Sign-in link sent to " + email + ". Not there? Check spam.", false);
+    startOtpCooldown(60);
+  }catch(e){
+    authMsg(translateAuthError(e), true);
+  }
+}
+
+async function verifyOtp(email, token){
+  if (!/^\d{6,10}$/.test(token)){ authMsg("The code is a number — check it.", true); return; }
+  try{
+    const c = await ensureSb();
+    authMsg("Checking…");
+    const { data, error } = await c.auth.verifyOtp({ email, token, type: "email" });
+    if (error) throw error;
+    sbUser = (data && (data.user || (data.session && data.session.user))) || sbUser;
+    otpSent = false;
+    authWrap(false);
+    await pullRemote();
+  }catch(e){
+    authMsg(translateAuthError(e), true);
+  }
+  updateCloudUI();
+}
+
+function startOtpCooldown(sec){
+  otpLeft = sec;
+  clearInterval(otpTimer);
+  const paint = () => {
+    const b = $('[data-act="otp-resend"]');
+    if (b){
+      b.disabled = otpLeft > 0;
+      b.textContent = otpLeft > 0 ? otpLeft + "s to resend" : "Resend";
+    }
+  };
+  otpTimer = setInterval(() => {
+    otpLeft = Math.max(0, otpLeft - 1);
+    paint();
+    if (otpLeft === 0) clearInterval(otpTimer);
+  }, 1000);
+}
+
+function syncLabel(){
+  if (!cloudReady()) return "Not set up";
+  if (!sbUser) return "Not signed in";
+  if (syncState === "syncing") return "Syncing…";
+  if (syncState === "error") return "Sync error";
+  if (syncState === "synced" && lastSyncAt) return "Synced " + new Date(lastSyncAt).toTimeString().slice(0,5);
+  return "Connected";
+}
+
+function updateCloudUI(){
+  const el = $("#cloudStatus");
+  if (el) el.textContent = syncLabel();
+  const showAuth = cloudReady() && !sbUser && !authSkipped;
+  const card = $("#authCard");
+  if (showAuth && card && !card.innerHTML.trim()) renderAuthCard();
+  authWrap(showAuth);
+}
+
+/* ---------- Stats helpers ---------- */
+function sessionsInRange(fromKey, toKey){
+  return S.sessions.filter(s => { const k = dayKey(s.ts); return k >= fromKey && k <= toKey; });
+}
+function minutesOf(list){ return sum(list.map(s => s.minutes)); }
+function todayMinutes(){ return minutesOf(S.sessions.filter(s => dayKey(s.ts) === today())); }
+function weekMinutes(){ return minutesOf(sessionsInRange(daysAgoKey(6), today())); }
+function totalMinutes(){ return minutesOf(S.sessions); }
+
+function streakDays(){
+  let n = 0;
+  let cursor = today();
+  if (!S.sessions.some(s => dayKey(s.ts) === cursor)) cursor = addDays(cursor, -1);
+  while (S.sessions.some(s => dayKey(s.ts) === cursor)){
+    n++;
+    cursor = addDays(cursor, -1);
+    if (n > 3650) break;
+  }
+  return n;
+}
+
+function dueMistakes(){
+  const t = today();
+  return S.mistakes.filter(m => m.nextReview <= t).sort((a,b) => String(a.nextReview).localeCompare(String(b.nextReview)));
+}
+
+function subjectColor(name){
+  const palette = ["#5b8cff","#34d399","#fbbf24","#f472b6","#a78bfa","#22d3ee","#f97316","#94a3b8"];
+  let h = 0;
+  for (const ch of String(name)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return palette[h % palette.length];
+}
+
+/* ---------- Timer ---------- */
+const T = {
+  mode: "focus", running: false,
+  remain: 25 * 60, planSec: 25 * 60, endTs: 0,
+  subject: S.settings.subjects[0] || "Other"
+};
+
+function durationFor(mode){
+  if (mode === "focus") return Math.max(1, S.settings.focusMin) * 60;
+  if (mode === "short") return Math.max(1, S.settings.shortBreakMin) * 60;
+  return Math.max(1, S.settings.longBreakMin) * 60;
+}
+const modeName = m => m === "focus" ? "Focus" : m === "short" ? "Short break" : "Long break";
+
+function setMode(mode){
+  T.mode = mode; T.running = false;
+  T.planSec = durationFor(mode); T.remain = T.planSec;
+  render();
+}
+function resetTimer(){
+  T.running = false;
+  T.planSec = durationFor(T.mode); T.remain = T.planSec;
+  render();
+}
+function toggleTimer(){
+  if (T.running){
+    T.remain = Math.max(0, (T.endTs - Date.now()) / 1000);
+    T.running = false;
+    updateTimerDom();
+  }else{
+    primeAudio();
+    T.running = true;
+    T.endTs = Date.now() + T.remain * 1000;
+    updateTimerDom();
+  }
+  if (tab !== "timer") render(); else updateTimerDom();
+}
+
+function finishRound(){
+  const finishedMode = T.mode;
+  const plannedMin = Math.round(T.planSec / 60);
+  T.running = false;
+  if (finishedMode === "focus" && plannedMin >= 1) addSession(T.subject, plannedMin, "focus");
+  beep();
+  if (finishedMode === "focus"){
+    T.mode = "short";
+    toast(`Focus done: ${plannedMin} min logged ✓`);
+  }else{
+    T.mode = "focus";
+    toast("Break's over. Back to it.");
+  }
+  T.planSec = durationFor(T.mode); T.remain = T.planSec;
+  render();
+}
+
+function addSession(subject, minutes, kind){
+  minutes = Math.max(0.1, Number(minutes) || 0);
+  S.sessions.push({ id: uid(), subject, minutes: Math.round(minutes), ts: Date.now(), kind: kind || "manual" });
+  save();
+  updateTabBadge();
+}
+
+function updateTimerDom(){
+  const timeEl = $("#timeText");
+  const ringEl = $("#ringFg");
+  const modeEl = $("#modeLabel");
+  const pct = Math.min(1, Math.max(0, 1 - T.remain / Math.max(1, T.planSec)));
+  const C = 2 * Math.PI * 88;
+  if (timeEl){
+    const s = Math.max(0, Math.ceil(T.remain));
+    timeEl.textContent = `${pad2(Math.floor(s/60))}:${pad2(s%60)}`;
+  }
+  if (ringEl){
+    ringEl.style.strokeDasharray = C;
+    ringEl.style.strokeDashoffset = C * (1 - pct);
+  }
+  if (modeEl) modeEl.textContent = modeName(T.mode);
+  const btn = $("#timerBtn");
+  if (btn) btn.textContent = T.running ? "Pause" : (T.remain < T.planSec ? "Resume" : "Start");
+  const secs = Math.max(0, Math.ceil(T.remain));
+  document.title = T.running
+    ? `${pad2(Math.floor(secs/60))}:${pad2(secs%60)} · ${modeName(T.mode)}`
+    : "Study Dashboard";
+}
+
+setInterval(() => {
+  if (!T.running) return;
+  const left = (T.endTs - Date.now()) / 1000;
+  if (left <= 0){ T.remain = 0; updateTimerDom(); finishRound(); }
+  else { T.remain = left; updateTimerDom(); }
+}, 200);
+
+/* ---------- Image compression ---------- */
+function compressImage(file, maxSide, quality){
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error("Can't read that image"));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error("That image format isn't supported"));
+      img.onload = () => {
+        try{
+          const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+          const w = Math.max(1, Math.round(img.width * scale));
+          const h = Math.max(1, Math.round(img.height * scale));
+          const canvas = document.createElement("canvas");
+          canvas.width = w; canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+          let out = canvas.toDataURL("image/jpeg", quality);
+          if (out.length > 500 * 1024){
+            out = canvas.toDataURL("image/jpeg", 0.55);
+          }
+          resolve(out);
+        }catch(err){ reject(err); }
+      };
+      img.src = String(reader.result);
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+/* ---------- View: Today ---------- */
+function viewToday(){
+  const mins = todayMinutes();
+  const goal = Math.max(1, S.settings.dailyGoalMin);
+  const pct = Math.min(1, mins / goal);
+  const C = 2 * Math.PI * 44;
+  const due = dueMistakes();
+  const list = S.sessions.filter(s => dayKey(s.ts) === today()).sort((a,b) => b.ts - a.ts);
+  const greeting = (() => {
+    const h = new Date().getHours();
+    if (h < 6) return "Late night";
+    if (h < 11) return "Good morning";
+    if (h < 14) return "Good afternoon";
+    if (h < 18) return "Good afternoon";
+    return "Good evening";
+  })();
+
+  return `
+  <section class="card">
+    <div class="hero">
+      <div class="goal-ring">
+        <svg viewBox="0 0 100 100" width="104" height="104">
+          <circle cx="50" cy="50" r="44" fill="none" stroke="#1e2536" stroke-width="9"/>
+          <circle cx="50" cy="50" r="44" fill="none" stroke="url(#goalGrad)" stroke-width="9"
+                  stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pct)}"/>
+          <defs><linearGradient id="goalGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#6b95ff"/><stop offset="100%" stop-color="#34d399"/>
+          </linearGradient></defs>
+        </svg>
+        <div class="num">${Math.round(pct*100)}%<small>Today's goal</small></div>
+      </div>
+      <div style="flex:1;min-width:0">
+        <div style="font-size:19px;font-weight:800;letter-spacing:-.3px">${greeting}</div>
+        <div class="muted tiny" style="margin-top:4px">Focused today <b style="color:var(--text)">${fmtMin(mins)}</b> / ${fmtMin(goal)}</div>
+        <div class="row" style="margin-top:12px">
+          <button class="btn btn-primary btn-sm" data-act="go-timer" style="flex:1">Start focus</button>
+          <button class="btn btn-sm" data-act="manual-add" style="flex:1">Log time</button>
+        </div>
+      </div>
+    </div>
+    <div class="stats3">
+      <div class="stat"><b>${fmtMin(weekMinutes())}</b><span>Last 7 days</span></div>
+      <div class="stat"><b>${streakDays()}</b><span>Day streak</span></div>
+      <div class="stat"><b style="color:${due.length ? "var(--warn)" : "inherit"}">${due.length}</b><span>To review</span></div>
+    </div>
+  </section>
+
+  ${due.length ? `
+  <section class="card">
+    <div class="h2">Due for review today <em>${due.length}</em></div>
+    ${due.slice(0,3).map(m => `
+      <div class="list-item">
+        <div class="grow">
+          <div class="t">${esc(m.topic || String(m.question).slice(0,18))}</div>
+          <div class="s">${esc(m.subject)}${m.nextReview < today() ? " · overdue" : " · today"}</div>
+        </div>
+        <button class="btn btn-sm" data-act="tab-mistakes">Review</button>
+      </div>`).join("")}
+    ${due.length > 3 ? `<div class="tiny muted" style="margin-top:10px">And ${due.length-3} more — see all in Mistakes</div>` : ""}
+  </section>` : ""}
+
+  <section class="card">
+    <div class="h2">Today's log <em>${list.length}</em></div>
+    ${list.length ? list.map(s => `
+      <div class="list-item">
+        <span class="tag" style="background:${subjectColor(s.subject)}22;color:${subjectColor(s.subject)}">${esc(s.subject)}</span>
+        <div class="grow">
+          <div class="t">${fmtMin(s.minutes)}</div>
+          <div class="s">${new Date(s.ts).toTimeString().slice(0,5)}${s.kind === "focus" ? " · timer" : " · manual"}</div>
+        </div>
+        <button class="icon-btn" data-act="del-session" data-id="${s.id}" title="Delete">×</button>
+      </div>`).join("") : `<div class="empty">Nothing logged today<br><span class="tiny">Use Start focus or Log time above.</span></div>`}
+  </section>`;
+}
+
+/* ---------- View: Timer ---------- */
+function viewTimer(){
+  const C = 2 * Math.PI * 88;
+  const pct = Math.min(1, Math.max(0, 1 - T.remain / Math.max(1, T.planSec)));
+  const secs = Math.max(0, Math.ceil(T.remain));
+  return `
+  <section class="card" style="padding-top:8px">
+    <div class="row" style="justify-content:center;gap:8px;margin-bottom:6px">
+      ${[["focus","Focus"],["short","Short break"],["long","Long break"]].map(([m,label]) => `
+        <button class="chip ${T.mode===m?"on":""}" data-act="set-mode" data-mode="${m}">${label}</button>`).join("")}
+    </div>
+    <div class="dial">
+      <svg viewBox="0 0 200 200">
+        <defs><linearGradient id="tick" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#6b95ff"/><stop offset="100%" stop-color="#34d399"/>
+        </linearGradient></defs>
+        <circle class="ring-bg" cx="100" cy="100" r="88"/>
+        <circle class="ring-fg" id="ringFg" cx="100" cy="100" r="88"
+                stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pct)}"/>
+      </svg>
+      <div class="dial-mid">
+        <div class="dial-time" id="timeText">${pad2(Math.floor(secs/60))}:${pad2(secs%60)}</div>
+        <div class="dial-mode" id="modeLabel">${modeName(T.mode)}</div>
+      </div>
+    </div>
+    <div class="row" style="gap:10px;margin-top:12px">
+      <button class="btn btn-ghost" data-act="reset-timer" style="flex:0 0 84px">Reset</button>
+      <button class="btn btn-primary" id="timerBtn" data-act="toggle-timer" style="flex:1">${T.running ? "Pause" : (T.remain < T.planSec ? "Resume" : "Start")}</button>
+    </div>
+    <div class="sep"></div>
+    <div class="tiny muted" style="margin-bottom:8px">What are you studying?</div>
+    <div class="chips">
+      ${S.settings.subjects.map(s => `<button class="chip ${T.subject===s?"on":""}" data-act="pick-subject" data-subject="${esc(s)}">${esc(s)}</button>`).join("")}
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="h2">Log a session <em>No timer needed</em></div>
+    <div class="row" style="gap:8px">
+      <select id="quickSubject" style="flex:1">
+        ${S.settings.subjects.map(s => `<option value="${esc(s)}"${s===T.subject?" selected":""}>${esc(s)}</option>`).join("")}
+      </select>
+      <input id="quickMin" type="number" inputmode="numeric" min="1" max="600" placeholder="min" style="width:96px;text-align:center">
+      <button class="btn btn-sm btn-primary" data-act="quick-add" style="flex:none">Log</button>
+    </div>
+    <div class="tiny muted" style="margin-top:10px">For time outside the timer — like IXL — log it here.</div>
+  </section>`;
+}
+
+/* ---------- View: Mistakes ---------- */
+function viewMistakes(){
+  const t = today();
+  const due = dueMistakes();
+  let list = misFilter === "due"
+    ? due
+    : S.mistakes.slice().sort((a,b) => String(a.nextReview||"").localeCompare(String(b.nextReview||""))).reverse();
+  const withPhoto = S.mistakes.filter(m => m.photo).length;
+
+  return `
+  <section class="card" style="display:flex;gap:10px;align-items:center">
+    <div style="flex:1">
+      <div style="font-size:17px;font-weight:800">${due.length} to review</div>
+      <div class="tiny muted">${S.mistakes.length} total${withPhoto ? ` · ${withPhoto} photos` : ""} · reviewed after 1/3/7/15/30 days</div>
+    </div>
+    <button class="btn btn-primary btn-sm" data-act="add-mistake">+ Add</button>
+  </section>
+
+  <div class="chips" style="margin:14px 0 12px">
+    <button class="chip ${misFilter==="due"?"on":""}" data-act="mis-filter" data-f="due">To review ${due.length}</button>
+    <button class="chip ${misFilter==="all"?"on":""}" data-act="mis-filter" data-f="all">All ${S.mistakes.length}</button>
+  </div>
+
+  ${list.length ? list.map(m => {
+    const overdue = m.nextReview < t;
+    const daysLate = Math.round((new Date(m.nextReview) - new Date(t)) / 86400000);
+    const badge = overdue
+      ? `<span class="badge late">Overdue ${Math.abs(daysLate)}d</span>`
+      : m.nextReview === t ? `<span class="badge due">Today</span>`
+      : `<span class="badge ok">${String(m.nextReview).slice(5)}</span>`;
+    return `
+    <article class="mk">
+      <div class="mk-top">
+        <span class="tag" style="background:${subjectColor(m.subject)}22;color:${subjectColor(m.subject)}">${esc(m.subject)}</span>
+        ${m.topic ? `<span class="mk-topic">${esc(m.topic)}</span>` : ""}
+        <span style="flex:1"></span>
+        ${badge}
+      </div>
+      <div class="mk-body">
+        <div class="mk-q">${esc(m.question)}</div>
+        ${m.photo ? `<img class="mk-thumb" src="${esc(m.photo)}" data-act="view-photo" data-id="${m.id}" alt="Question photo" loading="lazy">` : ""}
+      </div>
+      <details class="mk-more">
+        <summary>Answer and what went wrong</summary>
+        ${m.myAnswer ? `<div class="kv bad"><b>What I wrote</b>${esc(m.myAnswer)}</div>` : ""}
+        ${m.rightAnswer ? `<div class="kv good"><b>Correct answer</b>${esc(m.rightAnswer)}</div>` : ""}
+        ${m.reason ? `<div class="kv"><b>Why it went wrong</b>${esc(m.reason)}</div>` : ""}
+      </details>
+      <div class="mk-actions">
+        <button class="btn btn-sm" data-act="mk-good" data-id="${m.id}">Got it</button>
+        <button class="btn btn-sm btn-danger" data-act="mk-bad" data-id="${m.id}">Still lost</button>
+        <button class="btn btn-sm btn-ghost" data-act="mk-del" data-id="${m.id}" style="flex:0 0 60px">Delete</button>
+      </div>
+    </article>`;
+  }).join("") : `<div class="card empty">${misFilter==="due" ? "Nothing to review today 🎉<br><span class='tiny'>Add a new one, or switch to All." : "No mistakes yet<br><span class='tiny'>Tap + Add in the top right. Photos supported."}</div>`}`;
+}
+
+/* ---------- View: Stats ---------- */
+function viewStats(){
+  const last7 = [];
+  for (let i = 6; i >= 0; i--){
+    const k = daysAgoKey(i);
+    const mins = minutesOf(S.sessions.filter(s => dayKey(s.ts) === k));
+    last7.push({ key: k, min: mins, label: WEEK[new Date(k + "T00:00:00").getDay()] });
+  }
+  const maxMin = Math.max(30, ...last7.map(d => d.min));
+  const W = 340, H = 152, padB = 26, padT = 16, padX = 6;
+  const bw = (W - padX * 2) / last7.length;
+  let bars = "";
+  last7.forEach((d, i) => {
+    const h = (d.min / maxMin) * (H - padB - padT);
+    const x = padX + i * bw + bw * 0.2;
+    const w = bw * 0.6;
+    const y = H - padB - h;
+    bars += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${Math.max(h,3).toFixed(1)}" rx="5" fill="url(#barGrad)" opacity="${d.min ? 1 : .22}"/>`;
+    bars += `<text x="${(x + w/2).toFixed(1)}" y="${H - 9}" text-anchor="middle" font-size="10" fill="#8b96ad">${d.label}</text>`;
+    if (d.min) bars += `<text x="${(x + w/2).toFixed(1)}" y="${(y - 6).toFixed(1)}" text-anchor="middle" font-size="9.5" fill="#c9d3e6">${Math.round(d.min)}</text>`;
+  });
+
+  const last30 = [];
+  for (let i = 29; i >= 0; i--){
+    const k = daysAgoKey(i);
+    last30.push({ k, min: minutesOf(S.sessions.filter(s => dayKey(s.ts) === k)) });
+  }
+  const heatMax = Math.max(30, ...last30.map(d => d.min));
+  const heat = last30.map(d => {
+    const lv = d.min === 0 ? 0 : Math.min(4, Math.ceil((d.min / heatMax) * 4));
+    return `<i data-l="${lv}" title="${d.k}：${fmtMin(d.min)}"></i>`;
+  }).join("");
+
+  const from = daysAgoKey(29);
+  const bySub = {};
+  S.sessions.filter(s => dayKey(s.ts) >= from).forEach(s => { bySub[s.subject] = (bySub[s.subject] || 0) + s.minutes; });
+  const subRows = Object.entries(bySub).sort((a,b) => b[1] - a[1]);
+  const subMax = Math.max(1, ...subRows.map(r => r[1]));
+
+  return `
+  <section class="card">
+    <div class="h2">Last 7 days <em>Total ${fmtMin(sum(last7.map(d => d.min)))}</em></div>
+    <svg class="chart" viewBox="0 0 ${W} ${H}">
+      <defs><linearGradient id="barGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#7fa4ff"/><stop offset="100%" stop-color="#4a7bf0"/>
+      </linearGradient></defs>
+      ${bars}
+    </svg>
+  </section>
+
+  <section class="card">
+    <div class="h2">Last 30 days <em>Darker means more time</em></div>
+    <div class="heat">${heat}</div>
+  </section>
+
+  <section class="card">
+    <div class="h2">Where the time goes <em>Last 30 days</em></div>
+    ${subRows.length ? subRows.map(([name, min]) => `
+      <div class="subbar">
+        <div class="lab"><span>${esc(name)}</span><span class="muted">${fmtMin(min)}</span></div>
+        <div class="track"><div class="fill" style="width:${Math.max(4, (min/subMax)*100).toFixed(1)}%;background:linear-gradient(90deg,${subjectColor(name)},${subjectColor(name)}99)"></div></div>
+      </div>`).join("") : `<div class="empty">No data yet</div>`}
+  </section>
+
+  <section class="card">
+    <div class="h2">All time</div>
+    <div class="stats3" style="grid-template-columns:1fr 1fr">
+      <div class="stat" style="text-align:left;padding:14px"><b>${fmtMin(totalMinutes())}</b><span>Total focus</span></div>
+      <div class="stat" style="text-align:left;padding:14px"><b>${S.sessions.length}</b><span>Sessions</span></div>
+      <div class="stat" style="text-align:left;padding:14px"><b>${streakDays()}</b><span>Day streak</span></div>
+      <div class="stat" style="text-align:left;padding:14px"><b>${S.mistakes.length}</b><span>Mistakes</span></div>
+    </div>
+  </section>`;
+}
+
+/* ---------- View: Settings ---------- */
+function viewSettings(){
+  const s = S.settings;
+  const size = dataSize();
+  return `
+  <section class="card">
+    <div class="h2">Account &amp; cloud sync <em id="cloudStatus">${syncLabel()}</em></div>
+    ${sbUser ? `
+      <div class="row" style="gap:10px">
+        <div style="flex:1;min-width:0">
+          <div style="font-weight:700;font-size:14px;overflow:hidden;text-overflow:ellipsis">${esc(sbUser.email || "Signed in")}</div>
+          <div class="tiny muted">Your data syncs to the cloud</div>
+        </div>
+        <button class="btn btn-sm" data-act="sync-now">Sync now</button>
+      </div>
+      <div class="row" style="margin-top:10px;gap:8px">
+        <button class="btn btn-sm btn-ghost" data-act="sign-out" style="flex:1">Sign out</button>
+      </div>
+    ` : (cloudReady() && !cloudEditing) ? `
+      <div class="tiny muted" style="line-height:1.8;margin-bottom:12px">
+        Server: ${esc(cloudCfg.url)}<br>Not signed in. Get a code by email to sign in.
+      </div>
+      <button class="btn btn-primary btn-sm btn-wide" data-act="open-auth">Sign in with email code</button>
+      <div style="text-align:center;margin-top:10px">
+        <button class="btn btn-xs btn-ghost" data-act="edit-cloud">Change server settings</button>
+      </div>
+    ` : `
+      <div class="tiny muted" style="line-height:1.8;margin-bottom:12px">
+        Add your Supabase project URL and anon key to sign in by email and sync across devices. Leave it blank to stay fully local — everything else works the same.
+      </div>
+      <label class="field"><span>Project URL</span>
+        <input id="cloudUrl" type="url" placeholder="https://xxxx.supabase.co" value="${esc(cloudCfg.url)}" autocomplete="off" spellcheck="false">
+      </label>
+      <label class="field"><span>anon public key</span>
+        <input id="cloudKey" type="text" placeholder="sb_publishable_... or eyJ..." value="${esc(cloudCfg.key)}" autocomplete="off" spellcheck="false">
+      </label>
+      <button class="btn btn-primary btn-sm btn-wide" data-act="save-cloud">Save</button>
+    `}
+    <div class="sep"></div>
+    <div class="tiny muted" style="line-height:1.8">
+      Data size ${fmtBytes(size)}${size > 4 * 1024 * 1024 ? " · <span style='color:var(--warn)'>near the browser limit — delete some photos</span>" : ""}<br>
+      Photos are compressed to about 100 KB each.
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="h2">Goals &amp; timing</div>
+    <div class="row" style="gap:10px">
+      <label class="field" style="flex:1;margin:0">
+        <span>Daily goal (min)</span>
+        <input type="number" inputmode="numeric" min="10" max="720" step="10" data-set="dailyGoalMin" value="${s.dailyGoalMin}">
+      </label>
+      <label class="field" style="flex:1;margin:0">
+        <span>Focus length (min)</span>
+        <input type="number" inputmode="numeric" min="1" max="120" data-set="focusMin" value="${s.focusMin}">
+      </label>
+    </div>
+    <div class="row" style="gap:10px;margin-top:12px">
+      <label class="field" style="flex:1;margin:0">
+        <span>Short break (min)</span>
+        <input type="number" inputmode="numeric" min="1" max="60" data-set="shortBreakMin" value="${s.shortBreakMin}">
+      </label>
+      <label class="field" style="flex:1;margin:0">
+        <span>Long break (min)</span>
+        <input type="number" inputmode="numeric" min="1" max="90" data-set="longBreakMin" value="${s.longBreakMin}">
+      </label>
+    </div>
+    <div class="check">
+      <div><div style="font-weight:600">Sound when timer ends</div><div class="tiny muted">Two short beeps</div></div>
+      <input type="checkbox" data-set="sound" ${s.sound ? "checked" : ""}>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="h2">Subjects <em>Separate with commas</em></div>
+    <textarea data-set="subjects" rows="3" spellcheck="false">${esc(s.subjects.join("、"))}</textarea>
+    <div class="tiny muted" style="margin-top:8px">Applies right away. Past records stay as they are.</div>
+  </section>
+
+  <section class="card">
+    <div class="h2">Backup &amp; transfer</div>
+    <div class="row" style="gap:10px">
+      <button class="btn btn-sm" data-act="export" style="flex:1">Export</button>
+      <button class="btn btn-sm" data-act="import" style="flex:1">Import</button>
+    </div>
+    <input type="file" id="importFile" accept="application/json,.json" style="display:none">
+    <div class="tiny muted" style="margin-top:10px">The export includes your photos. Import it on a new device to move everything.</div>
+    <div class="sep"></div>
+    <button class="btn btn-sm btn-danger btn-wide" data-act="clear-all">Clear all data</button>
+  </section>
+
+  <section class="card">
+    <div class="h2">Notes</div>
+    <div class="tiny muted" style="line-height:1.9">
+      · On your phone, Add to Home Screen makes it feel like an app.<br>
+      · The timer keeps running in the background.<br>
+      · Without signing in, data stays in this browser only.
+    </div>
+  </section>`;
+}
+
+/* ============================================================
+   Work mode — tasks, hours, weekly view
+   ============================================================ */
+let mode = (localStorage.getItem("sd_mode") || "study");
+try {
+  const qm = new URLSearchParams(location.search).get("mode");
+  if (qm === "work" || qm === "study") mode = qm;
+} catch (e) {}
+let wFilter = "open";
+
+const ICONS = {
+  today: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+  timer: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg>',
+  mistakes: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/></svg>',
+  tasks: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h9M4 12h9M4 18h6"/><path d="M16 5l2 2 3.5-3.5M16 13l2 2 3.5-3.5"/></svg>',
+  hours: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 1.8"/></svg>',
+  stats: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
+  settings: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="2.4" fill="#151a27"/><circle cx="15" cy="12" r="2.4" fill="#151a27"/><circle cx="8" cy="17" r="2.4" fill="#151a27"/></svg>'
+};
+
+const STUDY_TABS = [["today", "Today"], ["timer", "Timer"], ["mistakes", "Mistakes"], ["stats", "Stats"], ["settings", "Settings"]];
+const WORK_TABS  = [["today", "Today"], ["tasks", "Tasks"], ["hours", "Hours"], ["stats", "Stats"], ["settings", "Settings"]];
+
+function W(){ return S.work; }
+function wOpen(){ return W().tasks.filter(t => !t.done); }
+function wOverdue(){ const d = today(); return wOpen().filter(t => t.due && t.due < d); }
+function wDue(){ const d = today(); return wOpen().filter(t => t.due && t.due <= d); }
+function wHoursOn(k){ return W().logs.filter(l => dayKey(new Date(l.ts)) === k).reduce((a, l) => a + l.hours, 0); }
+function wHoursRange(a, b){ return W().logs.filter(l => { const k = dayKey(new Date(l.ts)); return k >= a && k <= b; }).reduce((x, l) => x + l.hours, 0); }
+function wWeek(){ return wHoursRange(daysAgoKey(6), today()); }
+function fmtH(h){ h = Math.round(h * 10) / 10; return h + " h"; }
+function wPriColor(p){ return p === 1 ? "#f87171" : p === 2 ? "#fbbf24" : "#34d399"; }
+function wPriName(p){ return p === 1 ? "High" : p === 2 ? "Medium" : "Low"; }
+
+function wTaskRow(t){
+  const late = t.due && t.due < today() && !t.done;
+  const due = t.due
+    ? (late ? `<span class="badge late">${t.due.slice(5)} late</span>`
+            : (t.due === today() ? `<span class="badge due">Today</span>` : `<span class="badge ok">${t.due.slice(5)}</span>`))
+    : "";
+  return `<div class="list-item" style="align-items:flex-start">
+    <button class="icon-btn" data-act="w-toggle" data-id="${t.id}"
+      style="flex:none;width:24px;height:24px;border:1.6px solid var(--line);border-radius:7px;margin-top:1px;
+      display:grid;place-items:center;font-size:12px;color:${t.done ? "#0b2a1f" : "transparent"};
+      background:${t.done ? "var(--green)" : "var(--card2)"};padding:0">✓</button>
+    <div class="grow">
+      <div style="font-size:14.5px;font-weight:600;${t.done ? "text-decoration:line-through;color:var(--muted)" : ""}">${esc(t.title)}</div>
+      <div class="row" style="gap:8px;margin-top:5px;flex-wrap:wrap">
+        <span style="width:7px;height:7px;border-radius:50%;background:${wPriColor(t.priority)}"></span>
+        ${t.project ? `<span class="tag">${esc(t.project)}</span>` : ""}
+        ${due}
+      </div>
+    </div>
+    <button class="icon-btn" data-act="w-del-task" data-id="${t.id}">×</button>
+  </div>`;
+}
+
+function greeting(){
+  const h = new Date().getHours();
+  if (h < 6) return "Late night";
+  if (h < 12) return "Good morning";
+  if (h < 18) return "Good afternoon";
+  return "Good evening";
+}
+
+function wToday(){
+  const t = today();
+  const goal = Math.max(1, W().dailyGoalH);
+  const h = wHoursOn(t);
+  const pct = Math.min(1, h / goal);
+  const C = 2 * Math.PI * 44;
+  const due = wDue();
+  const rest = wOpen().filter(x => !x.due || x.due > t);
+  const list = due.concat(rest).slice(0, 6);
+
+  return `
+  <section class="card">
+    <div class="row" style="gap:18px">
+      <div style="position:relative;width:104px;height:104px;flex:none">
+        <svg viewBox="0 0 100 100" width="104" height="104" style="transform:rotate(-90deg)">
+          <circle cx="50" cy="50" r="44" fill="none" stroke="#1e2536" stroke-width="9"/>
+          <circle cx="50" cy="50" r="44" fill="none" stroke="url(#wg)" stroke-width="9" stroke-linecap="round"
+            stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - pct)}"/>
+          <defs><linearGradient id="wg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#6b95ff"/><stop offset="100%" stop-color="#34d399"/>
+          </linearGradient></defs>
+        </svg>
+        <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center">
+          <div style="font-size:19px;font-weight:800">${Math.round(pct * 100)}%</div>
+          <div class="tiny muted">today</div>
+        </div>
+      </div>
+      <div style="flex:1;min-width:0">
+        <div style="font-size:19px;font-weight:800">${greeting()}</div>
+        <div class="tiny muted" style="margin-top:4px">${fmtH(h)} tracked / ${goal} h goal</div>
+        <div class="row" style="margin-top:12px">
+          <button class="btn btn-primary btn-sm" data-act="w-new-task" style="flex:1">+ New task</button>
+          <button class="btn btn-sm" data-act="w-log" style="flex:1">Log hours</button>
+        </div>
+      </div>
+    </div>
+    <div class="stats3">
+      <div class="stat"><b>${fmtH(wWeek())}</b><span>Last 7 days</span></div>
+      <div class="stat"><b>${wOpen().length}</b><span>Open tasks</span></div>
+      <div class="stat"><b style="color:${wOverdue().length ? "var(--danger)" : "inherit"}">${wOverdue().length}</b><span>Overdue</span></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="h2">Today's list <em>${due.length} due</em></div>
+    ${list.length ? list.map(wTaskRow).join("") : `<div class="empty">Nothing on the list.<br><span class="tiny">Press “+ New task”.</span></div>`}
+  </section>`;
+}
+
+function wTasks(){
+  const t = today();
+  let list = W().tasks.slice().sort((a, b) => {
+    if (a.done !== b.done) return a.done ? 1 : -1;
+    const ad = a.due || "9999", bd = b.due || "9999";
+    if (ad !== bd) return ad < bd ? -1 : 1;
+    return a.priority - b.priority;
+  });
+  if (wFilter === "open") list = list.filter(x => !x.done);
+  else if (wFilter === "today") list = list.filter(x => !x.done && x.due && x.due <= t);
+  else if (wFilter === "late") list = list.filter(x => !x.done && x.due && x.due < t);
+  else if (wFilter === "done") list = list.filter(x => x.done);
+
+  return `
+  <section class="card" style="display:flex;gap:10px;align-items:center">
+    <div style="flex:1">
+      <div style="font-size:17px;font-weight:800">${wOpen().length} open</div>
+      <div class="tiny muted">${W().tasks.filter(x => x.done).length} finished</div>
+    </div>
+    <button class="btn btn-primary btn-sm" data-act="w-new-task">+ New</button>
+  </section>
+
+  <div class="chips" style="margin:14px 0 12px">
+    ${[["open", "Open"], ["today", "Due today"], ["late", "Overdue"], ["done", "Done"], ["all", "All"]].map(([f, l]) =>
+      `<button class="chip ${wFilter === f ? "on" : ""}" data-act="w-filter" data-f="${f}">${l}</button>`).join("")}
+  </div>
+
+  <section class="card">
+    ${list.length ? list.map(wTaskRow).join("") : `<div class="empty">Nothing here.</div>`}
+  </section>`;
+}
+
+function wHours(){
+  const t = today();
+  const todays = W().logs.filter(l => dayKey(new Date(l.ts)) === t).sort((a, b) => b.ts - a.ts);
+  const total = todays.reduce((a, l) => a + l.hours, 0);
+
+  return `
+  <section class="card">
+    <div class="h2">Log hours <em>${fmtH(total)} today</em></div>
+    <div class="row" style="gap:8px">
+      <select id="wProject" style="flex:1">${W().projects.map(p => `<option>${esc(p)}</option>`).join("")}</select>
+      <input id="wHours" type="number" inputmode="decimal" min="0.25" step="0.25" placeholder="h" style="width:84px;text-align:center">
+      <button class="btn btn-sm btn-primary" data-act="w-add-log">Add</button>
+    </div>
+    <input id="wNote" placeholder="What did you work on? (optional)" style="margin-top:8px">
+  </section>
+
+  <section class="card">
+    <div class="h2">Today <em>${todays.length} entries</em></div>
+    ${todays.length ? todays.map(l => `
+      <div class="list-item">
+        <span class="tag">${esc(l.project)}</span>
+        <div class="grow">
+          <div style="font-size:14px;font-weight:600">${fmtH(l.hours)}</div>
+          <div class="tiny muted">${new Date(l.ts).toTimeString().slice(0, 5)}${l.note ? " · " + esc(l.note) : ""}</div>
+        </div>
+        <button class="icon-btn" data-act="w-del-log" data-id="${l.id}">×</button>
+      </div>`).join("") : `<div class="empty">No hours logged today.</div>`}
+  </section>`;
+}
+
+function wStats(){
+  const days = [];
+  for (let i = 6; i >= 0; i--) {
+    const k = daysAgoKey(i);
+    days.push({ k, h: wHoursOn(k), label: WEEK[new Date(k + "T00:00:00").getDay()] });
+  }
+  const max = Math.max(1, Math.max.apply(null, days.map(d => d.h)));
+  const Wd = 340, H = 150, padB = 26, padT = 16;
+  const bw = (Wd - 12) / days.length;
+  let bars = "";
+  days.forEach((d, i) => {
+    const bh = (d.h / max) * (H - padB - padT);
+    const x = 6 + i * bw + bw * 0.2, w = bw * 0.6, y = H - padB - bh;
+    bars += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${Math.max(bh, 3).toFixed(1)}" rx="5" fill="url(#wbg)" opacity="${d.h ? 1 : .22}"/>`;
+    bars += `<text x="${(x + w / 2).toFixed(1)}" y="${H - 9}" text-anchor="middle" font-size="10" fill="#8b96ad">${d.label}</text>`;
+    if (d.h) bars += `<text x="${(x + w / 2).toFixed(1)}" y="${(y - 6).toFixed(1)}" text-anchor="middle" font-size="9.5" fill="#c9d3e6">${d.h.toFixed(1)}</text>`;
+  });
+
+  const by = {};
+  W().logs.filter(l => dayKey(new Date(l.ts)) >= daysAgoKey(29)).forEach(l => { by[l.project] = (by[l.project] || 0) + l.hours; });
+  const rows = Object.keys(by).map(k => [k, by[k]]).sort((a, b) => b[1] - a[1]);
+  const pmax = Math.max(1, Math.max.apply(null, rows.map(r => r[1]).concat([0])));
+
+  return `
+  <section class="card">
+    <div class="h2">Last 7 days <em>${fmtH(days.reduce((a, d) => a + d.h, 0))}</em></div>
+    <svg class="chart" viewBox="0 0 ${Wd} ${H}">
+      <defs><linearGradient id="wbg" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#7fa4ff"/><stop offset="100%" stop-color="#4a7bf0"/>
+      </linearGradient></defs>${bars}
+    </svg>
+  </section>
+
+  <section class="card">
+    <div class="h2">Where the time went <em>last 30 days</em></div>
+    ${rows.length ? rows.map(r => `
+      <div class="subbar"><div class="lab"><span>${esc(r[0])}</span><span class="muted">${fmtH(r[1])}</span></div>
+      <div class="track"><div class="fill" style="width:${Math.max(4, (r[1] / pmax) * 100).toFixed(1)}%"></div></div></div>`).join("")
+      : `<div class="empty">No hours logged yet.</div>`}
+  </section>
+
+  <section class="card">
+    <div class="h2">Totals</div>
+    <div class="stats3" style="grid-template-columns:1fr 1fr">
+      <div class="stat" style="text-align:left;padding:14px"><b>${fmtH(W().logs.reduce((a, l) => a + l.hours, 0))}</b><span>All time</span></div>
+      <div class="stat" style="text-align:left;padding:14px"><b>${W().tasks.filter(t => t.done).length}</b><span>Tasks done</span></div>
+      <div class="stat" style="text-align:left;padding:14px"><b>${wOpen().length}</b><span>Open</span></div>
+      <div class="stat" style="text-align:left;padding:14px"><b>${wOverdue().length}</b><span>Overdue</span></div>
+    </div>
+  </section>`;
+}
+
+function wSettings(){
+  return `
+  <section class="card">
+    <div class="h2">Daily goal</div>
+    <div class="row">
+      <input id="wGoal" type="number" min="1" max="16" step="0.5" value="${W().dailyGoalH}" style="flex:1">
+      <span class="tiny muted">hours / day</span>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="h2">Projects <em>comma separated</em></div>
+    <textarea id="wProjects" rows="3">${esc(W().projects.join(", "))}</textarea>
+  </section>
+
+  <section class="card">
+    <div class="h2">Reset</div>
+    <button class="btn btn-sm btn-danger btn-wide" data-act="w-clear">Clear all work data</button>
+    <div class="tiny muted" style="margin-top:10px">Tasks and hours only. Study data is not touched.</div>
+  </section>`;
+}
+
+function wTaskModal(){
+  openModal(`<h3>New task <button class="modal-close" data-act="close-modal">×</button></h3>
+    <form id="wTaskForm">
+      <label class="field"><span>What needs doing?</span>
+        <input name="title" required autocomplete="off" placeholder="e.g. Finish the Q4 report">
+      </label>
+      <label class="field"><span>Project</span>
+        <select name="project">${W().projects.map(p => `<option>${esc(p)}</option>`).join("")}</select>
+      </label>
+      <label class="field"><span>Priority</span>
+        <select name="priority"><option value="1">High</option><option value="2" selected>Medium</option><option value="3">Low</option></select>
+      </label>
+      <label class="field"><span>Due date</span>
+        <input name="due" type="date" value="${today()}">
+      </label>
+      <button class="btn btn-primary btn-wide" type="submit">Add task</button>
+    </form>`);
+}
+
+function wLogModal(){
+  openModal(`<h3>Log hours <button class="modal-close" data-act="close-modal">×</button></h3>
+    <form id="wLogForm">
+      <label class="field"><span>Project</span>
+        <select name="project">${W().projects.map(p => `<option>${esc(p)}</option>`).join("")}</select>
+      </label>
+      <label class="field"><span>Hours</span>
+        <input name="hours" type="number" min="0.25" step="0.25" required placeholder="1.5">
+      </label>
+      <label class="field"><span>Note</span>
+        <input name="note" placeholder="optional">
+      </label>
+      <button class="btn btn-primary btn-wide" type="submit">Save</button>
+    </form>`);
+}
+
+function bindWorkSettings(){
+  const g = $("#wGoal"), p = $("#wProjects");
+  if (g) g.addEventListener("change", function () {
+    S.work.dailyGoalH = Math.max(1, Math.min(16, Number(this.value) || 6));
+    save(); toast("Saved");
+  });
+  if (p) p.addEventListener("change", function () {
+    const list = this.value.split(/[,，、\n]+/).map(x => x.trim()).filter(Boolean);
+    if (list.length) { S.work.projects = list; save(); toast("Saved"); }
+  });
+}
+
+/* ---------- Render ---------- */
+const VIEWS = {
+  study: { today: viewToday, timer: viewTimer, mistakes: viewMistakes, stats: viewStats, settings: viewSettings },
+  work:  { today: wToday, tasks: wTasks, hours: wHours, stats: wStats, settings: wSettings }
+};
+
+function renderTabs(){
+  const box = $("#tabs");
+  if (!box) return;
+  const list = mode === "work" ? WORK_TABS : STUDY_TABS;
+  box.innerHTML = list.map(([id, label]) => {
+    const dot = id === "mistakes" ? '<i class="dot"></i>' : "";
+    return '<button class="tab ' + (id === tab ? "active" : "") + '" data-tab="' + id + '">' + dot + (ICONS[id] || "") + label + "</button>";
+  }).join("");
+  $$(".mode").forEach(b => b.classList.toggle("on", b.dataset.mode === mode));
+}
+
+function switchMode(m){
+  mode = m;
+  try { localStorage.setItem("sd_mode", m); } catch (e) {}
+  if (!(VIEWS[m] && VIEWS[m][tab])) tab = "today";
+  render();
+}
+
+function render(){
+  const v = $("#view");
+  if (!v) return;
+  const set = VIEWS[mode] || VIEWS.study;
+  if (!set[tab]) tab = "today";
+  v.innerHTML = set[tab]();
+  $("#appTitle").textContent = mode === "work" ? "Work Dashboard" : "Study Dashboard";
+  $("#todayLabel").textContent = dateLabel(today());
+  renderTabs();
+  updateTabBadge();
+  updateTimerDom();
+  if (mode === "work" && tab === "settings") bindWorkSettings();
+  window.scrollTo(0, 0);
+}
+
+function updateTabBadge(){
+  const dot = $('[data-tab="mistakes"] .dot');
+  if (dot) dot.style.display = dueMistakes().length ? "block" : "none";
+}
+
+/* ---------- Modal ---------- */
+let pendingPhoto = null;
+
+function openModal(html){
+  const wrap = $("#modalWrap");
+  $("#modal").innerHTML = html;
+  wrap.classList.add("open");
+}
+function closeModal(){ $("#modalWrap").classList.remove("open"); pendingPhoto = null; }
+$("#modalWrap").addEventListener("click", e => { if (e.target.id === "modalWrap") closeModal(); });
+
+function openMistakeForm(){
+  pendingPhoto = null;
+  openModal(`
+    <h3>Add a mistake <button class="modal-close" data-act="close-modal">×</button></h3>
+    <form id="form-mistake">
+      <label class="field"><span>Question photo</span>
+        <button type="button" class="btn btn-sm btn-wide" data-act="pick-photo">📷 Take a photo / choose from library</button>
+        <input type="file" id="photoInput" accept="image/*" capture="environment" style="display:none">
+        <div class="photo-preview" id="photoPreview"></div>
+      </label>
+      <label class="field"><span>Subject</span>
+        <select name="subject">${S.settings.subjects.map(s => `<option${s===T.subject?" selected":""}>${esc(s)}</option>`).join("")}</select>
+      </label>
+      <label class="field"><span>Topic</span>
+        <input name="topic" placeholder="e.g. Vertex form, Cell respiration" autocomplete="off">
+      </label>
+      <label class="field"><span>Question</span>
+        <textarea name="question" placeholder="With a photo, a short note is enough"></textarea>
+      </label>
+      <label class="field"><span>What I answered</span>
+        <textarea name="myAnswer" placeholder="Optional"></textarea>
+      </label>
+      <label class="field"><span>Correct answer</span>
+        <textarea name="rightAnswer" placeholder="Optional"></textarea>
+      </label>
+      <label class="field"><span>Why it went wrong</span>
+        <textarea name="reason" placeholder="Optional — but it makes review faster"></textarea>
+      </label>
+      <button class="btn btn-primary btn-wide" type="submit">Save — review starts tomorrow</button>
+    </form>`);
+}
+
+function openManualForm(){
+  openModal(`
+    <h3>Log study time <button class="modal-close" data-act="close-modal">×</button></h3>
+    <form id="form-manual">
+      <label class="field"><span>Subject</span>
+        <select name="subject">${S.settings.subjects.map(s => `<option${s===T.subject?" selected":""}>${esc(s)}</option>`).join("")}</select>
+      </label>
+      <label class="field"><span>Minutes</span>
+        <input name="minutes" type="number" inputmode="numeric" min="1" max="600" required placeholder="60">
+      </label>
+      <button class="btn btn-primary btn-wide" type="submit">Log it</button>
+    </form>`);
+  setTimeout(() => { const el = $('input[name="minutes"]'); if (el) el.focus(); }, 60);
+}
+
+function openPhotoViewer(m){
+  if (!m || !m.photo) return;
+  openModal(`
+    <h3>Question photo <button class="modal-close" data-act="close-modal">×</button></h3>
+    <img class="viewer-img" src="${esc(m.photo)}" alt="Question photo">
+    <div class="row" style="gap:10px;margin-top:14px">
+      <a class="btn btn-sm" style="flex:1" href="${esc(m.photo)}" download="mistake-${esc(m.topic || 'photo')}.jpg">Save image</a>
+      <button class="btn btn-sm btn-ghost" data-act="close-modal" style="flex:1">Close</button>
+    </div>`);
+}
+
+/* ---------- Events: clicks ---------- */
+document.addEventListener("click", e => {
+  const modeBtn = e.target.closest("[data-mode]");
+  if (modeBtn){ switchMode(modeBtn.dataset.mode); return; }
+
+  const tabBtn = e.target.closest("[data-tab]");
+  if (tabBtn){ tab = tabBtn.dataset.tab; render(); return; }
+
+  const el = e.target.closest("[data-act]");
+  if (!el) return;
+  const act = el.dataset.act;
+
+  switch(act){
+    case "w-new-task": wTaskModal(); break;
+    case "w-log": wLogModal(); break;
+    case "w-filter": wFilter = el.dataset.f; render(); break;
+    case "w-toggle": {
+      const wt = S.work.tasks.find(x => x.id === el.dataset.id);
+      if (wt){ wt.done = !wt.done; wt.doneAt = wt.done ? Date.now() : 0; save(); render(); }
+      break;
+    }
+    case "w-del-task":
+      if (confirm("Delete this task?")) {
+        S.work.tasks = S.work.tasks.filter(x => x.id !== el.dataset.id);
+        save(); render();
+      }
+      break;
+    case "w-add-log": {
+      const h = Number($("#wHours").value);
+      if (!h || h <= 0){ toast("Enter hours first"); break; }
+      S.work.logs.push({ id: uid(), project: $("#wProject").value, hours: h, note: $("#wNote").value.trim(), ts: Date.now() });
+      save(); render(); toast("Logged");
+      break;
+    }
+    case "w-del-log":
+      S.work.logs = S.work.logs.filter(x => x.id !== el.dataset.id);
+      save(); render();
+      break;
+    case "w-clear":
+      if (confirm("Clear all work data? Study data stays.")) {
+        S.work = { dailyGoalH: S.work.dailyGoalH, projects: S.work.projects, tasks: [], logs: [] };
+        save(); render(); toast("Cleared");
+      }
+      break;
+    case "go-timer":
+      tab = "timer"; render();
+      if (!T.running) toggleTimer();
+      break;
+    case "tab-mistakes":
+      tab = "mistakes"; misFilter = "due"; render();
+      break;
+    case "set-mode":
+      if (T.running && !confirm("The timer is running. Switching will reset this round. Continue?")) return;
+      setMode(el.dataset.mode);
+      break;
+    case "toggle-timer": toggleTimer(); break;
+    case "reset-timer":
+      if (T.running && !confirm("Reset this round?")) return;
+      resetTimer();
+      break;
+    case "pick-subject":
+      T.subject = el.dataset.subject;
+      $$('[data-act="pick-subject"]').forEach(b => b.classList.toggle("on", b.dataset.subject === T.subject));
+      break;
+    case "quick-add": {
+      const minEl = $("#quickMin"), subEl = $("#quickSubject");
+      const min = Number(minEl.value), sub = subEl.value;
+      if (!min || min <= 0){ toast("Enter some minutes first"); return; }
+      addSession(sub, min, "manual");
+      toast(`Logged: ${sub} ${fmtMin(min)}`);
+      render();
+      break;
+    }
+    case "manual-add":
+      tab = "timer"; render(); openManualForm();
+      break;
+    case "del-session":
+      S.sessions = S.sessions.filter(s => s.id !== el.dataset.id);
+      save(); render();
+      break;
+    case "mis-filter":
+      misFilter = el.dataset.f; render();
+      break;
+    case "add-mistake": openMistakeForm(); break;
+    case "pick-photo": { const inp = $("#photoInput"); if (inp) inp.click(); break; }
+    case "view-photo": {
+      const m = S.mistakes.find(x => x.id === el.dataset.id);
+      openPhotoViewer(m);
+      break;
+    }
+    case "mk-good": {
+      const m = S.mistakes.find(x => x.id === el.dataset.id);
+      if (!m) break;
+      m.stage = Math.min((m.stage || 0) + 1, INTERVALS.length - 1);
+      m.reviewCount = (m.reviewCount || 0) + 1;
+      m.nextReview = addDays(today(), INTERVALS[m.stage]);
+      save(); render();
+      toast(`Got it — review again in ${INTERVALS[m.stage]} days`);
+      break;
+    }
+    case "mk-bad": {
+      const m = S.mistakes.find(x => x.id === el.dataset.id);
+      if (!m) break;
+      m.stage = 0;
+      m.reviewCount = (m.reviewCount || 0) + 1;
+      m.nextReview = addDays(today(), 1);
+      save(); render();
+      toast("No worries — try again tomorrow");
+      break;
+    }
+    case "mk-del":
+      if (!confirm("Delete this mistake?")) break;
+      S.mistakes = S.mistakes.filter(x => x.id !== el.dataset.id);
+      save(); render();
+      break;
+    case "close-modal": closeModal(); break;
+
+    case "save-cloud": {
+      const url = String($("#cloudUrl").value || "").trim().replace(/\/+$/, "");
+      const key = String($("#cloudKey").value || "").trim();
+      if (!/^https:\/\/.+\.supabase\.co$/.test(url)){ toast("URL should look like https://xxx.supabase.co"); return; }
+      if (key.length < 30){ toast("That anon key looks incomplete"); return; }
+      cloudCfg = { url, key };
+      saveCloudCfg();
+      authSkipped = false;
+      cloudEditing = false;
+      render();
+      initCloud();
+      break;
+    }
+    case "sync-now":
+      pushRemote().then(() => toast("Synced"));
+      break;
+    case "sign-out":
+      if (!confirm("Sign out? Local data stays.")) break;
+      if (sb) sb.auth.signOut();
+      sbUser = null; otpSent = false; clearInterval(otpTimer); otpLeft = 0;
+      updateCloudUI(); render();
+      toast("Signed out");
+      break;
+    case "auth-mode":
+      authMode = el.dataset.authmode;
+      otpSent = false;
+      clearInterval(otpTimer); otpLeft = 0;
+      renderAuthCard();
+      break;
+    case "otp-back":
+      otpSent = false; otpLeft = 0; clearInterval(otpTimer);
+      renderAuthCard();
+      break;
+    case "otp-resend":
+      if (otpLeft > 0) break;
+      sendOtp(otpEmail);
+      break;
+    case "auth-skip":
+      authSkipped = true; authWrap(false);
+      if (tab === "settings") render();
+      break;
+    case "open-auth":
+      authSkipped = false;
+      renderAuthCard();
+      updateCloudUI();
+      break;
+    case "edit-cloud":
+      cloudEditing = true; render();
+      break;
+
+    case "export": {
+      const blob = new Blob([JSON.stringify(S, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `study-dashboard-${today()}.json`;
+      a.style.display = "none";
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 3000);
+      toast(`Backup downloaded (${fmtBytes(dataSize())})`);
+      break;
+    }
+    case "import": { const f = $("#importFile"); if (f) f.click(); break; }
+    case "clear-all":
+      if (!confirm("Delete all records and mistakes?")) break;
+      if (!confirm("Really? This can't be undone.")) break;
+      localStorage.removeItem(STORE_KEY);
+      S = defaultState();
+      T.mode = "focus"; T.running = false;
+      T.planSec = durationFor("focus"); T.remain = T.planSec;
+      T.subject = S.settings.subjects[0];
+      render();
+      toast("Cleared");
+      break;
+  }
+});
+
+/* ---------- Events: photo pick ---------- */
+document.addEventListener("change", async e => {
+  if (e.target.id !== "photoInput") return;
+  const file = e.target.files && e.target.files[0];
+  e.target.value = "";
+  if (!file) return;
+
+  const box = $("#photoPreview");
+  if (box) box.innerHTML = `<div class="tiny muted" style="margin-top:8px">Compressing…</div>`;
+  try{
+    const dataUrl = await compressImage(file, 1200, 0.7);
+    pendingPhoto = dataUrl;
+    if (box){
+      const kb = Math.round(dataUrl.length * 0.75 / 1024);
+      box.innerHTML = `
+        <img src="${esc(dataUrl)}" alt="Preview">
+        <div class="row" style="justify-content:space-between;margin-top:8px">
+          <span class="tiny muted">About ${kb} KB, compressed</span>
+          <button type="button" class="btn btn-xs btn-ghost" data-act="remove-photo">Remove</button>
+        </div>`;
+    }
+  }catch(err){
+    if (box) box.innerHTML = "";
+    toast(err.message || "Couldn't process that image");
+  }
+});
+
+/* ---------- Events: forms ---------- */
+document.addEventListener("submit", e => {
+  const f = e.target;
+
+  if (f.id === "wTaskForm"){
+    e.preventDefault();
+    const fd = new FormData(f);
+    const title = String(fd.get("title") || "").trim();
+    if (!title) return toast("Give it a title");
+    S.work.tasks.push({
+      id: uid(), title: title, project: fd.get("project") || "",
+      priority: Number(fd.get("priority") || 2), due: fd.get("due") || "",
+      done: false, doneAt: 0, createdAt: Date.now()
+    });
+    save(); closeModal(); render(); toast("Added");
+    return;
+  }
+
+  if (f.id === "wLogForm"){
+    e.preventDefault();
+    const fd = new FormData(f);
+    const hours = Number(fd.get("hours"));
+    if (!hours || hours <= 0) return toast("Enter hours");
+    S.work.logs.push({ id: uid(), project: fd.get("project") || "", hours: hours, note: String(fd.get("note") || "").trim(), ts: Date.now() });
+    save(); closeModal(); render(); toast("Saved");
+    return;
+  }
+
+  if (f.id === "form-auth"){
+    e.preventDefault();
+    const fd = new FormData(f);
+    const email = String(fd.get("email") || "").trim();
+    authEmail = email;
+    if (authMode === "otp"){
+      if (!otpSent) sendOtp(email);
+    }else{
+      doAuth(authMode, email, String(fd.get("password") || ""));
+    }
+    return;
+  }
+
+  if (f.id === "form-mistake"){
+    e.preventDefault();
+    const fd = new FormData(f);
+    const question = String(fd.get("question") || "").trim();
+    if (!question && !pendingPhoto){ toast("Add some text or a photo"); return; }
+
+    S.mistakes.push({
+      id: uid(),
+      subject: fd.get("subject") || "Other",
+      topic: String(fd.get("topic") || "").trim(),
+      question: question || "(see photo)",
+      myAnswer: String(fd.get("myAnswer") || "").trim(),
+      rightAnswer: String(fd.get("rightAnswer") || "").trim(),
+      reason: String(fd.get("reason") || "").trim(),
+      photo: pendingPhoto || "",
+      createdAt: Date.now(),
+      stage: 0,
+      nextReview: addDays(today(), INTERVALS[0]),
+      reviewCount: 0
+    });
+    save();
+    closeModal();
+    render();
+    toast("Saved — review starts tomorrow");
+    return;
+  }
+
+  if (f.id === "form-manual"){
+    e.preventDefault();
+    const fd = new FormData(f);
+    const min = Number(fd.get("minutes"));
+    if (!min || min <= 0){ toast("Enter a valid duration"); return; }
+    addSession(fd.get("subject") || "Other", min, "manual");
+    closeModal(); render();
+    toast("Logged");
+    return;
+  }
+});
+
+/* ---------- Events: settings ---------- */
+document.addEventListener("change", e => {
+  const el = e.target.closest("[data-set]");
+  if (!el) return;
+  const key = el.dataset.set;
+
+  if (key === "sound"){
+    S.settings.sound = el.checked;
+    if (el.checked) beep();
+  }else if (key === "subjects"){
+    const list = el.value.split(/[,，、\n]+/).map(x => x.trim()).filter(Boolean);
+    const uniq = Array.from(new Set(list));
+    if (!uniq.length){ el.value = S.settings.subjects.join("、"); return; }
+    S.settings.subjects = uniq;
+    if (!uniq.includes(T.subject)) T.subject = uniq[0];
+  }else{
+    const num = Number(el.value);
+    if (!num || num <= 0){ el.value = S.settings[key]; return; }
+    const limits = { dailyGoalMin: [10, 720], focusMin: [1, 120], shortBreakMin: [1, 60], longBreakMin: [1, 90] };
+    const [lo, hi] = limits[key] || [1, 999];
+    S.settings[key] = Math.min(hi, Math.max(lo, Math.round(num)));
+    el.value = S.settings[key];
+    const modeKey = key === "focusMin" ? "focus" : key === "shortBreakMin" ? "short" : key === "longBreakMin" ? "long" : "";
+    if (!T.running && T.mode === modeKey){
+      T.planSec = durationFor(T.mode); T.remain = T.planSec; updateTimerDom();
+    }
+  }
+  save();
+  toast("Saved");
+});
+
+/* ---------- Events: import ---------- */
+document.addEventListener("change", e => {
+  if (e.target.id !== "importFile") return;
+  const file = e.target.files && e.target.files[0];
+  e.target.value = "";
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = () => {
+    try{
+      const data = JSON.parse(String(reader.result));
+      if (!data || typeof data !== "object" || (!Array.isArray(data.sessions) && !Array.isArray(data.mistakes))){
+        toast("That's not a valid backup file"); return;
+      }
+      if (!confirm("Import will overwrite everything. Continue?")) return;
+      S = normalize(data);
+      save();
+      T.subject = S.settings.subjects[0] || "Other";
+      T.mode = "focus"; T.running = false;
+      T.planSec = durationFor("focus"); T.remain = T.planSec;
+      render();
+      toast("Imported");
+    }catch(err){ toast("Couldn't read the file. Maybe it's not JSON."); }
+  };
+  reader.readAsText(file);
+});
+
+/* ---------- Keyboard ---------- */
+document.addEventListener("keydown", e => {
+  if (e.target.matches && e.target.matches("input, textarea, select")) return;
+  if (e.code === "Space" && tab === "timer"){ e.preventDefault(); toggleTimer(); }
+  if (e.key === "Escape") closeModal();
+});
+
+/* ---------- Start ---------- */
+renderAuthCard();
+render();
+initCloud();
+</script>
+<script>addEventListener("load",function(){setTimeout(function(){var s=document.createElement("script");s.src="../assets/track.js";document.body.appendChild(s);},1200);});</script>
+<script>
+/* click to open, click outside to close */
+(function () {
+  "use strict";
+  document.addEventListener("click", function (e) {
+    var trigger = e.target.closest(".menu-trigger");
+    var items = document.querySelectorAll(".menu-item");
+    if (trigger) {
+      var item = trigger.parentElement;
+      var wasOpen = item.classList.contains("open");
+      Array.prototype.forEach.call(items, function (i) { i.classList.remove("open"); });
+      if (!wasOpen) item.classList.add("open");
+      e.stopPropagation();
+      return;
+    }
+    if (!e.target.closest(".mega")) {
+      Array.prototype.forEach.call(items, function (i) { i.classList.remove("open"); });
+    }
+  });
+})();
+
+</script>
+<footer class="site-footer" style="border-top:1px solid rgba(0,0,0,.07);margin-top:50px;padding:22px 0;font-size:12.5px;color:#8a8a90">
+  <div class="wrap" style="display:flex;gap:18px;flex-wrap:wrap;justify-content:center">
+    <a href="../index.html" style="color:inherit">Home</a>
+    <a href="../guide/" style="color:inherit">指南</a>
+    <a href="../admin/" style="color:inherit">Admin</a>
+    <a href="../terms.html" style="color:inherit">Terms</a>
+    <a href="../privacy.html" style="color:inherit">Privacy</a>
+    <span>© Milo</span>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Milooooooooos Website — Small tools for everyday studying</title>
+<meta name="description" content="Small study tools: a focus timer, photo notes for mistakes, and simple stats. Free, and your data stays on your device.">
+<meta property="og:title" content="Milooooooooos Website — Small tools for everyday studying">
+<meta property="og:description" content="A focus timer, photo notes, and simple stats. All on one page.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icon.svg">
+<style>
+/* ============================================================
+   站点样式 —— 浅色 · 编辑感 · Apple 风
+   ============================================================ */
+:root{
+  --ink:#1d1d1f;
+  --muted:#6e6e73;
+  --blue:#06c;
+  --blue-dark:#0055aa;
+  --surface:#f5f5f7;
+  --line:#e8e8ed;
+  --w:1040px;
+  --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  --display:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Songti SC","STSong","Noto Serif SC",serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:#fff;color:var(--ink);font:16px/1.65 var(--sans);
+  -webkit-font-smoothing:antialiased;
+}
+a{color:inherit}
+.wrap{max-width:var(--w);margin:0 auto;padding:0 24px}
+.display{font-family:var(--display);font-weight:600;letter-spacing:-.015em}
+
+/* ---------- 导航 ---------- */
+.nav{
+  position:sticky;top:0;z-index:50;
+  background:rgba(255,255,255,.78);
+  -webkit-backdrop-filter:saturate(180%) blur(18px);
+  backdrop-filter:saturate(180%) blur(18px);
+  border-bottom:1px solid var(--line);
+}
+.nav .wrap{display:flex;align-items:center;gap:26px;height:54px}
+.brand{display:flex;align-items:center;gap:9px;text-decoration:none;font-weight:600;font-size:14.5px;letter-spacing:-.01em}
+.brand .mark{
+  width:27px;height:27px;border-radius:8px;flex:none;
+  background:linear-gradient(145deg,#1d6cf0,#06c);
+  color:#fff;display:grid;place-items:center;
+  font-family:var(--display);font-size:14px;font-weight:700;
+}
+.nav-links{display:flex;gap:24px;margin-left:auto}
+.nav-links a{font-size:13px;color:var(--muted);text-decoration:none;transition:color .15s}
+.nav-links a:hover{color:var(--ink)}
+.nav .btn{margin-left:20px}
+
+/* ---------- 按钮 ---------- */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  padding:12px 23px;border-radius:980px;border:1px solid transparent;
+  font-size:14.5px;font-weight:600;text-decoration:none;cursor:pointer;
+  transition:background .18s,border-color .18s,color .18s,transform .12s;
+  white-space:nowrap;
+}
+.btn:active{transform:scale(.985)}
+.btn-sm{padding:8px 16px;font-size:13px}
+.btn-primary{background:var(--blue);color:#fff}
+.btn-primary:hover{background:var(--blue-dark)}
+.btn-ghost{background:transparent;color:var(--blue);border-color:rgba(0,102,204,.34)}
+.btn-ghost:hover{background:rgba(0,102,204,.06);border-color:rgba(0,102,204,.6)}
+.btn-quiet{background:var(--surface);color:var(--ink)}
+.btn-quiet:hover{background:#ebebf0}
+
+/* ---------- 首屏 ---------- */
+.hero{padding:96px 0 84px;text-align:center}
+.eyebrow{
+  display:inline-block;font-size:11.5px;font-weight:700;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--blue);
+}
+.hero h1{font-size:clamp(38px,6.2vw,70px);line-height:1.05;margin:20px 0 0}
+.hero .lead{
+  font-size:clamp(16px,1.9vw,20px);color:var(--muted);
+  max-width:620px;margin:24px auto 0;line-height:1.6;
+}
+.hero-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:36px}
+.hero-note{margin-top:26px;font-size:12.5px;color:#86868b}
+
+/* ---------- 分区 ---------- */
+.band{background:var(--surface);padding:88px 0}
+.band+.band{padding-top:0}
+section{padding:88px 0}
+.sec-head{max-width:660px;margin-bottom:46px}
+.sec-head h2{font-size:clamp(27px,3.4vw,40px);line-height:1.14;margin:0 0 14px}
+.sec-head p{color:var(--muted);margin:0;font-size:16.5px}
+
+/* ---------- 卡片 ---------- */
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+.card{
+  background:#fff;border:1px solid var(--line);border-radius:22px;padding:28px;
+  display:flex;flex-direction:column;gap:12px;
+  transition:transform .22s ease,box-shadow .22s ease,border-color .22s;
+}
+.card:hover{transform:translateY(-3px);box-shadow:0 16px 40px rgba(0,0,0,.07);border-color:#dcdce2}
+.card .ico{
+  width:46px;height:46px;border-radius:13px;display:grid;place-items:center;
+  background:#eef6ff;color:var(--blue);flex:none;
+}
+.card h3{margin:4px 0 0;font-size:19px;letter-spacing:-.01em}
+.card p{margin:0;color:var(--muted);font-size:14.5px;flex:1}
+.card .tags{display:flex;flex-wrap:wrap;gap:6px}
+.card .tags span{
+  font-size:11.5px;color:#5b5b60;background:var(--surface);
+  border:1px solid var(--line);border-radius:7px;padding:2px 8px;
+}
+.card .go{font-size:13.5px;color:var(--blue);font-weight:600;text-decoration:none}
+.card .go:hover{text-decoration:underline}
+
+/* feature card */
+.card.feature{grid-column:1 / -1;display:grid;grid-template-columns:1.05fr .95fr;gap:40px;align-items:center;padding:40px}
+.card.feature h3{font-size:clamp(24px,2.6vw,32px);font-family:var(--display);font-weight:600}
+.card.feature p{font-size:15.5px}
+.card.feature .go{margin-top:4px}
+
+/* dashboard preview */
+.mock{
+  background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px;
+  box-shadow:0 18px 44px rgba(20,30,60,.09);
+}
+.mock-top{display:flex;gap:5px;margin-bottom:14px}
+.mock-top i{width:7px;height:7px;border-radius:50%;background:#dfe1e7;display:block}
+.mock-row{display:flex;align-items:center;gap:14px}
+.mock-ring{position:relative;width:78px;height:78px;flex:none}
+.mock-ring svg{transform:rotate(-90deg)}
+.mock-ring b{
+  position:absolute;inset:0;display:grid;place-items:center;
+  font-size:15px;font-weight:700;color:var(--ink);
+}
+.mock-bars{flex:1;display:flex;align-items:flex-end;gap:6px;height:52px}
+.mock-bars i{flex:1;background:#dbe7fb;border-radius:4px;display:block}
+.mock-bars i.on{background:#06c}
+.mock-lines{margin-top:14px;display:grid;gap:7px}
+.mock-lines i{height:8px;border-radius:4px;background:var(--surface);display:block}
+.mock-lines i:nth-child(2){width:72%}
+.mock-lines i:nth-child(3){width:48%}
+
+/* ---------- 关于 ---------- */
+.about{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:start}
+.about h2{font-size:clamp(27px,3.4vw,40px);line-height:1.14;margin:0 0 18px}
+.about p{color:var(--muted);margin:0 0 16px;font-size:15.5px}
+.about p strong{color:var(--ink);font-weight:600}
+.facts{display:grid;gap:14px;padding:26px;background:var(--surface);border-radius:18px}
+.fact{display:flex;gap:12px;align-items:flex-start;font-size:14px;color:var(--muted)}
+.fact b{display:block;color:var(--ink);font-size:14.5px;font-weight:600;margin-bottom:2px}
+
+/* ---------- 联系 ---------- */
+.contact{text-align:center}
+.contact h2{font-size:clamp(27px,3.4vw,40px);margin:0 0 14px}
+.contact p{color:var(--muted);margin:0 auto 30px;max-width:520px}
+
+/* ---------- 页脚 ---------- */
+footer{border-top:1px solid var(--line);padding:34px 0 46px;font-size:12.5px;color:#86868b}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center}
+footer .links{display:flex;gap:20px;flex-wrap:wrap}
+footer a{color:#86868b;text-decoration:none}
+footer a:hover{color:var(--ink)}
+
+/* ---------- 条款/隐私 ---------- */
+.prose{max-width:720px;margin:0 auto;padding:64px 24px 96px}
+.prose h1{font-family:var(--display);font-size:clamp(30px,4vw,44px);margin:0 0 10px;letter-spacing:-.015em}
+.prose .updated{color:#86868b;font-size:13px;margin:0 0 36px}
+.prose h2{font-size:19px;margin:38px 0 12px;letter-spacing:-.01em}
+.prose p,.prose li{color:#3a3a3d;font-size:15px;line-height:1.75}
+.prose ul{padding-left:20px}
+.prose a{color:var(--blue);text-decoration:none}
+.prose a:hover{text-decoration:underline}
+.back{display:inline-block;margin-bottom:28px;font-size:13px;color:var(--muted);text-decoration:none}
+.back:hover{color:var(--ink)}
+
+/* ---------- 响应式 ---------- */
+@media (max-width:760px){
+  .nav-links{display:none}
+  .nav .btn{margin-left:auto}
+  .hero{padding:62px 0 56px}
+  .band,section{padding:60px 0}
+  .grid{grid-template-columns:1fr}
+  .card.feature{grid-template-columns:1fr;gap:26px;padding:28px}
+  .about{grid-template-columns:1fr;gap:32px}
+  .mock{order:-1}
+}
+
+@media (prefers-color-scheme:dark){
+  /* keep light so mobile doesn't invert */
+  :root{color-scheme:light}
+}
+
+/* ---------- 关于页 ---------- */
+.about-hero{padding:78px 0 34px}
+.about-hero h1{font-family:var(--display);font-size:clamp(36px,5.6vw,60px);line-height:1.06;letter-spacing:-.02em;margin:14px 0 0}
+.about-hero .lead{font-size:clamp(16px,1.8vw,19px);color:var(--muted);max-width:580px;margin:18px 0 0}
+.about-grid{display:grid;grid-template-columns:1.35fr .65fr;gap:56px;padding-bottom:24px;align-items:start}
+.about-body p{color:#3a3a3d;font-size:16px;line-height:1.8;margin:0 0 18px}
+.about-body p.lede{font-size:17.5px;color:var(--ink)}
+.about-side{position:sticky;top:80px;background:var(--surface);border-radius:18px;padding:26px}
+.about-side dl{margin:0;display:grid;gap:16px}
+.about-side dt{font-size:10.5px;letter-spacing:.11em;text-transform:uppercase;color:#86868b;font-weight:700}
+.about-side dd{margin:3px 0 0;font-size:14.5px;line-height:1.6}
+
+.now{padding:76px 0;background:var(--surface)}
+.now .head{max-width:560px;margin-bottom:34px}
+.now .head h2{font-family:var(--display);font-size:clamp(26px,3.2vw,38px);margin:0 0 12px;letter-spacing:-.015em}
+.now .head p{color:var(--muted);margin:0}
+.now .item{display:grid;grid-template-columns:52px 1fr;gap:18px;padding:24px 0;border-top:1px solid #e2e2e8}
+.now .item:first-of-type{border-top:0;padding-top:0}
+.now .num{font-family:var(--display);font-size:13.5px;color:#a1a1a6;padding-top:3px}
+.now h3{margin:0 0 6px;font-size:17px;letter-spacing:-.01em}
+.now p{margin:0;color:var(--muted);font-size:14.5px;line-height:1.7}
+.now .go{display:inline-block;margin-top:8px;font-size:13.5px;color:var(--blue);font-weight:600;text-decoration:none}
+.now .go:hover{text-decoration:underline}
+
+.cta{text-align:center;padding:84px 0}
+.cta h2{font-family:var(--display);font-size:clamp(26px,3.2vw,38px);margin:0 0 14px}
+.cta p{color:var(--muted);margin:0 auto 30px;max-width:520px}
+
+@media (max-width:760px){
+  .about-hero{padding:56px 0 24px}
+  .about-grid{grid-template-columns:1fr;gap:32px}
+  .about-side{position:static;order:-1}
+  .now .item{grid-template-columns:36px 1fr;gap:12px}
+  .cta{padding:60px 0}
+}
+
+/* ---------- 长站点名不会被挤爆 ---------- */
+.brand{min-width:0;flex-shrink:1}
+.brand span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:760px){
+  .brand{font-size:13.5px;gap:7px}
+  .nav .btn{padding:7px 13px;font-size:12.5px}
+  .nav .wrap{gap:14px}
+}
+
+/* ---------- 新导航：吸顶 + 毛玻璃 + 文字链接 + 胶囊按钮 ---------- */
+.site-header{position:sticky;top:0;z-index:60;border-bottom:1px solid rgba(0,0,0,.06);
+  background:rgba(255,255,255,.96);backdrop-filter:saturate(180%) blur(18px);-webkit-backdrop-filter:saturate(180%) blur(18px)}
+.navigation{display:flex;align-items:center;justify-content:space-between;width:min(var(--w),calc(100% - 48px));min-height:54px;margin:0 auto}
+.navigation .brand{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:15px;color:var(--ink);text-decoration:none;letter-spacing:-.01em}
+.navigation .brand .mark{width:22px;height:22px;border-radius:6px;background:var(--blue);color:#fff;font-size:12px;display:inline-flex;align-items:center;justify-content:center;font-weight:800}
+.nav-links{display:flex;align-items:center;gap:26px;font-size:13px}
+.nav-links a{color:var(--ink);opacity:.78;text-decoration:none;transition:opacity .15s;white-space:nowrap}
+.nav-links a:hover{opacity:1}
+.nav-links .account-nav-link{padding:6px 13px;border:1px solid rgba(0,102,204,.32);border-radius:999px;background:#eef6ff;color:var(--blue)!important;font-weight:600;opacity:1}
+.nav-links .account-signup-link{margin-left:-14px;background:var(--blue);color:#fff!important;border-color:var(--blue)}
+@media (max-width:860px){
+  .navigation{flex-wrap:wrap;gap:8px;padding:10px 0}
+  .nav-links{flex:1 0 100%;justify-content:space-between;gap:8px;font-size:12px;overflow-x:auto}
+  .nav-links .account-signup-link{margin-left:0}
+}
+
+/* ---------- 下拉大菜单 ---------- */
+.nav-links .menu-item{position:relative}
+.nav-links .menu-trigger{background:none;border:0;font:inherit;font-size:13px;color:var(--ink);opacity:.78;cursor:pointer;padding:0;padding:6px 2px}
+.nav-links .menu-trigger:hover,.nav-links .menu-item.open .menu-trigger{opacity:1}
+.mega{position:absolute;top:100%;left:50%;transform:translateX(-50%) translateY(4px);padding-top:18px;
+  display:flex;gap:36px;padding:20px 24px;min-width:320px;
+  background:rgba(255,255,255,.96);backdrop-filter:saturate(180%) blur(18px);
+  border:1px solid rgba(0,0,0,.08);border-radius:16px;box-shadow:0 18px 40px rgba(0,0,0,.12);
+  opacity:0;visibility:hidden;transition:opacity .16s ease,transform .16s ease;z-index:70}
+.menu-item.open .mega{opacity:1;visibility:visible;transform:translateX(-50%) translateY(6px)}
+.mega-col{display:flex;flex-direction:column;gap:9px;min-width:150px}
+.mega-col h4{margin:0 0 2px;font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;color:#9a9aa0;font-weight:700}
+.mega-col a{font-size:13.5px;color:var(--ink);opacity:.82;text-decoration:none;white-space:nowrap}
+.mega-col a:hover{opacity:1}
+.mega-col a small{display:block;font-size:11px;color:#9a9aa0;opacity:.9}
+@media (max-width:860px){ .mega{position:static;transform:none;min-width:0;box-shadow:none;border:0;padding:8px 0;display:none}
+  .menu-item.open .mega{display:flex} }
+
+/* ---------- 中文说明块 ---------- */
+.howto{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:18px 0 6px}
+.howto summary{cursor:pointer;font-weight:700;font-size:14px;color:var(--ink);list-style:none}
+.howto summary::-webkit-details-marker{display:none}
+.howto summary::before{content:"▸";display:inline-block;margin-right:8px;transition:transform .15s}
+.howto[open] summary::before{transform:rotate(90deg)}
+.howto .body{margin-top:12px;font-size:13.5px;line-height:1.75;color:#4a4a52}
+.howto .body ol,.howto .body ul{padding-left:20px;margin:8px 0}
+.howto .body li{margin:4px 0}
+.howto .body b{color:#1d1d1f}
+.howto .tag{display:inline-block;background:#eef4ff;color:#06c;border-radius:6px;padding:1px 7px;font-size:11.5px;font-weight:700;margin-left:6px}
+.notice{background:#fff7ed;border:1px solid #fed7aa;border-radius:14px;padding:14px 16px;margin:16px 0;font-size:13.5px;line-height:1.7;color:#7c2d12}
+.notice b{color:#9a3412}
+
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <nav class="navigation">
+    <a class="brand" href="index.html"><span class="mark">M</span>Milo</a>
+    <div class="nav-links">
+      <div class="menu-item">
+        <button type="button" class="menu-trigger">Study</button>
+        <div class="mega">
+          <div class="mega-col">
+            <h4>Study</h4>
+            <a href="study/">Dashboard</a>
+            <a href="timer/">Focus timer</a>
+            <a href="mistakes/">Mistakes</a>
+            <a href="stats/">Progress</a>
+          </div>
+          <div class="mega-col">
+            <h4>Work</h4>
+            <a href="study/?mode=work">Work dashboard</a>
+          </div>
+        </div>
+      </div>
+      <div class="menu-item">
+        <button type="button" class="menu-trigger">Play</button>
+        <div class="mega">
+          <div class="mega-col">
+            <h4>Play</h4>
+            <a href="games/">Games</a>
+            <a href="plant/">Plant</a>
+            <a href="cursor/">Cursor particles</a>
+          </div>
+          <div class="mega-col">
+            <h4>Mochi</h4>
+            <a href="desktop/">Download</a>
+            <a href="guide/">指南 Guide</a>
+          </div>
+        </div>
+      </div>
+      <a href="market/">Market</a>
+      <a href="games/">Games</a>
+      <a href="about.html">About us</a>
+      <a href="mailto:milo.shao@hotmail.com">Contact</a>
+      <a class="account-nav-link" href="study/">Sign in</a>
+      <a class="account-nav-link account-signup-link" href="desktop/">Get Mochi</a>
+    </div>
+  </nav>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <div class="eyebrow">Study tools</div>
+      <h1 class="display">Small tools<br>for everyday studying.</h1>
+      <p class="lead">
+        Hi, I'm <span data-name>Milo</span>, in 9th grade. This is where I put the tools I build for myself.
+        The first one is a study dashboard: a focus timer, photo notes for mistakes, and a few simple charts — all on one page.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="study/">Open the dashboard</a>
+        <a class="btn btn-ghost" href="#projects">See what's here</a>
+      </div>
+      <div class="hero-note">Free to use. Your data stays on your device.</div>
+    </div>
+  </section>
+
+
+  <section id="about">
+    <div class="wrap">
+      <div class="about">
+        <div>
+          <h2 class="display">About me</h2>
+          <p>I'm <strong>Milo</strong>, in 9th grade. This site is a set of study tools I built for myself.</p>
+          <p>
+            I don't like studying just to tick a box. How long did I work? Which questions keep coming back?
+            Where did the time go? When you can't see any of it, it's easy to feel busy without getting better.
+            So I made it visible.
+          </p>
+          <a class="btn btn-ghost" href="about.html" style="margin-top:6px">More about me</a>
+        </div>
+        <div class="facts">
+          <div class="fact"><div><b>9th grade</b>Student. Builds tools in my free time.</div></div>
+          <div class="fact"><div><b>Building</b>A study dashboard, and this site.</div></div>
+          <div class="fact"><div><b>Tools I use</b>Python · HTML · CSS · JavaScript</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="contact">
+    <div class="wrap contact">
+      <h2 class="display">Ideas or problems?</h2>
+      <p>Email is the best way to reach me. Tell me what to add, or what feels wrong.</p>
+      <a class="btn btn-primary" data-mail href="mailto:milo.shao@hotmail.com">Send an email</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>© <span data-year>2026</span> <span data-brand>Milooooooooos Website</span></div>
+    <div class="links">
+      <a href="study/">Dashboard</a>
+      <a href="#" onclick="window.MochiTour&&window.MochiTour.start();return false;">Tour</a>
+      <a href="about.html">About</a>
+      <a href="terms.html">Terms</a>
+      <a href="privacy.html">Privacy</a>
+      <a data-mail href="mailto:milo.shao@hotmail.com">Contact</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* Change these four lines to update the whole site. */
+const CONFIG = {
+  brand: "Milooooooooos Website",
+  name:  "Milo",
+  mark:  "M",
+  email: "milo.shao@hotmail.com"
+};
+
+document.querySelectorAll("[data-brand]").forEach(el => el.textContent = CONFIG.brand);
+document.querySelectorAll("[data-name]").forEach(el => el.textContent = CONFIG.name);
+document.querySelectorAll("[data-mark]").forEach(el => el.textContent = CONFIG.mark);
+document.querySelectorAll("[data-mail]").forEach(el => el.setAttribute("href", "mailto:" + CONFIG.email));
+document.querySelectorAll("[data-year]").forEach(el => el.textContent = new Date().getFullYear());
+document.title = CONFIG.brand + " — Small tools for everyday studying";
+</script>
+<script>
+/* ============================================================
+   Guided tour — the pet introduces the site
+   ============================================================ */
+(function () {
+  "use strict";
+  if (!window.Mochi) return;
+
+  var KEY = "mochi_tour_done_v1";
+
+  var STEPS = [
+    { sel: null, text: "Hi! I'm Mochi. Want a quick tour of the site?" },
+    { sel: "#projects", text: "This is what I've been building — small tools for studying." },
+    { sel: ".card.feature", text: "Start here: a focus timer, photo notes for mistakes, and simple stats." },
+    { sel: ".card[data-tour='pet']", text: "Or make your own pet. It follows you around every page." },
+    { sel: "#about", text: "A short bit about who's making these." },
+    { sel: "#contact", text: "Ideas, bugs, anything — email works best." },
+    { sel: null, text: "That's it. Have fun!" }
+  ];
+
+  var css = [
+    "#tourSpot{position:absolute;z-index:9997;border:2px solid #06c;border-radius:16px;",
+    "pointer-events:none;opacity:0;transition:all .32s cubic-bezier(.4,0,.2,1);",
+    "box-shadow:0 0 0 6px rgba(0,102,204,.12)}",
+    "#tourSpot.on{opacity:1}",
+    "#tourCard{position:absolute;z-index:9999;width:300px;max-width:calc(100vw - 32px);",
+    "background:#fff;border:1px solid #e8e8ed;border-radius:16px;padding:16px 18px;",
+    "box-shadow:0 18px 44px rgba(20,30,60,.16);opacity:0;transform:translateY(6px);",
+    "transition:opacity .22s ease,transform .22s ease;",
+    "font:15px/1.55 -apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;color:#1d1d1f}",
+    "#tourCard.on{opacity:1;transform:translateY(0)}",
+    "#tourCard p{margin:0 0 14px}",
+    "#tourCard .trow{display:flex;align-items:center;gap:10px}",
+    "#tourCard .tstep{font-size:12px;color:#86868b;margin-right:auto}",
+    "#tourCard button{font:inherit;border-radius:999px;cursor:pointer;border:1px solid transparent;padding:8px 16px;font-size:13.5px;font-weight:600}",
+    "#tourNext{background:#06c;color:#fff}",
+    "#tourNext:hover{background:#0055aa}",
+    "#tourSkip{background:transparent;color:#6e6e73;padding:8px 10px}",
+    "#tourSkip:hover{color:#1d1d1f}",
+    "@media (max-width:520px){#tourCard{width:calc(100vw - 32px)}}"
+  ].join("\n");
+
+  var style = document.createElement("style");
+  style.textContent = css;
+  document.head.appendChild(style);
+
+  var spot = document.createElement("div");
+  spot.id = "tourSpot";
+  var card = document.createElement("div");
+  card.id = "tourCard";
+  card.innerHTML =
+    '<p id="tourText"></p>' +
+    '<div class="trow">' +
+      '<span class="tstep" id="tourStep"></span>' +
+      '<button id="tourSkip" type="button">Skip</button>' +
+      '<button id="tourNext" type="button">Next</button>' +
+    '</div>';
+
+  var i = 0, running = false;
+  var textEl, stepEl, nextBtn, skipBtn;
+
+  function mount() {
+    document.body.appendChild(spot);
+    document.body.appendChild(card);
+    textEl = document.getElementById("tourText");
+    stepEl = document.getElementById("tourStep");
+    nextBtn = document.getElementById("tourNext");
+    skipBtn = document.getElementById("tourSkip");
+    nextBtn.addEventListener("click", function () { go(i + 1); });
+    skipBtn.addEventListener("click", finish);
+
+    if (!localStorage.getItem(KEY)) {
+      setTimeout(function () { start(); }, 1400);
+    }
+  }
+
+  function start() {
+    i = 0;
+    running = true;
+    go(0);
+  }
+
+  function go(n) {
+    if (!running) return;
+    if (n >= STEPS.length) return finish();
+
+    i = n;
+    var st = STEPS[i];
+    var target = st.sel ? document.querySelector(st.sel) : null;
+
+    textEl.textContent = st.text;
+    stepEl.textContent = (i + 1) + " / " + STEPS.length;
+    nextBtn.textContent = i === STEPS.length - 1 ? "Done" : "Next";
+
+    if (target) {
+      target.scrollIntoView({ behavior: "smooth", block: "center" });
+      setTimeout(function () { place(target); }, 380);
+    } else {
+      spot.classList.remove("on");
+      // slightly below centre
+      var cx = window.innerWidth / 2 - 150;
+      var cy = window.innerHeight / 2 - 40;
+      card.style.left = Math.max(16, cx) + "px";
+      card.style.top = cy + "px";
+      card.classList.add("on");
+      if (i === 0) window.Mochi.walkTo(window.innerWidth / 2);
+      else window.Mochi.walkTo(window.innerWidth / 2);
+      window.Mochi.say(st.text, 4200);
+    }
+  }
+
+  function place(target) {
+    var r = target.getBoundingClientRect();
+    var sx = window.scrollX, sy = window.scrollY;
+
+    spot.style.left = (r.left + sx - 6) + "px";
+    spot.style.top = (r.top + sy - 6) + "px";
+    spot.style.width = (r.width + 12) + "px";
+    spot.style.height = (r.height + 12) + "px";
+    spot.classList.add("on");
+
+    var below = r.bottom + 14;
+    var cardTop = below;
+    if (below + 160 > window.innerHeight) {
+      cardTop = Math.max(12, r.top - 170);
+    }
+    var left = Math.min(
+      Math.max(16, r.left),
+      window.innerWidth - 316
+    );
+    card.style.left = left + "px";
+    card.style.top = (cardTop + sy) + "px";
+    card.classList.add("on");
+
+    window.Mochi.walkTo(r.left + r.width / 2);
+    window.Mochi.say(window.Mochi && STEPS[i] ? STEPS[i].text : "", 4200);
+  }
+
+  function finish() {
+    running = false;
+    spot.classList.remove("on");
+    card.classList.remove("on");
+    try { localStorage.setItem(KEY, "1"); } catch (e) {}
+  }
+
+  window.MochiTour = { start: start, skip: finish };
+
+  if (document.body) mount();
+  else document.addEventListener("DOMContentLoaded", mount);
+})();
+
+</script>
+<script>addEventListener("load",function(){setTimeout(function(){var s=document.createElement("script");s.src="assets/track.js";document.body.appendChild(s);},1200);});</script>
+<script>
+/* click to open, click outside to close */
+(function () {
+  "use strict";
+  document.addEventListener("click", function (e) {
+    var trigger = e.target.closest(".menu-trigger");
+    var items = document.querySelectorAll(".menu-item");
+    if (trigger) {
+      var item = trigger.parentElement;
+      var wasOpen = item.classList.contains("open");
+      Array.prototype.forEach.call(items, function (i) { i.classList.remove("open"); });
+      if (!wasOpen) item.classList.add("open");
+      e.stopPropagation();
+      return;
+    }
+    if (!e.target.closest(".mega")) {
+      Array.prototype.forEach.call(items, function (i) { i.classList.remove("open"); });
+    }
+  });
+})();
+
+</script>
+<footer class="site-footer" style="border-top:1px solid rgba(0,0,0,.07);margin-top:50px;padding:22px 0;font-size:12.5px;color:#8a8a90">
+  <div class="wrap" style="display:flex;gap:18px;flex-wrap:wrap;justify-content:center">
+    <a href="index.html" style="color:inherit">Home</a>
+    <a href="guide/" style="color:inherit">指南</a>
+    <a href="admin/" style="color:inherit">Admin</a>
+    <a href="terms.html" style="color:inherit">Terms</a>
+    <a href="privacy.html" style="color:inherit">Privacy</a>
+    <span>© Milo</span>
+  </div>
+</footer>
+</body>
+</html>
