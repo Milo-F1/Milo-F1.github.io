@@ -584,8 +584,13 @@ footer a:hover{color:var(--ink)}
       body: text,
       recipient_id: tab === "dm" && dm ? dm.id : null
     };
-    sb.from("chat_messages").insert(row).then(function () { refresh(); }, function (e) {
-      note.textContent = "发送失败：" + (e && e.message ? e.message : "请重试");
+    sb.from("chat_messages").insert(row).then(function (r) {
+      if (r && r.error) { alert("发送失败：\n" + (r.error.message || JSON.stringify(r.error))); note.textContent = "发送失败：" + r.error.message; return; }
+      refresh();
+    }, function (e) {
+      var m = e && (e.message || e.error_description) ? (e.message || e.error_description) : JSON.stringify(e);
+      alert("发送失败：\n" + m);
+      note.textContent = "发送失败：" + m;
     });
   }
 

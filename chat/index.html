@@ -439,8 +439,13 @@ footer a:hover{color:var(--ink)}
       sender_name: myName,
       body: text,
       recipient_id: mode === "dm" && dmUser ? dmUser.id : null
-    }).then(function () { load(); }, function (e) {
-      $("note").textContent = "发送失败：" + (e && e.message ? e.message : "重试一下");
+    }).then(function (r) {
+      if (r && r.error) { alert("发送失败：\n" + r.error.message); $("note").textContent = "发送失败：" + r.error.message; return; }
+      load();
+    }, function (e) {
+      var m = e && (e.message || e.error_description) ? (e.message || e.error_description) : JSON.stringify(e);
+      alert("发送失败：\n" + m);
+      $("note").textContent = "发送失败：" + m;
     });
   }
 
