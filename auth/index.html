@@ -29,7 +29,7 @@
 
   var params = new URLSearchParams(location.search);
   var hash   = new URLSearchParams(location.hash.replace(/^#/, ""));
-  var next   = params.get("next") || "/study/";
+  var next   = params.get("next") || "/";
 
   var sb = window.supabase.createClient(URL_, KEY, {
     auth: { detectSessionInUrl: true, persistSession: true }

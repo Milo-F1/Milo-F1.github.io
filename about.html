@@ -335,7 +335,7 @@ footer a:hover{color:var(--ink)}
       <a href="games/">Games</a>
       <a href="about.html">About us</a>
       <a href="mailto:milo.shao@hotmail.com">Contact</a>
-      <a class="account-nav-link" href="study/">Sign in</a>
+      <a class="account-nav-link" href="login/">Sign in</a>
       <a class="account-nav-link account-signup-link" href="desktop/">Get Mochi</a>
     </div>
   </nav>
@@ -674,7 +674,7 @@ document.title = "About · " + CONFIG.name;
   }
 
   function notSignedIn() {
-    body.innerHTML = '<div class="chat-empty">登录后才能聊天<br><a href="/study/" style="color:#0066cc">去登录</a></div>';
+    body.innerHTML = '<div class="chat-empty">登录后才能聊天<br><a href="/login/" style="color:#0066cc">去登录</a></div>';
     input.style.display = "none";
     panel.querySelector("#chatSend").style.display = "none";
     note.textContent = "";
