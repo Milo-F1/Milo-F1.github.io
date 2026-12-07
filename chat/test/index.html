@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chat self-test</title>
+<style>
+  body{font:14px/1.7 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;background:#0f1216;color:#e6edf3;margin:0;padding:22px}
+  h1{font-size:18px;margin:0 0 14px}
+  .ok{color:#7bd88f}.bad{color:#ff8a8a}.warn{color:#ffd479}
+  pre{background:#161d24;border:1px solid #24313c;border-radius:10px;padding:12px;white-space:pre-wrap;word-break:break-all;font-size:12.5px}
+  button{background:#7bd88f;color:#0b120d;border:0;border-radius:10px;padding:10px 18px;font:inherit;font-weight:700;cursor:pointer;margin-top:14px}
+</style>
+</head>
+<body>
+<h1>聊天自检</h1>
+<pre id="out">运行中…</pre>
+<button id="again">重新检测</button>
+<script src="../assets/supabase.js"></script>
+<script>
+(function () {
+  var SB_URL = "https://zrjgbkdhtrnidzgyzkiv.supabase.co";
+  var SB_KEY = "sb_publishable_TJHNTfap3rSp0E8SLvmdqA_sx3FeRYm";
+  var out = document.getElementById("out");
+
+  function line(s, cls) {
+    out.innerHTML += (cls ? '<span class="' + cls + '">' + s + "</span>" : s) + "\n";
+  }
+
+  function run() {
+    out.textContent = "";
+    line("1) supabase.js: " + (window.supabase ? "已加载 ✓" : "缺失 ✗"), window.supabase ? "ok" : "bad");
+    if (!window.supabase) return;
+
+    var sb = window.supabase.createClient(SB_URL, SB_KEY);
+
+    sb.auth.getSession().then(function (r) {
+      var s = r && r.data ? r.data.session : null;
+      if (!s) {
+        line("2) 登录状态: 未登录 ✗  → 先去 /login/ 登录", "bad");
+        return;
+      }
+      line("2) 登录状态: 已登录 ✓", "ok");
+      line("   email: " + s.user.email);
+      line("   uid:   " + s.user.id);
+      line("   token 过期时间: " + new Date(s.expires_at * 1000).toLocaleString());
+
+      return sb.from("chat_messages").select("id", { count: "exact", head: true }).then(function (q) {
+        if (q.error) { line("3) 读取 chat_messages: 失败 ✗ " + q.error.message, "bad"); }
+        else { line("3) 读取 chat_messages: 成功 ✓ （现有 " + (q.count || 0) + " 条）", "ok"); }
+
+        var row = {
+          room: "public",
+          sender_id: s.user.id,
+          sender_name: (s.user.email || "user").split("@")[0],
+          body: "self-test " + Date.now(),
+          recipient_id: null
+        };
+        return sb.from("chat_messages").insert(row).select();
+      }).then(function (q) {
+        if (!q) return;
+        if (q.error) {
+          line("4) 写入 chat_messages: 失败 ✗", "bad");
+          line("   错误码: " + (q.status || "") + " " + (q.error.code || ""));
+          line("   错误信息: " + q.error.message, "bad");
+          line("   详情: " + (q.error.details || "-"));
+          line("   提示: " + (q.error.hint || "-"));
+        } else {
+          line("4) 写入 chat_messages: 成功 ✓", "ok");
+          line("   写入内容: " + JSON.stringify(q.data && q.data[0] ? q.data[0].body : "(无返回)"));
+        }
+      }).catch(function (e) {
+        line("4) 写入异常: " + (e && (e.message || JSON.stringify(e))), "bad");
+      });
+    }, function (e) {
+      line("2) 读取登录状态失败: " + (e && e.message), "bad");
+    });
+  }
+
+  document.getElementById("again").addEventListener("click", run);
+  run();
+})();
+</script>
+</body>
+</html>
