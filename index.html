@@ -621,13 +621,13 @@ document.title = CONFIG.brand + " — Small tools for everyday studying";
 
   /* ---------- styles ---------- */
   var css = `
-  #chatFab{position:fixed;right:16px;bottom:16px;z-index:9998;width:54px;height:54px;border-radius:50%;
+  #chatFab{position:fixed;left:16px;bottom:16px;z-index:9998;width:54px;height:54px;border-radius:50%;
     border:0;background:#0066cc;color:#fff;font-size:23px;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.28);
     display:flex;align-items:center;justify-content:center}
   #chatFab:hover{filter:brightness(1.08)}
   #chatDot{position:absolute;top:-2px;right:-2px;min-width:19px;height:19px;border-radius:10px;background:#ff3b30;
     color:#fff;font:700 11px/19px -apple-system,sans-serif;text-align:center;padding:0 5px;display:none}
-  #chatPanel{position:fixed;right:16px;bottom:80px;z-index:9999;width:min(360px,calc(100vw - 32px));height:min(520px,calc(100vh - 120px));
+  #chatPanel{position:fixed;left:16px;bottom:80px;z-index:9999;width:min(360px,calc(100vw - 32px));height:min(520px,calc(100vh - 120px));
     background:#fff;border-radius:16px;box-shadow:0 18px 48px rgba(0,0,0,.24);display:none;flex-direction:column;overflow:hidden;
     font:14px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;color:#1d1d1f;border:1px solid #e8e8ed}
   #chatPanel.on{display:flex}
@@ -652,7 +652,7 @@ document.title = CONFIG.brand + " — Small tools for everyday studying";
   .chat-p .av{width:28px;height:28px;border-radius:50%;background:#e6eefb;color:#0066cc;display:flex;align-items:center;
     justify-content:center;font-weight:700;font-size:12px;flex-shrink:0}
   .chat-note{font-size:11.5px;color:#9a9aa0;padding:8px 12px;border-top:1px solid #f0f0f3}
-  @media (max-width:520px){#chatPanel{right:10px;left:10px;width:auto;bottom:74px}}
+  @media (max-width:520px){#chatPanel{left:10px;right:10px;width:auto;bottom:74px}}
   `;
   var st = document.createElement("style");
   st.textContent = css;
