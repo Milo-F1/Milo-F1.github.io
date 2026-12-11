@@ -362,6 +362,12 @@ footer a:hover{color:var(--ink)}
       <label><span>备注（尺寸 / 颜色 / 用途）</span><textarea id="m" maxlength="500" placeholder="比如：20×10×8cm，黑色，放笔和尺子"></textarea></label>
       <button type="submit" id="go3">提交</button>
       <div class="msg" id="msg3"></div>
+      <div id="mailFallback" style="display:none;margin-top:12px">
+        <a id="mailLink" href="#" style="display:inline-block;background:#f2f2f6;color:#0066cc;border-radius:10px;padding:10px 16px;text-decoration:none;font-weight:600;font-size:13px">
+          ✉️ 改用邮件发送
+        </a>
+        <div style="font-size:11.5px;color:#9a9aa0;margin-top:6px">数据库连不上时，用这个也能下单</div>
+      </div>
     </form>
   </div>
 </main>
@@ -375,6 +381,20 @@ footer a:hover{color:var(--ink)}
     "sb_publishable_TJHNTfap3rSp0E8SLvmdqA_sx3FeRYm"
   );
   var msg = document.getElementById("msg3");
+
+  function showMail() {
+    var n = document.getElementById("n").value.trim();
+    var c = document.getElementById("c").value.trim();
+    var it = document.getElementById("i").value;
+    var nt = document.getElementById("m").value.trim();
+    var body = "3D 打印预订%0A%0A名字：" + encodeURIComponent(n) +
+      "%0A联系方式：" + encodeURIComponent(c) +
+      "%0A想要：" + encodeURIComponent(it) +
+      "%0A备注：" + encodeURIComponent(nt);
+    document.getElementById("mailLink").href =
+      "mailto:milo.shao@hotmail.com?subject=" + encodeURIComponent("3D 打印预订 - " + it) + "&body=" + body;
+    document.getElementById("mailFallback").style.display = "block";
+  }
 
   document.getElementById("f3").addEventListener("submit", function (e) {
     e.preventDefault();
@@ -395,6 +415,7 @@ footer a:hover{color:var(--ink)}
     }, function (err) {
       btn.disabled = false;
       msg.textContent = "提交失败：" + (err && err.message ? err.message : "再试一次");
+      showMail();
       msg.style.color = "#d93025";
     });
   });
