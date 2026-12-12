@@ -305,7 +305,8 @@ footer a:hover{color:var(--ink)}
   .m{max-width:76%;padding:8px 12px;border-radius:14px;background:#fff;border:1px solid #ececf1;font-size:13.5px;line-height:1.55;word-break:break-word}
   .m.mine{align-self:flex-end;background:#0066cc;color:#fff;border-color:#0066cc}
   .m .who{display:flex;align-items:center;gap:6px;font-size:10.5px;opacity:.75;margin-bottom:3px}
-  .m .av{width:18px;height:18px;border-radius:50%;background:#e6eefb;color:#0066cc;display:inline-flex;
+  .m .av img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+  .m .av{overflow:hidden;width:18px;height:18px;border-radius:50%;background:#e6eefb;color:#0066cc;display:inline-flex;
     align-items:center;justify-content:center;font-weight:800;font-size:10px;flex-shrink:0}
   .m.mine .av{background:rgba(255,255,255,.22);color:#fff}
   .empty{color:#9a9aa0;font-size:13px;text-align:center;margin:auto;line-height:1.8;padding:0 24px}
@@ -370,7 +371,7 @@ footer a:hover{color:var(--ink)}
   var SB_KEY = "sb_publishable_TJHNTfap3rSp0E8SLvmdqA_sx3FeRYm";
 
   var sb = window.supabase.createClient(SB_URL, SB_KEY);
-  var me = null, myName = "", mode = "public", dmUser = null, people = [], timer = null;
+  var me = null, myName = "", mode = "public", dmUser = null, people = [], timer = null, avatars = {};
 
   var $ = function (id) { return document.getElementById(id); };
 
@@ -427,8 +428,10 @@ footer a:hover{color:var(--ink)}
       box.innerHTML = rows.map(function (m) {
         var mine = m.sender_id === me.id;
         var initial = esc((m.sender_name || "?")[0].toUpperCase());
+        var av = avatars[m.sender_id];
+        var avH = av ? '<i class="av"><img src="' + av + '" alt=""></i>' : '<i class="av">' + initial + "</i>";
         return '<div class="m' + (mine ? " mine" : "") + '">' +
-          '<span class="who"><i class="av">' + initial + "</i>" +
+          '<span class="who">' + avH +
           esc(m.sender_name) + " · " + hhmm(m.created_at) + "</span>" +
           esc(m.body) + "</div>";
       }).join("");
@@ -472,7 +475,9 @@ footer a:hover{color:var(--ink)}
     var dmName = params.get("name");
 
     sb.rpc("chat_people").then(function (q) {
-      people = (q && q.data ? q.data : []).filter(function (p) { return p.id !== me.id; });
+      var all = (q && q.data ? q.data : []);
+      all.forEach(function (p) { if (p.avatar) avatars[p.id] = p.avatar; });
+      people = all.filter(function (p) { return p.id !== me.id; });
       if (dmId && !people.some(function (p) { return p.id === dmId; })) {
         people.unshift({ id: dmId, name: dmName || "对方" });
       }

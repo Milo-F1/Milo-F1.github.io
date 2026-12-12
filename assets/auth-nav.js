@@ -8,15 +8,23 @@
   var SB_KEY = "sb_publishable_TJHNTfap3rSp0E8SLvmdqA_sx3FeRYm";
   var base = "/assets/";
 
-  function paint(user) {
+  function paint(user, profile) {
     var link = document.querySelector(".account-nav-link");
-    if (!link) return;
-    if (!user) return;
-    var name = (user.email || "account").split("@")[0];
-    link.textContent = name;
+    if (!link || !user) return;
+    var name = (profile && profile.display_name) || (user.email || "account").split("@")[0];
+    var img = profile && profile.avatar ? '<img class="nav-ava" src="' + profile.avatar + '" alt="">' : "";
+    link.innerHTML = img + "<span>" + name.replace(/[&<>]/g, "") + "</span>";
     link.href = "/account/";
     link.title = user.email;
     link.setAttribute("data-signed-in", "1");
+
+    if (!document.getElementById("navAvaCss")) {
+      var css = document.createElement("style");
+      css.id = "navAvaCss";
+      css.textContent = ".account-nav-link{display:inline-flex;align-items:center;gap:7px}" +
+        ".nav-ava{width:22px;height:22px;border-radius:50%;object-fit:cover;display:block}";
+      document.head.appendChild(css);
+    }
   }
 
   function boot() {
@@ -26,13 +34,17 @@
       clearInterval(iv);
       try {
         var sb = window.supabase.createClient(SB_URL, SB_KEY);
+        function load(s) {
+          if (!s || !s.user) return;
+          sb.from("profiles").select("display_name,avatar").eq("user_id", s.user.id).maybeSingle().then(function (p) {
+            paint(s.user, p && p.data ? p.data : null);
+          }, function () { paint(s.user, null); });
+        }
         sb.auth.getSession().then(function (r) {
           var s = r && r.data ? r.data.session : null;
-          if (s && s.user) paint(s.user);
+          if (s) load(s);
         }, function () {});
-        sb.auth.onAuthStateChange(function (_e, s) {
-          if (s && s.user) paint(s.user);
-        });
+        sb.auth.onAuthStateChange(function (_e, s) { if (s) load(s); });
       } catch (e) {}
     }, 200);
 

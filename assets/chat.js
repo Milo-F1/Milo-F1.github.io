@@ -8,7 +8,7 @@
   var SB_KEY = "sb_publishable_TJHNTfap3rSp0E8SLvmdqA_sx3FeRYm";
   var base = "/assets/";
 
-  var sb = null, me = null, myName = "", tab = "public", dm = null, people = [], timer = null;
+  var sb = null, me = null, myName = "", tab = "public", dm = null, people = [], timer = null, avatars = {};
   var seen = Number(localStorage.getItem("chat_seen") || 0);
 
   /* ---------- styles ---------- */
@@ -33,7 +33,8 @@
   .chat-m{max-width:80%;padding:7px 11px;border-radius:13px;background:#fff;border:1px solid #ececf1;font-size:13px;line-height:1.5;word-break:break-word}
   .chat-m.mine{align-self:flex-end;background:#0066cc;color:#fff;border-color:#0066cc}
   .chat-m .who{display:flex;align-items:center;gap:6px;font-size:10.5px;opacity:.75;margin-bottom:3px}
-  .chat-m .av{width:17px;height:17px;border-radius:50%;background:#e6eefb;color:#0066cc;display:inline-flex;
+  .chat-m .av img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+  .chat-m .av{overflow:hidden;width:17px;height:17px;border-radius:50%;background:#e6eefb;color:#0066cc;display:inline-flex;
     align-items:center;justify-content:center;font-weight:800;font-size:9.5px;flex-shrink:0}
   .chat-m.mine .av{background:rgba(255,255,255,.22);color:#fff}
   .chat-empty{color:#9a9aa0;font-size:12.5px;text-align:center;margin:auto;line-height:1.7;padding:0 20px}
@@ -97,7 +98,9 @@
   /* ---------- data ---------- */
   function loadPeople() {
     return sb.rpc("chat_people").then(function (r) {
-      people = (r && r.data ? r.data : []).filter(function (p) { return p.id !== me.id; });
+      var all = (r && r.data ? r.data : []);
+      all.forEach(function (p) { if (p.avatar) avatars[p.id] = p.avatar; });
+      people = all.filter(function (p) { return p.id !== me.id; });
       return people;
     }, function () { return []; });
   }
@@ -150,8 +153,10 @@
     body.innerHTML = rows.map(function (m) {
       var mine = m.sender_id === me.id;
       var initial = esc((m.sender_name || "?")[0].toUpperCase());
+      var av = avatars[m.sender_id];
+      var avHtml = av ? '<i class="av"><img src="' + av + '" alt=""></i>' : '<i class="av">' + initial + "</i>";
       return '<div class="chat-m' + (mine ? " mine" : "") + '">' +
-        '<span class="who"><i class="av">' + initial + "</i>" +
+        '<span class="who">' + avHtml +
         esc(m.sender_name) + " · " + time(m.created_at) + "</span>" +
         esc(m.body) +
         "</div>";
@@ -228,7 +233,7 @@
       if (tab === "dm") {
         loadPeople().then(renderPeople);
       } else {
-        refresh();
+        loadPeople().then(refresh, refresh);
       }
     });
   });
