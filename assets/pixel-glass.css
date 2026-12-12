@@ -292,3 +292,7 @@ img{image-rendering:auto}
 .auth-wrap .auth-card{background:rgba(255,255,255,.06)!important;border:1px solid var(--pg-line)!important;box-shadow:0 24px 70px rgba(0,0,0,.7)!important}
 .auth-wrap .btn-ghost,.auth-wrap .btn{background:rgba(255,255,255,.07)!important;color:var(--pg-text)!important}
 .auth-wrap .btn-primary{background:linear-gradient(135deg,rgba(94,225,255,.95),rgba(167,139,250,.9))!important;color:#04121a!important;border-color:rgba(255,255,255,.3)!important}
+
+/* tag pills */
+.tag{background:rgba(94,225,255,.12)!important;color:var(--pg-accent)!important;border:1px solid rgba(94,225,255,.28)!important}
+.tag b{color:var(--pg-accent)!important}
