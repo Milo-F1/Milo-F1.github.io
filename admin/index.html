@@ -301,6 +301,8 @@ footer a:hover{color:var(--ink)}
   .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px;overflow:auto}
   .card h2{font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;color:#86868b;margin:0 0 12px}
   table{width:100%;border-collapse:collapse;font-size:13px}
+  .st-btn{background:#fff;border:1px solid #cfe3ff;color:#0066cc;border-radius:7px;padding:4px 9px;font:inherit;font-size:11.5px;cursor:pointer;margin-right:4px}
+  .st-btn:hover{background:#f4f9ff}
   .del-btn{background:#fff;border:1px solid #ffd0d0;color:#d93025;border-radius:7px;padding:4px 9px;font:inherit;font-size:11.5px;cursor:pointer}
   .del-btn:hover{background:#fff5f5}
   th,td{text-align:left;padding:8px 7px;border-bottom:1px solid #f2f2f5;white-space:nowrap}
@@ -412,6 +414,8 @@ footer a:hover{color:var(--ink)}
       <button data-t="users" class="on">Users</button>
       <button data-t="market">Market</button>
       <button data-t="game">Game</button>
+      <button data-t="prints">3D 单</button>
+      <button data-t="msgs">Chat</button>
       <button data-t="visits">Visits</button>
     </div>
 
@@ -439,6 +443,20 @@ footer a:hover{color:var(--ink)}
       <div class="card"><h2>Game — 吃土豆存檔</h2>
         <table><thead><tr><th>Email</th><th>Money</th><th>Character</th><th>Plays</th><th>Updated</th></tr></thead>
         <tbody id="grows"></tbody></table>
+      </div>
+    </section>
+
+    <section id="t-prints" class="hidden">
+      <div class="card"><h2>3D 打印订单</h2>
+        <table><thead><tr><th>名字</th><th>联系方式</th><th>想要</th><th>备注</th><th>时间</th><th></th></tr></thead>
+        <tbody id="p3rows"></tbody></table>
+      </div>
+    </section>
+
+    <section id="t-msgs" class="hidden">
+      <div class="card"><h2>最近聊天</h2>
+        <table><thead><tr><th>频道</th><th>发送者</th><th>内容</th><th>时间</th><th></th></tr></thead>
+        <tbody id="mrows"></tbody></table>
       </div>
     </section>
 
@@ -511,7 +529,8 @@ footer a:hover{color:var(--ink)}
     $("prows").innerHTML = products.length ? products.map(function (p) {
       return "<tr><td>" + esc(p.title) + "</td><td>" + money(p.price) + "</td><td>" + esc(p.seller) + "</td>" +
         "<td>" + esc(p.status) + "</td><td>" + (p.orders || 0) + "</td><td>" + dt(p.created) + "</td>" +
-        '<td><button class="del-btn" data-delp="' + p.id + '">删除</button></td></tr>';
+        '<td><button class="st-btn" data-stp="' + p.id + '" data-cur="' + p.status + '">改状态</button> ' +
+        '<button class="del-btn" data-delp="' + p.id + '">删除</button></td></tr>';
     }).join("") : '<tr><td colspan="7" class="muted">Nothing listed yet.</td></tr>';
 
     $("orows").innerHTML = orders.length ? orders.map(function (o) {
@@ -542,7 +561,53 @@ footer a:hover{color:var(--ink)}
     if (o) { delOrder(o.dataset.delo); return; }
     var p = e.target.closest("[data-delp]");
     if (p) { delProduct(p.dataset.delp); return; }
+    var st = e.target.closest("[data-stp]");
+    if (st) { cycleStatus(st.dataset.stp, st.dataset.cur); return; }
+    var r3 = e.target.closest("[data-delr]");
+    if (r3) {
+      if (!confirm("删除这条 3D 订单？")) return;
+      sb.rpc("admin_delete_print", { pass: pass, rid: Number(r3.dataset.delr) }).then(function () { loadExtras(); });
+      return;
+    }
+    var dm = e.target.closest("[data-delm]");
+    if (dm) {
+      if (!confirm("删除这条聊天消息？")) return;
+      sb.rpc("admin_delete_message", { pass: pass, mid: Number(dm.dataset.delm) }).then(function () { loadExtras(); });
+      return;
+    }
   });
+
+  function paintPrints(rows) {
+    var tb = $("p3rows");
+    tb.innerHTML = (rows || []).length ? rows.map(function (r) {
+      return "<tr><td>" + esc(r.name) + "</td><td>" + esc(r.contact) + "</td><td>" + esc(r.item) + "</td>" +
+        "<td>" + esc(r.notes || "-") + "</td><td>" + dt(r.created) + "</td>" +
+        '<td><button class="del-btn" data-delr="' + r.id + '">删除</button></td></tr>';
+    }).join("") : '<tr><td colspan="6" class="muted">还没有 3D 订单</td></tr>';
+  }
+
+  function paintMsgs(rows) {
+    var tb = $("mrows");
+    tb.innerHTML = (rows || []).length ? rows.map(function (m) {
+      return "<tr><td>" + esc(m.room === "public" ? "公共" : "私聊") + "</td><td>" + esc(m.sender_name) + "</td>" +
+        "<td>" + esc(m.body) + "</td><td>" + dt(m.created) + "</td>" +
+        '<td><button class="del-btn" data-delm="' + m.id + '">删除</button></td></tr>';
+    }).join("") : '<tr><td colspan="5" class="muted">还没有消息</td></tr>';
+  }
+
+  function loadExtras() {
+    sb.rpc("admin_prints", { pass: pass }).then(function (r) { if (!r.error) paintPrints(r.data || []); }, function(){});
+    sb.rpc("admin_messages", { pass: pass }).then(function (r) { if (!r.error) paintMsgs(r.data || []); }, function(){});
+  }
+
+  function cycleStatus(id, cur) {
+    var order = ["available", "reserved", "sold", "hidden"];
+    var next = order[(order.indexOf(cur) + 1) % order.length];
+    sb.rpc("admin_set_product_status", { pass: pass, pid: id, st: next }).then(function (r) {
+      if (r.error) { alert("失败：" + r.error.message); return; }
+      load();
+    });
+  }
 
   function paintVisits(v) {
     var days = (v.days || []).slice().reverse();
@@ -624,6 +689,7 @@ footer a:hover{color:var(--ink)}
     paintMarket(d.products || [], d.orders || []);
     paintVisits(d.visits || {});
     paintGame(d.game || []);
+    loadExtras();
     showTab(tab);
   }
 

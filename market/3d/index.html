@@ -314,7 +314,8 @@ footer a:hover{color:var(--ink)}
   .card3{border:1px solid var(--line);border-radius:16px;overflow:hidden;transition:box-shadow .15s,transform .15s;background:#fff}
   .card3:hover{box-shadow:0 14px 34px rgba(0,0,0,.08);transform:translateY(-2px)}
   .card3 .thumb{height:132px;background:linear-gradient(135deg,#f3f6f8,#e9eef2);display:flex;align-items:center;justify-content:center;font-size:44px}
-  .card3 .body{padding:14px 16px 16px}
+  .card3 .body{padding:14px 16px 16px;position:relative}
+  .card3 .cat{position:absolute;top:12px;right:14px;font-size:10px;color:#9a9aa0;border:1px solid #ececf1;border-radius:999px;padding:2px 7px}
   .card3 b{font-size:15px;display:block;margin-bottom:4px}
   .card3 p{margin:0 0 10px;font-size:12.5px;color:#6e6e73;line-height:1.6;min-height:40px}
   .card3 .spec{display:flex;gap:12px;font-size:11px;color:#8a8a90;border-top:1px solid #f0f0f3;padding-top:10px}
@@ -380,13 +381,13 @@ footer a:hover{color:var(--ink)}
     </div>
     <div class="printer">
       <div class="pic">🖨️</div>
-      <b>Bambu Lab P1S</b>
-      <small>封闭式 · 高速 · 支持多材料</small>
+      <b>Bambu Lab A1</b>
+      <small>全自动校准 · 高速 · 多色可选</small>
       <div class="specs">
         <div><i>打印尺寸</i><b>256³ mm</b></div>
         <div><i>层高</i><b>0.08–0.28 mm</b></div>
         <div><i>最高速度</i><b>500 mm/s</b></div>
-        <div><i>材料</i><b>PLA / PETG</b></div>
+        <div><i>材料</i><b>PLA / PETG / TPU</b></div>
       </div>
     </div>
   </div>
@@ -398,45 +399,101 @@ footer a:hover{color:var(--ink)}
   <div class="cards">
     <div class="card3">
       <div class="thumb">📦</div>
-      <div class="body"><b>桌面收纳盒</b>
-        <p>按你的桌面空隙定尺寸，格子自己划。</p>
-        <div class="spec"><span><b>200×90×60</b>默认</span><span><b>PLA</b>材料</span><span><b>4h</b>打印</span></div>
+      <div class="body"><b>桌面收纳盒</b><span class="cat">收纳</span>
+        <p>按桌面空隙定尺寸，格子自己划。</p>
+        <div class="spec"><span><b>200×90×60</b>尺寸</span><span><b>PLA</b>材料</span><span><b>4h</b>打印</span></div>
         <div class="price">¥35 – 60</div></div>
     </div>
     <div class="card3">
+      <div class="thumb">🗄️</div>
+      <div class="body"><b>抽屉分隔</b><span class="cat">收纳</span>
+        <p>按抽屉内径做，卡片式可拼接。</p>
+        <div class="spec"><span><b>按抽屉</b>尺寸</span><span><b>PLA</b>材料</span><span><b>2h</b>打印</span></div>
+        <div class="price">¥20 – 40</div></div>
+    </div>
+    <div class="card3">
+      <div class="thumb">🔌</div>
+      <div class="body"><b>线缆夹</b><span class="cat">收纳</span>
+        <p>桌边一贴，线不乱跑，背面带胶槽。</p>
+        <div class="spec"><span><b>30×15</b>尺寸</span><span><b>PETG</b>材料</span><span><b>30min</b>打印</span></div>
+        <div class="price">¥10 – 18</div></div>
+    </div>
+    <div class="card3">
       <div class="thumb">📱</div>
-      <div class="body"><b>手机支架</b>
-        <p>45° / 60° 两种角度，底部带防滑垫槽。</p>
-        <div class="spec"><span><b>45° / 60°</b>角度</span><span><b>PETG</b>材料</span><span><b>2h</b>打印</span></div>
+      <div class="body"><b>手机支架</b><span class="cat">支架</span>
+        <p>45° / 60° 两角度，底部带防滑槽。</p>
+        <div class="spec"><span><b>45°/60°</b>尺寸</span><span><b>PETG</b>材料</span><span><b>2h</b>打印</span></div>
         <div class="price">¥20 – 35</div></div>
     </div>
     <div class="card3">
-      <div class="thumb">🔑</div>
-      <div class="body"><b>名字钥匙扣</b>
-        <p>镂空字样，可以加小图案，两三天就好。</p>
-        <div class="spec"><span><b>60×25</b>mm</span><span><b>PLA</b>材料</span><span><b>40min</b>打印</span></div>
-        <div class="price">¥15</div></div>
+      <div class="thumb">📲</div>
+      <div class="body"><b>平板支架</b><span class="cat">支架</span>
+        <p>可调角度，放 iPad 稳，能边充边看。</p>
+        <div class="spec"><span><b>可调</b>尺寸</span><span><b>PETG</b>材料</span><span><b>3h</b>打印</span></div>
+        <div class="price">¥30 – 45</div></div>
     </div>
     <div class="card3">
-      <div class="thumb">✏️</div>
-      <div class="body"><b>笔筒</b>
-        <p>六边形或圆柱，内部带分隔，可叠放。</p>
-        <div class="spec"><span><b>80×100</b>mm</span><span><b>PLA</b>材料</span><span><b>3h</b>打印</span></div>
+      <div class="thumb">🎧</div>
+      <div class="body"><b>耳机架</b><span class="cat">支架</span>
+        <p>头梁不压变形，底座加重。</p>
+        <div class="spec"><span><b>高 24cm</b>尺寸</span><span><b>PLA</b>材料</span><span><b>5h</b>打印</span></div>
+        <div class="price">¥40 – 65</div></div>
+    </div>
+    <div class="card3">
+      <div class="thumb">🎮</div>
+      <div class="body"><b>手柄支架</b><span class="cat">支架</span>
+        <p>PS / Xbox 通用，带线缆卡位。</p>
+        <div class="spec"><span><b>通用</b>尺寸</span><span><b>PLA</b>材料</span><span><b>3h</b>打印</span></div>
         <div class="price">¥25 – 40</div></div>
     </div>
     <div class="card3">
-      <div class="thumb">🧩</div>
-      <div class="body"><b>定制零件</b>
-        <p>齿轮、卡扣、维修替换件，带尺寸图来问。</p>
-        <div class="spec"><span><b>按图</b>尺寸</span><span><b>PETG</b>材料</span><span><b>面议</b></span></div>
-        <div class="price">面议</div></div>
+      <div class="thumb">✏️</div>
+      <div class="body"><b>笔筒</b><span class="cat">文具</span>
+        <p>六边形或圆柱，内部带分隔。</p>
+        <div class="spec"><span><b>80×100</b>尺寸</span><span><b>PLA</b>材料</span><span><b>3h</b>打印</span></div>
+        <div class="price">¥25 – 40</div></div>
+    </div>
+    <div class="card3">
+      <div class="thumb">📚</div>
+      <div class="body"><b>书立</b><span class="cat">文具</span>
+        <p>L 型加厚，书本不塌。</p>
+        <div class="spec"><span><b>150×120</b>尺寸</span><span><b>PLA</b>材料</span><span><b>4h</b>打印</span></div>
+        <div class="price">¥30 – 50</div></div>
+    </div>
+    <div class="card3">
+      <div class="thumb">🔑</div>
+      <div class="body"><b>名字钥匙扣</b><span class="cat">小物</span>
+        <p>镂空字样，可加小图案。</p>
+        <div class="spec"><span><b>60×25</b>尺寸</span><span><b>PLA</b>材料</span><span><b>40min</b>打印</span></div>
+        <div class="price">¥15</div></div>
     </div>
     <div class="card3">
       <div class="thumb">🦖</div>
-      <div class="body"><b>小摆件</b>
-        <p>恐龙、方块人、猫，颜色可挑，可放大比例。</p>
-        <div class="spec"><span><b>10–20</b>cm</span><span><b>PLA</b>材料</span><span><b>5h</b>打印</span></div>
+      <div class="body"><b>小摆件</b><span class="cat">小物</span>
+        <p>恐龙、方块人、猫，颜色可挑。</p>
+        <div class="spec"><span><b>10–20cm</b>尺寸</span><span><b>PLA</b>材料</span><span><b>5h</b>打印</span></div>
         <div class="price">¥30 – 80</div></div>
+    </div>
+    <div class="card3">
+      <div class="thumb">🪴</div>
+      <div class="body"><b>花盆</b><span class="cat">小物</span>
+        <p>带接水盘，可做自吸水结构。</p>
+        <div class="spec"><span><b>Ø90</b>尺寸</span><span><b>PLA</b>材料</span><span><b>4h</b>打印</span></div>
+        <div class="price">¥30 – 55</div></div>
+    </div>
+    <div class="card3">
+      <div class="thumb">🧩</div>
+      <div class="body"><b>定制零件</b><span class="cat">工具</span>
+        <p>齿轮、卡扣、替换件，带尺寸图来。</p>
+        <div class="spec"><span><b>按图</b>尺寸</span><span><b>PETG</b>材料</span><span><b>面议</b>打印</span></div>
+        <div class="price">面议</div></div>
+    </div>
+    <div class="card3">
+      <div class="thumb">🔩</div>
+      <div class="body"><b>螺丝收纳盒</b><span class="cat">工具</span>
+        <p>多格分装，盖子带卡扣。</p>
+        <div class="spec"><span><b>120×80</b>尺寸</span><span><b>PLA</b>材料</span><span><b>2h</b>打印</span></div>
+        <div class="price">¥20 – 35</div></div>
     </div>
   </div>
 </section>
@@ -448,6 +505,7 @@ footer a:hover{color:var(--ink)}
     <div class="mat"><div class="tag">通用</div><b>PLA</b><p>颜色最多，细节最好，室内摆件和盒子的首选。</p></div>
     <div class="mat"><div class="tag">耐用</div><b>PETG</b><p>韧、耐摔、耐一点温度，支架和受力件用它。</p></div>
     <div class="mat"><div class="tag">耐热</div><b>ABS</b><p>耐热更好，需要封闭机箱，表面会做后处理。</p></div>
+    <div class="mat"><div class="tag">软</div><b>TPU</b><p>有弹性，做脚垫、护角、手机壳这类。</p></div>
   </div>
 </section>
 
@@ -470,8 +528,11 @@ footer a:hover{color:var(--ink)}
       <label><span>联系方式（微信 / 邮箱）</span><input id="c" required maxlength="120" placeholder="方便回复的"></label>
       <label><span>想要哪个</span>
         <select id="i">
-          <option>桌面收纳盒</option><option>手机支架</option><option>名字钥匙扣</option>
-          <option>笔筒</option><option>定制零件</option><option>小摆件</option><option>还没想好</option>
+          <option>桌面收纳盒</option><option>抽屉分隔</option><option>线缆夹</option>
+          <option>手机支架</option><option>平板支架</option><option>耳机架</option><option>手柄支架</option>
+          <option>笔筒</option><option>书立</option><option>名字钥匙扣</option>
+          <option>小摆件</option><option>花盆</option><option>定制零件</option><option>螺丝收纳盒</option>
+          <option>还没想好</option>
         </select>
       </label>
       <label><span>备注（尺寸 / 颜色 / 用途）</span><textarea id="m" maxlength="500" placeholder="比如：20×10×8cm，黑色，放笔和尺子"></textarea></label>
