@@ -6,7 +6,7 @@
 
   var SB_URL = "https://zrjgbkdhtrnidzgyzkiv.supabase.co";
   var SB_KEY = "sb_publishable_TJHNTfap3rSp0E8SLvmdqA_sx3FeRYm";
-  var base = (document.currentScript && document.currentScript.src || "").replace(/auth-nav\.js.*$/, "");
+  var base = "/assets/";
 
   function paint(user) {
     var link = document.querySelector(".account-nav-link");
@@ -14,7 +14,7 @@
     if (!user) return;
     var name = (user.email || "account").split("@")[0];
     link.textContent = name;
-    link.href = base + "account/";
+    link.href = "/account/";
     link.title = user.email;
     link.setAttribute("data-signed-in", "1");
   }

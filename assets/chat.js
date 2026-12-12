@@ -6,7 +6,7 @@
 
   var SB_URL = "https://zrjgbkdhtrnidzgyzkiv.supabase.co";
   var SB_KEY = "sb_publishable_TJHNTfap3rSp0E8SLvmdqA_sx3FeRYm";
-  var base = (document.currentScript && document.currentScript.src || "").replace(/chat\.js.*$/, "");
+  var base = "/assets/";
 
   var sb = null, me = null, myName = "", tab = "public", dm = null, people = [], timer = null;
   var seen = Number(localStorage.getItem("chat_seen") || 0);
