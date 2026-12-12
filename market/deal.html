@@ -672,5 +672,30 @@ footer a:hover{color:var(--ink)}
 })();
 
 </script>
+<script>
+(function(){
+  var q=new URLSearchParams(location.search);
+  var oid=q.get("order");
+  if(!oid) return;
+  var sb=window.supabase?window.supabase.createClient("https://zrjgbkdhtrnidzgyzkiv.supabase.co","sb_publishable_TJHNTfap3rSp0E8SLvmdqA_sx3FeRYm"):null;
+  if(!sb) return;
+  sb.auth.getSession().then(function(r){
+    var me=r&&r.data&&r.data.session?r.data.session.user:null;
+    if(!me) return;
+    sb.from("orders").select("buyer_id,buyer_name,product_id,products(seller_id,seller_name)").eq("id",oid).maybeSingle().then(function(q2){
+      var o=q2&&q2.data; if(!o) return;
+      var other = o.buyer_id===me.id
+        ? {id:o.products&&o.products.seller_id, name:o.products&&o.products.seller_name}
+        : {id:o.buyer_id, name:o.buyer_name};
+      if(!other.id||other.id===me.id) return;
+      var a=document.createElement("a");
+      a.href="/chat/?dm="+other.id+"&name="+encodeURIComponent(other.name||"对方");
+      a.textContent="💬 私聊对方";
+      a.style.cssText="position:fixed;left:16px;bottom:16px;background:#0066cc;color:#fff;padding:12px 18px;border-radius:12px;text-decoration:none;font:600 13.5px -apple-system,sans-serif;z-index:999";
+      document.body.appendChild(a);
+    },function(){});
+  },function(){});
+})();
+</script>
 </body>
 </html>

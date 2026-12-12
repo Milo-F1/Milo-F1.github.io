@@ -467,10 +467,21 @@ footer a:hover{color:var(--ink)}
     $("app").style.display = "grid";
     $("note").textContent = "已登录为 " + myName;
 
+    var params = new URLSearchParams(location.search);
+    var dmId = params.get("dm");
+    var dmName = params.get("name");
+
     sb.rpc("chat_people").then(function (q) {
       people = (q && q.data ? q.data : []).filter(function (p) { return p.id !== me.id; });
+      if (dmId && !people.some(function (p) { return p.id === dmId; })) {
+        people.unshift({ id: dmId, name: dmName || "对方" });
+      }
+      if (dmId) { mode = "dm"; dmUser = { id: dmId, name: dmName || "对方" }; paintHeader(); load(); }
       paintList();
-    }, function () { paintList(); });
+    }, function () {
+      if (dmId) { people = [{ id: dmId, name: dmName || "对方" }]; mode = "dm"; dmUser = people[0]; paintHeader(); load(); }
+      paintList();
+    });
 
     paintHeader();
     load();

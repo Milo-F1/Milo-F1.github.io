@@ -483,7 +483,10 @@ footer a:hover{color:var(--ink)}
             '<div class="price">' + money(p.price_cents) + "</div>" +
             '<div class="seller">by ' + esc(p.seller_name) + "</div>" +
             (p.description ? '<div class="desc">' + esc(p.description) + "</div>" : "") +
-            '<div class="row"><button class="btn-sm primary" data-buy="' + p.id + '">Reserve</button></div>' +
+            '<div class="row"><button class="btn-sm primary" data-buy="' + p.id + '">Reserve</button>' +
+             (p.seller_id && p.seller_id !== (window.__me && window.__me.id) ?
+               '<a class="btn-sm" style="text-decoration:none;display:inline-flex;align-items:center" href="/chat/?dm=' + p.seller_id + '&name=' + encodeURIComponent(p.seller_name) + '">💬 私聊</a>' : "") +
+             '</div>' +
           "</div></div>";
       }).join("");
     });
@@ -561,7 +564,9 @@ footer a:hover{color:var(--ink)}
               return '<div class="order"><b>' + esc(x.buyer_name) + "</b>" +
                 '<span style="color:#9a9aa0">' + new Date(x.created_at).toLocaleDateString() + "</span>" +
                 '<span style="flex:1"></span>' +
-                '<a href="deal.html?order=' + x.id + '">Agreement →</a></div>';
+                '<a href="deal.html?order=' + x.id + '">Agreement →</a>' +
+                (x.buyer_id ? '<a href="/chat/?dm=' + x.buyer_id + '&name=' + encodeURIComponent(x.buyer_name) + '" style="margin-left:10px">💬 私聊</a>' : "") +
+                '</div>';
             }).join("") : '<div class="order" style="color:#9a9aa0">No reservations yet.</div>') +
             "</div>";
         }).join("");
@@ -572,6 +577,7 @@ footer a:hover{color:var(--ink)}
   /* ---------- 启动 ---------- */
   sb = window.supabase.createClient(URL_, KEY);
   sb.auth.getSession().then(function (r) {
+    if (r && r.data && r.data.session) window.__me = r.data.session.user;
     user = r.data && r.data.session ? r.data.session.user : null;
     paintWho(); loadProducts(); loadMine();
   });

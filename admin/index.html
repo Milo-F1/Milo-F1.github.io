@@ -301,6 +301,8 @@ footer a:hover{color:var(--ink)}
   .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px;overflow:auto}
   .card h2{font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;color:#86868b;margin:0 0 12px}
   table{width:100%;border-collapse:collapse;font-size:13px}
+  .del-btn{background:#fff;border:1px solid #ffd0d0;color:#d93025;border-radius:7px;padding:4px 9px;font:inherit;font-size:11.5px;cursor:pointer}
+  .del-btn:hover{background:#fff5f5}
   th,td{text-align:left;padding:8px 7px;border-bottom:1px solid #f2f2f5;white-space:nowrap}
   th{font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;color:#9a9aa0;font-weight:700}
   tr:last-child td{border-bottom:0}
@@ -425,7 +427,7 @@ footer a:hover{color:var(--ink)}
 
     <section id="t-market" class="hidden">
       <div class="card"><h2>Listings</h2>
-        <table><thead><tr><th>Item</th><th>Price</th><th>Seller</th><th>Status</th><th>Reservations</th><th>Listed</th></tr></thead>
+        <table><thead><tr><th>Item</th><th>Price</th><th>Seller</th><th>Status</th><th>Reservations</th><th>Listed</th><th></th></tr></thead>
         <tbody id="prows"></tbody></table>
       </div>
       <div class="card"><h2>Reservations &amp; agreements</h2>
@@ -509,15 +511,39 @@ footer a:hover{color:var(--ink)}
   function paintMarket(products, orders) {
     $("prows").innerHTML = products.length ? products.map(function (p) {
       return "<tr><td>" + esc(p.title) + "</td><td>" + money(p.price) + "</td><td>" + esc(p.seller) + "</td>" +
-        "<td>" + esc(p.status) + "</td><td>" + (p.orders || 0) + "</td><td>" + dt(p.created) + "</td></tr>";
-    }).join("") : '<tr><td colspan="6" class="muted">Nothing listed yet.</td></tr>';
+        "<td>" + esc(p.status) + "</td><td>" + (p.orders || 0) + "</td><td>" + dt(p.created) + "</td>" +
+        '<td><button class="del-btn" data-delp="' + p.id + '">删除</button></td></tr>';
+    }).join("") : '<tr><td colspan="7" class="muted">Nothing listed yet.</td></tr>';
 
     $("orows").innerHTML = orders.length ? orders.map(function (o) {
       return "<tr><td>" + esc(o.title) + "</td><td>" + esc(o.seller) + "</td><td>" + esc(o.buyer) + "</td>" +
         "<td>" + money(o.price) + "</td><td>" + dt(o.created) + "</td>" +
-        '<td><button class="agree-btn" data-ag="' + o.id + '">Agreement</button></td></tr>';
+        '<td><button class="agree-btn" data-ag="' + o.id + '">Agreement</button> ' +
+        '<button class="del-btn" data-delo="' + o.id + '">删除</button></td></tr>';
     }).join("") : '<tr><td colspan="6" class="muted">No reservations yet.</td></tr>';
   }
+
+  function delOrder(id) {
+    if (!confirm("删除这条订单？删了不能恢复。")) return;
+    sb.rpc("admin_delete_order", { pass: pass, oid: id }).then(function (r) {
+      if (r.error) { alert("删除失败：" + r.error.message); return; }
+      load();
+    });
+  }
+  function delProduct(id) {
+    if (!confirm("删除这个商品？它的订单也会一起删。")) return;
+    sb.rpc("admin_delete_product", { pass: pass, pid: id }).then(function (r) {
+      if (r.error) { alert("删除失败：" + r.error.message); return; }
+      load();
+    });
+  }
+
+  document.addEventListener("click", function (e) {
+    var o = e.target.closest("[data-delo]");
+    if (o) { delOrder(o.dataset.delo); return; }
+    var p = e.target.closest("[data-delp]");
+    if (p) { delProduct(p.dataset.delp); return; }
+  });
 
   function paintVisits(v) {
     var days = (v.days || []).slice().reverse();
