@@ -260,6 +260,303 @@ details.mk-more[open] summary::before{transform:rotate(90deg)}
 .empty{text-align:center;padding:26px 10px;color:var(--muted);font-size:13.5px;line-height:1.8}
 .sep{height:1px;background:var(--line);margin:14px 0}
 </style>
+<style>
+/* ===========================================================
+   Pixel glass theme — overrides page-level styles.
+   Loaded last in <head> so it wins over inline <style> blocks.
+   =========================================================== */
+
+:root{
+  --pg-bg:#070b12;
+  --pg-bg2:#0c1220;
+  --pg-glass:rgba(255,255,255,.055);
+  --pg-glass-2:rgba(255,255,255,.09);
+  --pg-line:rgba(160,200,255,.16);
+  --pg-line-strong:rgba(160,200,255,.32);
+  --pg-text:#e9f1fb;
+  --pg-muted:#93a3b8;
+  --pg-accent:#5ee1ff;
+  --pg-accent-2:#a78bfa;
+  --pg-shadow:rgba(0,0,0,.55);
+  --pg-mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+  color-scheme:dark;
+}
+
+html,body{
+  background:var(--pg-bg)!important;
+  color:var(--pg-text)!important;
+}
+
+/* backdrop: gradient blobs + pixel grid */
+body{
+  position:relative;
+  min-height:100vh;
+}
+body::before{
+  content:"";
+  position:fixed;inset:0;z-index:-2;pointer-events:none;
+  background:
+    radial-gradient(700px 500px at 12% -8%, rgba(94,225,255,.16), transparent 60%),
+    radial-gradient(700px 520px at 88% 4%, rgba(167,139,250,.14), transparent 62%),
+    radial-gradient(900px 600px at 50% 108%, rgba(94,225,255,.08), transparent 60%),
+    linear-gradient(180deg,#070b12,#0a1120 55%,#070b12);
+}
+body::after{
+  content:"";
+  position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.5;
+  background-image:
+    linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+  background-size:32px 32px;
+  mask-image:radial-gradient(circle at 50% 30%, #000 0%, transparent 78%);
+}
+
+/* ---------- text ---------- */
+h1,h2,h3,h4,b,strong,.display{color:var(--pg-text)!important}
+p,small,.sub,.lead,.muted,.hint,.tiny,.desc,.note,.seller,.url,.fine,.lead{color:var(--pg-muted)!important}
+a{color:var(--pg-accent)!important}
+a:hover{color:#9beeff!important}
+.kicker,.eyebrow,.tag,.label,th,.chat-kicker{
+  font-family:var(--pg-mono)!important;
+  letter-spacing:.14em!important;
+  text-transform:uppercase!important;
+  color:var(--pg-muted)!important;
+}
+.price,.v,.price b{color:var(--pg-accent)!important}
+
+/* ---------- header ---------- */
+.site-header{
+  background:rgba(7,11,18,.72)!important;
+  border-bottom:1px solid var(--pg-line)!important;
+  backdrop-filter:blur(18px) saturate(150%);
+  -webkit-backdrop-filter:blur(18px) saturate(150%);
+  position:sticky;top:0;z-index:80;
+}
+.site-header .brand,.nav-links a,.menu-trigger{color:var(--pg-text)!important}
+.site-header .brand .mark{
+  background:linear-gradient(135deg,var(--pg-accent),var(--pg-accent-2))!important;
+  color:#04121a!important;border-radius:3px!important;
+  box-shadow:0 0 14px rgba(94,225,255,.45);
+}
+.nav-links a{opacity:.82}
+.nav-links a:hover{opacity:1}
+.mega{
+  background:rgba(10,16,26,.92)!important;
+  border:1px solid var(--pg-line)!important;
+  backdrop-filter:blur(20px);
+  border-radius:4px!important;
+  box-shadow:0 24px 60px rgba(0,0,0,.6)!important;
+}
+.mega h4{color:var(--pg-muted)!important;font-family:var(--pg-mono);font-size:10px;letter-spacing:.16em}
+.mega a{color:var(--pg-text)!important}
+.mega a:hover{color:var(--pg-accent)!important}
+
+/* ---------- glass surfaces ---------- */
+.card,.card-mk,.item3,.form3,.mat,.step,.gate,.card-login,.card3,.printer,.site,
+.panel,.panel-card,.mk-card,.box,.auth-card,.table-wrap,.fact,.facts>div,
+.band,.howto,.notice,.fxbox{
+  background:var(--pg-glass)!important;
+  border:1px solid var(--pg-line)!important;
+  border-radius:4px!important;
+  backdrop-filter:blur(16px) saturate(140%);
+  -webkit-backdrop-filter:blur(16px) saturate(140%);
+  box-shadow:0 10px 34px var(--pg-shadow), inset 0 1px 0 rgba(255,255,255,.06)!important;
+}
+.card:hover,.card3:hover,.item3:hover,.site:hover,.card-mk:hover{
+  border-color:var(--pg-line-strong)!important;
+  box-shadow:0 16px 46px rgba(0,0,0,.65), 0 0 0 1px rgba(94,225,255,.12) inset!important;
+}
+
+/* ---------- buttons: pixel corners + hard shadow ---------- */
+.btn,.btn-primary,.btn-ghost,.btn-quiet,.btn-sm,.btn-xs,.cta a,.gate a,.form3 button,
+.card-mk button,.card-mk a,.agree-btn,.del-btn,.st-btn,.save,.p,button.p,
+.chat-foot button,.chat-tabs button,.ava-file{
+  border-radius:2px!important;
+  font-family:var(--pg-mono)!important;
+  letter-spacing:.06em!important;
+  text-transform:uppercase!important;
+  font-size:11.5px!important;
+  transition:transform .08s ease, box-shadow .12s ease, background .12s ease;
+}
+.btn-primary,.cta a,.gate a,.form3 button,.save,.p,button.p,.chat-foot button{
+  background:linear-gradient(135deg,rgba(94,225,255,.95),rgba(167,139,250,.9))!important;
+  border:1px solid rgba(255,255,255,.35)!important;
+  color:#04121a!important;
+  box-shadow:3px 3px 0 rgba(0,0,0,.55)!important;
+}
+.btn-primary:hover,.form3 button:hover,.chat-foot button:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 rgba(0,0,0,.6)!important}
+.btn,.btn-ghost,.btn-quiet,.btn-sm,.btn-xs,.chat-tabs button,.agree-btn,.st-btn{
+  background:rgba(255,255,255,.06)!important;
+  border:1px solid var(--pg-line)!important;
+  color:var(--pg-text)!important;
+  box-shadow:3px 3px 0 rgba(0,0,0,.4)!important;
+}
+.btn:hover,.btn-ghost:hover{background:rgba(255,255,255,.12)!important}
+.del-btn{background:rgba(255,80,80,.12)!important;border-color:rgba(255,120,120,.4)!important;color:#ff9a9a!important}
+.table,.table-wrap table{border-collapse:separate;border-spacing:0}
+table{color:var(--pg-text)!important}
+th{font-family:var(--pg-mono)!important;font-size:10.5px!important;letter-spacing:.1em;color:var(--pg-muted)!important;border-bottom:1px solid var(--pg-line)!important}
+td,tr{border-color:rgba(255,255,255,.08)!important}
+tr:hover td{background:rgba(94,225,255,.05)}
+
+/* ---------- forms ---------- */
+input,textarea,select{
+  background:rgba(0,0,0,.38)!important;
+  border:1px solid var(--pg-line)!important;
+  color:var(--pg-text)!important;
+  border-radius:2px!important;
+  font-family:var(--pg-mono)!important;
+  font-size:13px!important;
+}
+input::placeholder,textarea::placeholder{color:#6b7a8d!important}
+input:focus,textarea:focus,select:focus{
+  border-color:var(--pg-accent)!important;
+  box-shadow:0 0 0 3px rgba(94,225,255,.16)!important;
+  outline:none!important;
+}
+label span{color:var(--pg-muted)!important;font-family:var(--pg-mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase}
+
+/* ---------- hero variants ---------- */
+.hero3{background:transparent!important;border-bottom:1px solid var(--pg-line)!important}
+.hero3 h1 em{color:var(--pg-accent)!important}
+.hero3 p{color:var(--pg-muted)!important}
+.printer .specs div,.item3,.mat{background:rgba(0,0,0,.25)!important;border:1px solid rgba(255,255,255,.1)!important}
+.step:before{background:var(--pg-accent)!important;color:#04121a!important;border-radius:2px!important}
+.card3 .thumb{background:linear-gradient(135deg,rgba(94,225,255,.14),rgba(167,139,250,.12))!important;border-bottom:1px solid var(--pg-line)}
+.card3 .cat{color:var(--pg-muted)!important;border-color:var(--pg-line)!important}
+
+/* ---------- footer ---------- */
+.site-footer{
+  background:transparent!important;
+  border-top:1px solid var(--pg-line)!important;
+  color:var(--pg-muted)!important;
+}
+.site-footer a{color:var(--pg-muted)!important}
+.site-footer a:hover{color:var(--pg-accent)!important}
+
+/* ---------- misc ---------- */
+hr,.divider{border-color:var(--pg-line)!important}
+code,pre{background:rgba(0,0,0,.45)!important;color:#b6e8ff!important;border:1px solid var(--pg-line);border-radius:2px}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:rgba(160,200,255,.22);border-radius:2px}
+::-webkit-scrollbar-track{background:transparent}
+img{image-rendering:auto}
+.pix{image-rendering:pixelated}
+
+/* chat widget */
+#chatPanel{background:rgba(10,16,26,.94)!important;border:1px solid var(--pg-line)!important;border-radius:4px!important;
+  backdrop-filter:blur(20px);box-shadow:0 22px 60px rgba(0,0,0,.7)!important;color:var(--pg-text)!important}
+#chatFab{background:linear-gradient(135deg,var(--pg-accent),var(--pg-accent-2))!important;color:#04121a!important;
+  border-radius:3px!important;box-shadow:4px 4px 0 rgba(0,0,0,.55)!important}
+.chat-h,.chat-tabs,.chat-foot{border-color:var(--pg-line)!important;background:rgba(255,255,255,.03)!important}
+.chat-h b{color:var(--pg-text)!important}
+.chat-body,.chat-ppl{background:transparent!important}
+.chat-m{background:rgba(255,255,255,.07)!important;border:1px solid var(--pg-line)!important;color:var(--pg-text)!important;border-radius:3px!important}
+.chat-m.mine{background:linear-gradient(135deg,rgba(94,225,255,.9),rgba(167,139,250,.85))!important;color:#04121a!important;border-color:transparent!important}
+.chat-m .av{background:rgba(0,0,0,.35)!important;color:var(--pg-accent)!important}
+.chat-m.mine .av{background:rgba(0,0,0,.2)!important;color:#04121a!important}
+.chat-p:hover{background:rgba(94,225,255,.08)!important}
+.chat-empty,.chat-note,.chat-m .who{color:var(--pg-muted)!important}
+
+/* tables in admin dark glass */
+.admin-body,.wrap-a{background:transparent!important}
+
+/* ---------- fixes: nav pills, facts card, button priority ---------- */
+.nav-links .account-nav-link{
+  background:rgba(255,255,255,.06)!important;
+  border:1px solid var(--pg-line)!important;
+  color:var(--pg-text)!important;
+  border-radius:2px!important;
+  font-family:var(--pg-mono)!important;
+  font-size:11px!important;
+  letter-spacing:.08em!important;
+  text-transform:uppercase!important;
+}
+.nav-links .account-signup-link{
+  background:linear-gradient(135deg,var(--pg-accent),var(--pg-accent-2))!important;
+  color:#04121a!important;
+  border-color:transparent!important;
+}
+
+.facts{
+  background:var(--pg-glass)!important;
+  border:1px solid var(--pg-line)!important;
+  border-radius:4px!important;
+  padding:18px!important;
+  backdrop-filter:blur(16px) saturate(140%);
+  box-shadow:0 10px 34px var(--pg-shadow), inset 0 1px 0 rgba(255,255,255,.06)!important;
+}
+.fact{background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important}
+.fact b{color:var(--pg-text)!important}
+
+.btn.btn-primary,.btn.btn-primary:hover{
+  background:linear-gradient(135deg,rgba(94,225,255,.95),rgba(167,139,250,.9))!important;
+  color:#04121a!important;
+  border:1px solid rgba(255,255,255,.35)!important;
+}
+.btn.btn-ghost,.btn.btn-quiet{
+  background:rgba(255,255,255,.06)!important;
+  color:var(--pg-text)!important;
+  border:1px solid var(--pg-line)!important;
+}
+
+/* ---------- page-local light blocks ---------- */
+.stat,.tabs-a,.tabs-mk,.gate,.agree-btn,.side,.main,.msgs,.mini-window,.note-box,
+.doc,.card-mk,.form-mk,.authbar,.mine-item,.panel-card,.site,.auth-card,.act,
+.btn-o,.btn-sm,.st-btn,.btn-dark,.m,.card3 .body,.item3,.mat,.step{
+  background:var(--pg-glass)!important;
+  border:1px solid var(--pg-line)!important;
+  color:var(--pg-text)!important;
+}
+/* 协议书要能打印，保持白纸 */
+.paper,.sheet{background:#fff!important;color:#111!important}
+.paper *,.sheet *{color:#111!important}
+
+/* 提示条：改成暗琥珀 */
+.notice{background:rgba(255,190,90,.10)!important;border:1px solid rgba(255,190,90,.35)!important;color:#ffd79a!important}
+.notice b,.notice strong{color:#ffe3b0!important}
+.howto{background:var(--pg-glass)!important;border:1px solid var(--pg-line)!important}
+.howto summary,.howto b{color:var(--pg-text)!important}
+.howto li,.howto p{color:var(--pg-muted)!important}
+
+/* 标签页选中态 */
+.tabs-mk button,.tabs-a button{background:transparent!important;color:var(--pg-muted)!important;border:0!important;box-shadow:none!important}
+.tabs-mk button.on,.tabs-a button.on{background:linear-gradient(135deg,rgba(94,225,255,.9),rgba(167,139,250,.85))!important;color:#04121a!important}
+
+/* 表格容器 */
+.table-wrap,.wrap-a{background:transparent!important}
+
+/* bare buttons inside cards */
+.authbar button,.form-mk button,.btns button,.row button,.mine-item button,
+.submit,.send,.primary{
+  background:linear-gradient(135deg,rgba(94,225,255,.95),rgba(167,139,250,.9))!important;
+  border:1px solid rgba(255,255,255,.3)!important;
+  color:#04121a!important;
+  border-radius:2px!important;
+  font-family:var(--pg-mono)!important;
+  font-size:11.5px!important;
+  letter-spacing:.06em!important;
+  text-transform:uppercase!important;
+  padding:9px 14px!important;
+  box-shadow:3px 3px 0 rgba(0,0,0,.5)!important;
+  cursor:pointer;
+}
+
+/* secondary CTA in hero stays ghost */
+.cta a.btn-o,.hero-actions a.btn-ghost{
+  background:rgba(255,255,255,.06)!important;
+  color:var(--pg-text)!important;
+  border:1px solid var(--pg-line)!important;
+}
+.chat-wrap{background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important}
+
+/* full-screen overlays (auth gate) */
+.auth-wrap{background:rgba(7,11,18,.92)!important;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.auth-wrap .auth-card{background:rgba(255,255,255,.06)!important;border:1px solid var(--pg-line)!important;box-shadow:0 24px 70px rgba(0,0,0,.7)!important}
+.auth-wrap .btn-ghost,.auth-wrap .btn{background:rgba(255,255,255,.07)!important;color:var(--pg-text)!important}
+.auth-wrap .btn-primary{background:linear-gradient(135deg,rgba(94,225,255,.95),rgba(167,139,250,.9))!important;color:#04121a!important;border-color:rgba(255,255,255,.3)!important}
+
+</style>
 </head>
 <body>
 <header class="site-header">
