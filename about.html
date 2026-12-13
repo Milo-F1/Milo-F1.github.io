@@ -1461,18 +1461,22 @@ document.title = "About · " + CONFIG.name;
       "rgba(255,226,150,.42) 0deg, rgba(255,226,150,.16) 26deg, rgba(255,226,150,0) 46deg, rgba(255,226,150,0) 360deg)";
   }
 
-  var raf = null;
-  document.addEventListener("mousemove", function (e) {
-    if (hasUserBg()) { rig.style.display = "none"; return; }
-    rig.style.display = "";
-    tx = e.clientX; ty = e.clientY;
-    if (raf) return;
-    raf = requestAnimationFrame(function () { raf = null; aim(); paintLight(); });
-  }, { passive: true });
+  /* fixed beam: no mouse tracking, it just lights the text */
+  var FIXED_ANGLE = 168;   // degrees, pointing left-down toward the copy
+  function applyFixed() {
+    wrap.style.transform = "rotate(" + FIXED_ANGLE + "deg)";
+    var b = beacon();
+    shadeEl.style.background =
+      "conic-gradient(from " + (FIXED_ANGLE - 15) + "deg at " + b.x + "px " + b.y + "px, " +
+      "rgba(4,9,18,0) 0deg, rgba(4,9,18,0) 34deg, rgba(4,9,18,.22) 42deg, " +
+      "rgba(4,9,18,.44) 54deg, rgba(4,9,18,.52) 360deg)";
+    warmEl.style.background =
+      "conic-gradient(from " + (FIXED_ANGLE - 15) + "deg at " + b.x + "px " + b.y + "px, " +
+      "rgba(255,226,150,.30) 0deg, rgba(255,226,150,.14) 34deg, rgba(255,226,150,0) 56deg, rgba(255,226,150,0) 360deg)";
+  }
 
-  window.addEventListener("resize", function () { place(); aim(); paintLight(); });
-  tx = window.innerWidth * 0.2; ty = window.innerHeight * 0.55;
-  place(); aim(); paintLight();
+  window.addEventListener("resize", function () { place(); applyFixed(); });
+  place(); applyFixed();
 
   new MutationObserver(function () {
     rig.style.display = hasUserBg() ? "none" : "";
