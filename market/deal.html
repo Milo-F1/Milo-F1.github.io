@@ -661,6 +661,81 @@ html{background:#050a12!important}
 body{background:transparent!important}
 body::after{background:linear-gradient(180deg, rgba(5,10,18,.55) 0%, rgba(5,10,18,.72) 45%, rgba(5,10,18,.9) 100%)!important}
 
+/* ---------- CJK pixel font ---------- */
+@font-face{font-family:"Fusion";src:url("/assets/fonts/fusion-cn.woff2") format("woff2");font-display:swap}
+body,h1,h2,h3,h4,.display,.scene-title span{font-family:"VT323","Fusion","PingFang SC",monospace!important}
+h1,h2,h3,h4,.display,.scene-title em,.btn,.kicker,.eyebrow,.tag,th,.menu-trigger,.nav-links a,.site-footer a{
+  font-family:"PS2P","Fusion","PingFang SC",monospace!important;
+}
+
+/* ---------- scene hero ---------- */
+.scene{
+  position:relative;min-height:calc(100vh - 70px);padding:70px 0 120px;
+  display:flex;align-items:center;overflow:hidden;
+}
+.scene:before{
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:0;
+  background:linear-gradient(90deg, rgba(4,10,18,.96) 0%, rgba(4,10,18,.92) 40%, rgba(4,10,18,.55) 62%, rgba(4,10,18,.12) 82%, rgba(4,10,18,0) 100%);
+}
+.scene-inner{position:relative;z-index:2;max-width:1060px;margin:0 auto;padding:0 24px}
+.scene-kicker{
+  font-family:"PS2P",monospace;font-size:9px;letter-spacing:.22em;color:var(--accent);
+  margin-bottom:22px;
+}
+.scene-title{margin:0 0 22px;line-height:1.1}
+.scene-title span{
+  display:block;font-family:"PS2P","Fusion",monospace!important;
+  font-size:clamp(34px,6.2vw,72px)!important;color:#ffe36e!important;
+  text-shadow:4px 4px 0 #b8791a, 8px 8px 0 rgba(0,0,0,.55);
+  letter-spacing:.02em;line-height:1.15;
+}
+.scene-title em{
+  display:block;margin-top:18px;font-style:normal;
+  font-size:clamp(10px,1.3vw,15px);color:var(--accent-2)!important;
+  letter-spacing:.16em;text-shadow:2px 2px 0 rgba(0,0,0,.6);
+}
+.scene-sub{max-width:520px;font-size:19px!important;color:#bcd8e8!important;line-height:1.8!important;margin:0 0 34px}
+.scene-actions{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:44px}
+.px-btn{
+  font-family:"PS2P",monospace!important;font-size:11px!important;text-transform:uppercase;
+  padding:14px 22px!important;border:2px solid #111!important;border-radius:0!important;
+  background:rgba(10,26,40,.9)!important;color:var(--ink)!important;text-decoration:none!important;
+  box-shadow:5px 5px 0 rgba(0,0,0,.7)!important;display:inline-flex;align-items:center;gap:8px;
+}
+.px-btn.primary{background:#ffd44d!important;color:#181000!important;border-color:#111!important}
+.px-btn:hover{transform:translate(-2px,-2px);box-shadow:7px 7px 0 rgba(0,0,0,.75)!important;color:#111!important;text-decoration:none!important}
+.px-btn.primary:hover{background:#ffe680!important;color:#111!important}
+
+.scene-stats{display:flex;gap:38px;flex-wrap:wrap}
+.scene-stats div{display:flex;flex-direction:column;gap:4px}
+.scene-stats b{font-family:"PS2P",monospace!important;font-size:20px!important;color:#ffe36e!important;text-shadow:2px 2px 0 rgba(0,0,0,.6)}
+.scene-stats span{font-family:"Fusion",monospace!important;font-size:14px;color:#9fc4d8}
+
+/* animated water strip */
+.scene-water{position:absolute;left:0;right:0;bottom:0;height:120px;z-index:1;pointer-events:none;overflow:hidden;
+  background:linear-gradient(180deg, rgba(10,40,60,0) 0%, rgba(8,32,48,.55) 40%, rgba(5,18,28,.9) 100%)}
+.scene-water .w{position:absolute;left:0;right:0;height:12px;display:block;
+  background-image:repeating-linear-gradient(90deg, rgba(120,220,255,.45) 0 28px, transparent 28px 42px);
+  opacity:.55;
+}
+.scene-water .w1{bottom:78px;animation:drift 9s linear infinite}
+.scene-water .w2{bottom:52px;height:8px;opacity:.4;animation:drift 13s linear infinite reverse}
+.scene-water .w3{bottom:26px;height:6px;opacity:.3;animation:drift 17s linear infinite}
+@keyframes drift{from{transform:translateX(0)}to{transform:translateX(-42px)}}
+
+.scene-hint{
+  position:absolute;left:0;right:0;bottom:22px;z-index:3;text-align:center;
+  font-family:"PS2P",monospace;font-size:9px;letter-spacing:.3em;color:rgba(200,230,245,.55);
+  animation:blink 1.6s steps(2,end) infinite;
+}
+@keyframes blink{50%{opacity:.25}}
+
+/* lighthouse fully in frame */
+body::before{transform:scale(1.04) translateX(-3%)!important;background-position:right 55% center!important}
+.scene{min-height:calc(100vh - 64px)}
+/* inner page headers get the same treatment */
+.wrap > h1,.mk h1,.sites h1,.p3 > h1,.card > h1{color:#ffe36e!important;text-shadow:3px 3px 0 #b8791a,6px 6px 0 rgba(0,0,0,.5)!important}
+
 </style>
 </head>
 <body>
