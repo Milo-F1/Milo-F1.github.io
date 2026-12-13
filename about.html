@@ -1378,8 +1378,9 @@ document.title = "About · " + CONFIG.name;
   #lhRig{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
 
   /* --- beam: three widening cones, brightness falls off radially --- */
-  #lhBeamWrap{position:absolute;left:0;top:0;transform-origin:0 50%;will-change:transform}
+  .lhBeamWrap{position:absolute;left:0;top:0;transform-origin:0 50%;will-change:transform}
   .lhBeam{position:absolute;left:0;mix-blend-mode:screen;pointer-events:none}
+  .lhBeamWrap.left .lhBeam{opacity:.62}
   .lhBeam.far{top:-13vh;width:62vw;height:26vh;
     background:radial-gradient(ellipse 100% 50% at 0% 50%, rgba(255,240,190,.40) 0%, rgba(255,232,160,.18) 26%, rgba(255,226,140,.04) 62%, rgba(255,226,140,0) 100%);
     clip-path:polygon(0 50%, 100% 0%, 100% 100%);filter:blur(9px)}
@@ -1415,7 +1416,8 @@ document.title = "About · " + CONFIG.name;
   var rig = document.createElement("div");
   rig.id = "lhRig";
   rig.innerHTML =
-    '<div id="lhBeamWrap"><i class="lhBeam far"></i><i class="lhBeam mid"></i><i class="lhBeam core"></i></div>' +
+    '<div class="lhBeamWrap right"><i class="lhBeam far"></i><i class="lhBeam mid"></i><i class="lhBeam core"></i></div>' +
+    '<div class="lhBeamWrap left"><i class="lhBeam far"></i><i class="lhBeam mid"></i><i class="lhBeam core"></i></div>' +
     '<div id="lhLamp"><span class="halo"></span><span class="core"></span></div>';
   document.body.appendChild(rig);
 
@@ -1424,7 +1426,7 @@ document.title = "About · " + CONFIG.name;
   document.body.appendChild(shade);
   document.body.appendChild(warm);
 
-  var wrap = document.getElementById("lhBeamWrap");
+  var wraps = document.querySelectorAll(".lhBeamWrap");
   var lamp = document.getElementById("lhLamp");
 
   function beacon() {
@@ -1433,12 +1435,13 @@ document.title = "About · " + CONFIG.name;
 
   function place() {
     var b = beacon();
-    wrap.style.left = b.x + "px";
-    wrap.style.top = b.y + "px";
+    wraps.forEach(function (w) { w.style.left = b.x + "px"; w.style.top = b.y + "px"; });
     lamp.style.left = b.x + "px";
     lamp.style.top = b.y + "px";
 
-    wrap.style.transform = "rotate(" + ANGLE + "deg)";
+    wraps.forEach(function (w) {
+      w.style.transform = "rotate(" + (w.classList.contains("left") ? ANGLE + 180 : ANGLE) + "deg)";
+    });
 
     shade.style.background =
       "conic-gradient(from " + (ANGLE - 16) + "deg at " + b.x + "px " + b.y + "px, " +
