@@ -535,7 +535,7 @@ body{padding-bottom:0!important}
 <h1>聊天自检</h1>
 <pre id="out">运行中…</pre>
 <button id="again">重新检测</button>
-<script src="../../assets/supabase.js?v=1.7.58"></script>
+<script src="../../assets/supabase.js?v=1.7.59"></script>
 <script>
 (function () {
   var SB_URL = "https://zrjgbkdhtrnidzgyzkiv.supabase.co";
@@ -612,10 +612,16 @@ body{padding-bottom:0!important}
   var css = `
   #lhRig{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
   #lhBeamWrap{position:absolute;left:0;top:0;transform-origin:0 50%;will-change:transform}
-  /* far cone: long, faint */
-  .lhBeam.far{position:absolute;left:0;top:-14vh;width:78vw;height:28vh;
-    background:linear-gradient(90deg, rgba(255,240,180,.30) 0%, rgba(255,232,150,.14) 30%, rgba(255,226,140,.05) 62%, rgba(255,226,140,0) 100%);
-    clip-path:polygon(0 50%, 100% 0%, 100% 100%);filter:blur(3px);mix-blend-mode:screen}
+  /* light modelled by shape: narrow core -> widening cones */
+  .lhBeam.core{position:absolute;left:0;top:-1.6vh;width:12vw;height:3.2vh;
+    background:linear-gradient(90deg, rgba(255,255,245,1) 0%, rgba(255,250,220,.85) 60%, rgba(255,248,210,0) 100%);
+    clip-path:polygon(0 50%, 100% 0%, 100% 100%);filter:blur(.4px);mix-blend-mode:screen;opacity:.95}
+  .lhBeam.mid{position:absolute;left:0;top:-5vh;width:30vw;height:10vh;
+    background:linear-gradient(90deg, rgba(255,246,200,.85) 0%, rgba(255,236,170,.45) 45%, rgba(255,230,150,.08) 85%, rgba(255,230,150,0) 100%);
+    clip-path:polygon(0 50%, 100% 0%, 100% 100%);filter:blur(1.4px);mix-blend-mode:screen}
+  .lhBeam.far{position:absolute;left:0;top:-13vh;width:66vw;height:26vh;
+    background:linear-gradient(90deg, rgba(255,240,190,.35) 0%, rgba(255,232,160,.16) 40%, rgba(255,226,140,.05) 75%, rgba(255,226,140,0) 100%);
+    clip-path:polygon(0 50%, 100% 0%, 100% 100%);filter:blur(8px);mix-blend-mode:screen}
   /* near cone: short, bright */
   .lhBeam.near{position:absolute;left:0;top:-6vh;width:30vw;height:12vh;
     background:linear-gradient(90deg, rgba(255,252,225,.95) 0%, rgba(255,240,180,.55) 35%, rgba(255,228,140,.12) 75%, rgba(255,228,140,0) 100%);
@@ -630,20 +636,7 @@ body{padding-bottom:0!important}
   @keyframes lhCore{0%,100%{transform:scale(1);opacity:.95}50%{transform:scale(1.18);opacity:1}}
   @keyframes lhHalo{0%,100%{opacity:.75;transform:scale(1)}50%{opacity:1;transform:scale(1.1)}}
 
-  /* sea horizon line from the reference: bright cyan stepped line */
-  #lhHorizon{position:fixed;left:0;right:0;top:65.6%;height:3px;z-index:0;pointer-events:none;
-    background:linear-gradient(90deg, rgba(127,227,255,.25), rgba(127,227,255,.95) 18%, rgba(200,245,255,1) 50%, rgba(127,227,255,.95) 82%, rgba(127,227,255,.25));
-    box-shadow:0 0 12px 2px rgba(127,227,255,.55);animation:lhShimmer 5.5s ease-in-out infinite}
-  @keyframes lhShimmer{0%,100%{opacity:.75;transform:translateY(0)}50%{opacity:1;transform:translateY(1px)}}
-  #lhSea{position:fixed;left:0;right:0;top:66%;bottom:0;z-index:0;pointer-events:none;overflow:hidden}
-  #lhSea i{position:absolute;left:0;width:200%;height:6px;display:block;opacity:.16;
-    background-image:repeating-linear-gradient(90deg, rgba(150,230,255,.5) 0 30px, transparent 30px 54px);
-    animation:lhSeaDrift 26s linear infinite}
-  #lhSea .s1{top:8%;animation-duration:34s}
-  #lhSea .s2{top:26%;opacity:.12;animation-duration:46s;animation-direction:reverse}
-  #lhSea .s3{top:52%;opacity:.09;animation-duration:60s}
-  @keyframes lhSeaDrift{from{transform:translateX(0)}to{transform:translateX(-54px)}}
-  body[data-userbg="1"] #lhHorizon,body[data-userbg="1"] #lhSea{display:none}
+  #lhHorizon,#lhSea{display:none!important}
   `;
   var st = document.createElement("style");
   st.textContent = css;
@@ -652,15 +645,10 @@ body{padding-bottom:0!important}
   var rig = document.createElement("div");
   rig.id = "lhRig";
   rig.innerHTML =
-    '<div id="lhBeamWrap"><i class="lhBeam far"></i><i class="lhBeam near"></i></div>' +
+    '<div id="lhBeamWrap"><i class="lhBeam far"></i><i class="lhBeam mid"></i><i class="lhBeam core"></i></div>' +
     '<div id="lhLamp"><span class="halo"></span><span class="core"></span></div>';
   document.body.appendChild(rig);
 
-  var hz = document.createElement("div"); hz.id = "lhHorizon";
-  document.body.appendChild(hz);
-  var sea = document.createElement("div"); sea.id = "lhSea";
-  sea.innerHTML = '<i class="s1"></i><i class="s2"></i><i class="s3"></i>';
-  document.body.appendChild(sea);
 
   var wrap = document.getElementById("lhBeamWrap");
   var lamp = document.getElementById("lhLamp");
