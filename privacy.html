@@ -1297,7 +1297,7 @@ document.querySelectorAll("[data-mail]").forEach(el => el.setAttribute("href", "
   if (window.__lh) return;
   window.__lh = true;
 
-  var ANGLE = 172;          /* fixed direction: left, slightly down */
+  var ANGLE = -6;           /* fixed direction: to the right */
 
   var css = `
   #lhRig{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
@@ -1327,8 +1327,8 @@ document.querySelectorAll("[data-mail]").forEach(el => el.setAttribute("href", "
   @keyframes lhHalo{0%,100%{opacity:.7;transform:scale(1)}50%{opacity:1;transform:scale(1.08)}}
 
   /* --- page shading: lit wedge follows the fixed beam --- */
-  #lhShade{position:fixed;inset:0;z-index:60;pointer-events:none}
-  #lhWarm{position:fixed;inset:0;z-index:61;pointer-events:none;mix-blend-mode:soft-light}
+  #lhShade{display:none!important}
+  #lhWarm{display:none!important}
 
   body[data-userbg="1"] #lhShade,
   body[data-userbg="1"] #lhWarm{display:none}
