@@ -36,8 +36,13 @@
         var sb = window.supabase.createClient(SB_URL, SB_KEY);
         function load(s) {
           if (!s || !s.user) return;
-          sb.from("profiles").select("display_name,avatar").eq("user_id", s.user.id).maybeSingle().then(function (p) {
-            paint(s.user, p && p.data ? p.data : null);
+          sb.from("profiles").select("display_name,avatar,bg").eq("user_id", s.user.id).maybeSingle().then(function (p) {
+            var d = p && p.data ? p.data : null;
+            paint(s.user, d);
+            if (d && d.bg) {
+              document.body.setAttribute("data-userbg", "1");
+              document.body.style.setProperty("--user-bg", "url(" + d.bg + ")");
+            }
           }, function () { paint(s.user, null); });
         }
         sb.auth.getSession().then(function (r) {

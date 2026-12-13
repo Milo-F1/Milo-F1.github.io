@@ -743,6 +743,40 @@ body::before{transform:scale(1.04) translateX(-3%)!important;background-position
   background:linear-gradient(180deg, rgba(4,10,18,0) 0%, rgba(4,10,18,.55) 60%, rgba(4,10,18,.85) 100%);
 }
 
+/* hover keeps the dropdown open (and a bridge so it doesn't vanish) */
+.menu-item{padding-bottom:18px;margin-bottom:-18px}
+.menu-item:hover > .mega,
+.menu-item:focus-within > .mega{opacity:1!important;visibility:visible!important;pointer-events:auto!important;
+  transform:translateX(-50%) translateY(6px)!important}
+.mega{transition:opacity .12s ease, transform .12s ease}
+.menu-item > .mega{top:100%!important}
+.menu-item > .mega:before{content:"";position:absolute;left:0;right:0;top:-20px;height:20px}
+
+/* ---------- home: features + intro ---------- */
+.sec-head{margin:0 0 26px}
+.sec-head h2{margin:8px 0 0!important}
+#features,#about{padding:64px 0!important}
+.feat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.feat{
+  display:flex;flex-direction:column;gap:6px;padding:18px!important;text-decoration:none!important;
+  background:var(--panel)!important;border:2px solid var(--line)!important;box-shadow:5px 5px 0 rgba(0,0,0,.5)!important;
+  transition:none;
+}
+.feat:hover{border-color:var(--accent)!important;transform:translate(-2px,-2px);box-shadow:7px 7px 0 rgba(0,0,0,.6)!important;text-decoration:none!important}
+.feat .fi{font-size:24px;line-height:1}
+.feat b{font-family:"PS2P","Fusion",monospace!important;font-size:11px!important;color:var(--accent)!important;letter-spacing:0}
+.feat p{margin:0;font-size:16px!important;color:var(--dim)!important;line-height:1.6!important;min-height:52px}
+.feat span{font-family:"PS2P",monospace!important;font-size:8.5px!important;color:var(--accent-2)!important;margin-top:auto}
+#about .about{background:var(--panel)!important;border:2px solid var(--line)!important;box-shadow:6px 6px 0 rgba(0,0,0,.55)!important;padding:30px!important}
+
+/* user background overrides the lighthouse */
+body[data-userbg="1"]::before{
+  background-image:var(--user-bg)!important;
+  background-size:cover!important;background-position:center!important;
+  transform:none!important;opacity:1!important;
+}
+body[data-userbg="1"]::after{background:linear-gradient(180deg, rgba(4,10,18,.55) 0%, rgba(4,10,18,.72) 50%, rgba(4,10,18,.92) 100%)!important}
+
 </style>
 </head>
 <body>
@@ -790,8 +824,7 @@ body::before{transform:scale(1.04) translateX(-3%)!important;background-position
       <a href="about.html">About us</a>
       <a href="mailto:milo.shao@hotmail.com">Contact</a>
       <a class="account-nav-link" href="login/">Sign in</a>
-      <a class="account-nav-link account-signup-link" href="desktop/">Get Mochi</a>
-    </div>
+      </div>
   </nav>
 </header>
 
@@ -812,11 +845,35 @@ body::before{transform:scale(1.04) translateX(-3%)!important;background-position
 </section>
 
 
+  <section id="features">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="scene-kicker">WHAT'S INSIDE</div>
+        <h2 class="display">这里有什么</h2>
+      </div>
+      <div class="feat-grid">
+        <a class="feat" href="study/"><div class="fi">📊</div><b>学习看板</b><p>计时、错题、任务、图表，一个页面全在。</p><span>打开 →</span></a>
+        <a class="feat" href="timer/"><div class="fi">⏱️</div><b>专注计时</b><p>番茄钟，记录每段专注时长。</p><span>打开 →</span></a>
+        <a class="feat" href="mistakes/"><div class="fi">📝</div><b>错题本</b><p>拍照存错题，标知识点，复习打勾。</p><span>打开 →</span></a>
+        <a class="feat" href="stats/"><div class="fi">📈</div><b>进度图表</b><p>每天学了多少、错题什么时候复习。</p><span>打开 →</span></a>
+        <a class="feat" href="plant/"><div class="fi">🌱</div><b>养植物</b><p>学习时间换水分，植物会长大开花。</p><span>打开 →</span></a>
+        <a class="feat" href="market/"><div class="fi">🛒</div><b>二手市场</b><p>同学之间买卖，线下当面交易，自动生成协议书。</p><span>打开 →</span></a>
+        <a class="feat" href="market/3d/"><div class="fi">🖨️</div><b>3D 打印</b><p>用 Bambu Lab A1 打的东西，可以定制尺寸颜色。</p><span>打开 →</span></a>
+        <a class="feat" href="games/"><div class="fi">🎮</div><b>小游戏</b><p>自己搬来的小游戏，角色有不同加成。</p><span>打开 →</span></a>
+        <a class="feat" href="chat/"><div class="fi">💬</div><b>聊天</b><p>全站聊天框，可以公共聊也可以私聊。</p><span>打开 →</span></a>
+        <a class="feat" href="sites/"><div class="fi">🔗</div><b>精品网站</b><p>我收藏的几个做得好的网站。</p><span>打开 →</span></a>
+        <a class="feat" href="desktop/"><div class="fi">🐱</div><b>Mochi 桌宠</b><p>会跟着鼠标跑的桌面宠物，有本子和提醒。</p><span>打开 →</span></a>
+        <a class="feat" href="cursor/"><div class="fi">✨</div><b>光标粒子</b><p>给任何网页加一层粒子拖尾。</p><span>打开 →</span></a>
+      </div>
+    </div>
+  </section>
+
   <section id="about">
     <div class="wrap">
       <div class="about">
         <div>
-          <h2 class="display">About me</h2>
+          <div class="scene-kicker">ABOUT ME</div>
+          <h2 class="display">我是 Milo</h2>
           <p>I'm <strong>Milo</strong>, in 9th grade. This site is a set of study tools I built for myself.</p>
           <p>
             I don't like studying just to tick a box. How long did I work? Which questions keep coming back?

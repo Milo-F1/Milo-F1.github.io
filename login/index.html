@@ -762,6 +762,40 @@ body::before{transform:scale(1.04) translateX(-3%)!important;background-position
   background:linear-gradient(180deg, rgba(4,10,18,0) 0%, rgba(4,10,18,.55) 60%, rgba(4,10,18,.85) 100%);
 }
 
+/* hover keeps the dropdown open (and a bridge so it doesn't vanish) */
+.menu-item{padding-bottom:18px;margin-bottom:-18px}
+.menu-item:hover > .mega,
+.menu-item:focus-within > .mega{opacity:1!important;visibility:visible!important;pointer-events:auto!important;
+  transform:translateX(-50%) translateY(6px)!important}
+.mega{transition:opacity .12s ease, transform .12s ease}
+.menu-item > .mega{top:100%!important}
+.menu-item > .mega:before{content:"";position:absolute;left:0;right:0;top:-20px;height:20px}
+
+/* ---------- home: features + intro ---------- */
+.sec-head{margin:0 0 26px}
+.sec-head h2{margin:8px 0 0!important}
+#features,#about{padding:64px 0!important}
+.feat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.feat{
+  display:flex;flex-direction:column;gap:6px;padding:18px!important;text-decoration:none!important;
+  background:var(--panel)!important;border:2px solid var(--line)!important;box-shadow:5px 5px 0 rgba(0,0,0,.5)!important;
+  transition:none;
+}
+.feat:hover{border-color:var(--accent)!important;transform:translate(-2px,-2px);box-shadow:7px 7px 0 rgba(0,0,0,.6)!important;text-decoration:none!important}
+.feat .fi{font-size:24px;line-height:1}
+.feat b{font-family:"PS2P","Fusion",monospace!important;font-size:11px!important;color:var(--accent)!important;letter-spacing:0}
+.feat p{margin:0;font-size:16px!important;color:var(--dim)!important;line-height:1.6!important;min-height:52px}
+.feat span{font-family:"PS2P",monospace!important;font-size:8.5px!important;color:var(--accent-2)!important;margin-top:auto}
+#about .about{background:var(--panel)!important;border:2px solid var(--line)!important;box-shadow:6px 6px 0 rgba(0,0,0,.55)!important;padding:30px!important}
+
+/* user background overrides the lighthouse */
+body[data-userbg="1"]::before{
+  background-image:var(--user-bg)!important;
+  background-size:cover!important;background-position:center!important;
+  transform:none!important;opacity:1!important;
+}
+body[data-userbg="1"]::after{background:linear-gradient(180deg, rgba(4,10,18,.55) 0%, rgba(4,10,18,.72) 50%, rgba(4,10,18,.92) 100%)!important}
+
 </style>
 </head>
 <body>
