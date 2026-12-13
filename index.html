@@ -779,6 +779,31 @@ body[data-userbg="1"]::after{background:linear-gradient(180deg, rgba(4,10,18,.55
 section{scroll-margin-top:84px}
 #about .about p{font-size:18px!important;line-height:1.75!important}
 
+/* ---------- about page ---------- */
+.about-side{
+  background:var(--panel)!important;border:2px solid var(--line)!important;border-radius:0!important;
+  box-shadow:6px 6px 0 rgba(0,0,0,.55)!important;backdrop-filter:blur(8px);padding:24px!important;
+}
+.about-side dt{font-family:"PS2P",monospace!important;font-size:8.5px!important;color:var(--accent)!important;letter-spacing:.12em!important}
+.about-side dd{font-size:17px!important;color:var(--ink)!important;margin:4px 0 0!important}
+.about-side a{color:var(--accent-2)!important}
+.about-body p{color:var(--dim)!important;font-size:18px!important;line-height:1.75!important}
+.about-body p strong,.about-body strong{color:var(--ink)!important}
+.about-hero{padding:96px 0 40px!important}
+.about-hero h1{color:#ffe36e!important;text-shadow:3px 3px 0 #b8791a,6px 6px 0 rgba(0,0,0,.5)!important}
+.about-hero .lead{color:var(--dim)!important;font-size:20px!important;max-width:640px}
+.now{padding:40px 0!important}
+.now .card,.now .fact{background:var(--panel)!important;border:2px solid var(--line)!important}
+
+/* keep content above the water line */
+body{padding-bottom:12vh!important}
+#lhWater{height:14vh!important;opacity:.9}
+#lhWater .wa{bottom:8.4vh!important}
+#lhWater .wb{bottom:5.6vh!important}
+#lhWater .wc{bottom:3vh!important}
+#lhWater .wd{bottom:.8vh!important}
+.scene-hint{bottom:14vh!important}
+
 </style>
 </head>
 <body>
@@ -947,5 +972,6 @@ document.title = CONFIG.brand + " — Small tools for everyday studying";
 </footer>
 <script src="../assets/auth-nav.js"></script>
 <script src="../assets/chat.js"></script>
+<script src="assets/lighthouse.js"></script>
 </body>
 </html>
