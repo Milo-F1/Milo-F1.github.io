@@ -27,6 +27,21 @@
     }
   }
 
+  /* footer version tag so cache issues are obvious */
+  function versionTag() {
+    fetch("/VERSION", { cache: "no-store" }).then(function (r) { return r.text(); }).then(function (v) {
+      v = (v || "").trim();
+      if (!v) return;
+      var f = document.querySelector(".site-footer .wrap");
+      if (!f || f.querySelector(".ver-tag")) return;
+      var s = document.createElement("span");
+      s.className = "ver-tag";
+      s.textContent = "v" + v;
+      s.style.cssText = "opacity:.45;font-size:11px";
+      f.appendChild(s);
+    }).catch(function () {});
+  }
+
   function boot() {
     var tries = 0;
     var iv = setInterval(function () {
@@ -60,4 +75,5 @@
     }
   }
   boot();
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', versionTag); else versionTag();
 })();
