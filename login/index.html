@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sign in · Milooooooooos</title>
-<link rel="icon" href="../assets/icon.svg?v=1.7.60" type="image/svg+xml">
+<link rel="icon" href="../assets/icon.svg?v=1.7.61" type="image/svg+xml">
 <style>
 /* ============================================================
    站点样式 —— 浅色 · 编辑感 · Apple 风
@@ -882,7 +882,7 @@ body::after{background:linear-gradient(180deg, rgba(5,10,18,.55) 0%, rgba(5,10,1
   </div>
 </main>
 
-<script src="../assets/supabase.js?v=1.7.60"></script>
+<script src="../assets/supabase.js?v=1.7.61"></script>
 <script>
 (function () {
   "use strict";
@@ -1363,6 +1363,14 @@ body::after{background:linear-gradient(180deg, rgba(5,10,18,.55) 0%, rgba(5,10,1
   @keyframes lhHalo{0%,100%{opacity:.75;transform:scale(1)}50%{opacity:1;transform:scale(1.1)}}
 
   #lhHorizon,#lhSea{display:none!important}
+
+  /* the beam lights the page: everything is dim except the wedge */
+  #lhShade{position:fixed;inset:0;z-index:60;pointer-events:none;
+    background:radial-gradient(circle at 50% 50%, rgba(3,8,16,.62), rgba(3,8,16,.72));
+    transition:background .08s linear}
+  #lhWarm{position:fixed;inset:0;z-index:61;pointer-events:none;mix-blend-mode:soft-light;opacity:.9}
+  body[data-nolight="1"] #lhShade,body[data-nolight="1"] #lhWarm{display:none}
+  body[data-userbg="1"] #lhShade,body[data-userbg="1"] #lhWarm{display:none}
   `;
   var st = document.createElement("style");
   st.textContent = css;
@@ -1374,6 +1382,9 @@ body::after{background:linear-gradient(180deg, rgba(5,10,18,.55) 0%, rgba(5,10,1
     '<div id="lhBeamWrap"><i class="lhBeam far"></i><i class="lhBeam mid"></i><i class="lhBeam core"></i></div>' +
     '<div id="lhLamp"><span class="halo"></span><span class="core"></span></div>';
   document.body.appendChild(rig);
+  var shade = document.createElement("div"); shade.id = "lhShade";
+  var warm  = document.createElement("div"); warm.id = "lhWarm";
+  document.body.appendChild(shade); document.body.appendChild(warm);
 
 
   var wrap = document.getElementById("lhBeamWrap");
@@ -1392,18 +1403,34 @@ body::after{background:linear-gradient(180deg, rgba(5,10,18,.55) 0%, rgba(5,10,1
     var b = beacon();
     wrap.style.transform = "rotate(" + (Math.atan2(ty - b.y, tx - b.x) * 180 / Math.PI) + "deg)";
   }
+  var shadeEl = document.getElementById("lhShade");
+  var warmEl  = document.getElementById("lhWarm");
+
+  function paintLight() {
+    var b = beacon();
+    var ang = Math.atan2(ty - b.y, tx - b.x) * 180 / Math.PI;
+    /* 20° 透明楔形 = 被照亮区域，其余压暗 */
+    shadeEl.style.background =
+      "conic-gradient(from " + (ang - 11) + "deg at " + b.x + "px " + b.y + "px, " +
+      "rgba(4,9,18,0) 0deg, rgba(4,9,18,0) 22deg, " +
+      "rgba(4,9,18,.55) 40deg, rgba(4,9,18,.70) 360deg)";
+    warmEl.style.background =
+      "conic-gradient(from " + (ang - 11) + "deg at " + b.x + "px " + b.y + "px, " +
+      "rgba(255,226,150,.55) 0deg, rgba(255,226,150,.22) 22deg, rgba(255,226,150,0) 42deg, rgba(255,226,150,0) 360deg)";
+  }
+
   var raf = null;
   document.addEventListener("mousemove", function (e) {
     if (hasUserBg()) { rig.style.display = "none"; return; }
     rig.style.display = "";
     tx = e.clientX; ty = e.clientY;
     if (raf) return;
-    raf = requestAnimationFrame(function () { raf = null; aim(); });
+    raf = requestAnimationFrame(function () { raf = null; aim(); paintLight(); });
   }, { passive: true });
 
-  window.addEventListener("resize", function () { place(); aim(); });
+  window.addEventListener("resize", function () { place(); aim(); paintLight(); });
   tx = window.innerWidth * 0.2; ty = window.innerHeight * 0.55;
-  place(); aim();
+  place(); aim(); paintLight();
 
   new MutationObserver(function () {
     rig.style.display = hasUserBg() ? "none" : "";
