@@ -727,6 +727,16 @@ td{color:#e8f4fc!important}
 .muted,.sub,.hint,small,.desc,.note,.seller,.url{color:#a8c4d6!important}
 h1,h2,h3,h4,.display,.scene-title span{color:#ffffff!important}
 .paper,.paper *,.sheet,.sheet *{color:#111!important}
+.sec-title2{font-family:"PS2P","Fusion",monospace!important;font-size:clamp(14px,1.8vw,20px)!important;
+color:#ffe36e!important;text-shadow:3px 3px 0 #b8791a,6px 6px 0 rgba(0,0,0,.5);margin:0 0 6px}
+a.card[href]{padding:16px 20px!important;min-height:0!important;align-items:center!important;gap:14px!important}
+a.card[href] b{font-size:13px!important}
+a.card[href]:hover{transform:translate(-2px,-2px)}
+.mk p,.market-lead{text-shadow:2px 2px 0 rgba(0,0,0,.85)}
+a.card[href]{display:grid!important;grid-template-columns:auto 1fr auto;align-items:center!important;
+gap:16px!important;padding:14px 18px!important;height:auto!important;min-height:0!important}
+a.card[href] > span.btn{justify-self:end;margin:0!important}
+.mk > p,.mk .lead{background:rgba(4,9,18,.78);padding:10px 14px;display:inline-block}
 </style>
 </head>
 <body>
@@ -779,6 +789,13 @@ h1,h2,h3,h4,.display,.scene-title span{color:#ffffff!important}
 
 <main class="wrap mk">
   <h1>Market</h1>
+  <a class="card" href="agreement/" style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;text-decoration:none;color:inherit;border-left:4px solid #ffd44d">
+    <div style="font-size:26px">📄</div>
+    <div style="flex:1;min-width:220px"><b>交易协议书（模板）</b>
+      <div style="font-size:13px;color:#9fb4c6;margin-top:2px">线下交易前先签一份，写清物品、价格和条款，双方各留一份</div></div>
+    <span class="btn btn-primary">查看 / 打印</span>
+  </a>
+
 
   <a class="card" href="3d/" style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;text-decoration:none;color:inherit">
     <div style="font-size:26px">🖨️</div>
