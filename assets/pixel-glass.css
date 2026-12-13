@@ -482,3 +482,5 @@ body[data-userbg="1"]::before{
   transform:none!important;opacity:1!important;
 }
 body[data-userbg="1"]::after{background:linear-gradient(180deg, rgba(4,10,18,.55) 0%, rgba(4,10,18,.72) 50%, rgba(4,10,18,.92) 100%)!important}
+section{scroll-margin-top:84px}
+#about .about p{font-size:18px!important;line-height:1.75!important}
