@@ -717,6 +717,32 @@ body::before{transform:scale(1.04) translateX(-3%)!important;background-position
 /* inner page headers get the same treatment */
 .wrap > h1,.mk h1,.sites h1,.p3 > h1,.card > h1{color:#ffe36e!important;text-shadow:3px 3px 0 #b8791a,6px 6px 0 rgba(0,0,0,.5)!important}
 
+/* scene title = site headline, not a game name */
+.scene-title span{
+  font-size:clamp(20px,3.4vw,40px)!important;
+  color:#ffffff!important;
+  text-shadow:3px 3px 0 rgba(0,0,0,.75), 6px 6px 0 rgba(0,0,0,.35)!important;
+  line-height:1.35!important;
+}
+.scene-title em{
+  font-size:clamp(11px,1.2vw,14px)!important;
+  color:var(--accent)!important;
+  letter-spacing:.14em!important;
+  margin-top:14px!important;
+}
+.scene-note{font-size:15px!important;color:#93a9bb!important;margin-top:6px}
+
+/* the SVG already has the sea; drop the dashed strip */
+.scene-water{display:none!important}
+.scene-hint{
+  bottom:30px!important;color:rgba(210,235,250,.7)!important;
+  text-shadow:2px 2px 0 rgba(0,0,0,.8);
+}
+.scene:after{
+  content:"";position:absolute;left:0;right:0;bottom:0;height:90px;z-index:1;pointer-events:none;
+  background:linear-gradient(180deg, rgba(4,10,18,0) 0%, rgba(4,10,18,.55) 60%, rgba(4,10,18,.85) 100%);
+}
+
 </style>
 </head>
 <body>
@@ -772,19 +798,14 @@ body::before{transform:scale(1.04) translateX(-3%)!important;background-position
 <main>
   <section class="scene">
   <div class="scene-inner wrap">
-    <div class="scene-kicker">LIGHTHOUSE KEEPER · MILO</div>
-    <h1 class="scene-title"><span>灯塔守夜人</span><em>Small tools for everyday studying</em></h1>
-    <p class="scene-sub">一盏灯，一片海。这里是我给自己做的一堆小工具 —— 计时、错题、交易、小游戏。</p>
+    <div class="scene-kicker">STUDY TOOLS · MILO</div>
+    <h1 class="scene-title"><span>Small tools<br>for everyday studying.</span><em>给自己做的一堆小工具</em></h1>
+    <p class="scene-sub">Hi, I'm Milo, in 9th grade. This is where I put the tools I build for myself — a focus timer, photo notes for mistakes, and a few simple charts.</p>
     <div class="scene-actions">
-      <a class="px-btn primary" href="study/">▶ PRESS START</a>
-      <a class="px-btn" href="about.html">这里有什么</a>
+      <a class="px-btn primary" href="study/">▶ OPEN THE DASHBOARD</a>
+      <a class="px-btn" href="about.html">SEE WHAT'S HERE</a>
     </div>
-    <div class="scene-stats">
-      <div><b>18</b><span>个页面</span></div>
-      <div><b>6</b><span>个工具</span></div>
-      <div><b>2</b><span>个小游戏</span></div>
-      <div><b>2026</b><span>开始做的</span></div>
-    </div>
+    <div class="scene-note">Free to use. Your data stays on your device.</div>
   </div>
   <div class="scene-water"><i class="w w1"></i><i class="w w2"></i><i class="w w3"></i></div>
   <div class="scene-hint">PRESS START ▸</div>
