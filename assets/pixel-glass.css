@@ -518,3 +518,14 @@ body{padding-bottom:0!important}
 
 /* let the water line read like the reference */
 body::after{background:linear-gradient(180deg, rgba(5,10,18,.55) 0%, rgba(5,10,18,.55) 56%, rgba(5,10,18,.25) 74%, rgba(5,10,18,.55) 100%)!important}
+
+/* ---------- brighter reading text ---------- */
+:root{--dim:#c6dff0}
+p,li{color:#d9ecf9!important}
+.scene-sub,.hero .lead,.feat p,.about-body p,.card p,.item3 p,.site p,.p3 .lead,.sites .lead{
+  color:#cfe4f3!important;
+}
+td{color:#e8f4fc!important}
+.muted,.sub,.hint,small,.desc,.note,.seller,.url{color:#a8c4d6!important}
+h1,h2,h3,h4,.display,.scene-title span{color:#ffffff!important}
+.paper,.paper *,.sheet,.sheet *{color:#111!important}
