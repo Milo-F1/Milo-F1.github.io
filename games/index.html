@@ -715,6 +715,18 @@ a.card[href]{display:grid!important;grid-template-columns:auto 1fr auto;align-it
 gap:16px!important;padding:14px 18px!important;height:auto!important;min-height:0!important}
 a.card[href] > span.btn{justify-self:end;margin:0!important}
 .mk > p,.mk .lead{background:rgba(4,9,18,.78);padding:10px 14px;display:inline-block}
+.gd .list{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.gd .g{
+background:var(--panel)!important;border:2px solid var(--line)!important;border-radius:0!important;
+padding:18px!important;text-decoration:none!important;color:var(--ink)!important;
+box-shadow:6px 6px 0 rgba(0,0,0,.5)!important;display:block!important;
+}
+.gd .g:hover{border-color:var(--accent)!important;transform:translate(-2px,-2px);box-shadow:8px 8px 0 rgba(0,0,0,.6)!important}
+.gd .g h3{font-family:"PS2P","Fusion",monospace!important;font-size:11px!important;color:var(--accent)!important;margin:8px 0 6px!important;text-shadow:none!important}
+.gd .g p{color:#cfe4f3!important;font-size:16px!important;line-height:1.6!important;margin:0!important}
+.gd .g .meta{color:#8ea6bc!important;font-family:"PS2P",monospace!important;font-size:8px!important;margin-top:10px!important}
+.gd .g .ico{font-size:26px}
+.gd .g{background:rgba(9,17,27,.94)!important;backdrop-filter:blur(10px)}
 </style>
 </head>
 <body>
@@ -776,19 +788,22 @@ a.card[href] > span.btn{justify-self:end;margin:0!important}
       <p>网页小游戏：吃土豆、躲障碍。角色有不同加成，进度自动保存。</p>
       <div class="meta">网页版 · 免安装</div>
     </a>
+
+    <a class="g" href="../skate/">
+      <div class="ico">🛹</div>
+      <h3>Skate · 滑板公园</h3>
+      <p>3D 滑板小游戏：加速、跳跃、空中转体计分，60 秒一局。</p>
+      <div class="meta">3D · 键盘 / 触控</div>
+    </a>
+
+    <a class="g" href="doubi/">
+      <div class="ico">✏️</div>
+      <h3>斗笔工坊 · 双人对战</h3>
+      <p>调力度和角度，把对方的笔撞出桌面。双人轮流，60 秒内分胜负。</p>
+      <div class="meta">双人 · 手机可玩</div>
+    </a>
   </div>
 
-    <a class="game-card" href="../skate/">
-      <div class="gc-emoji">🛹</div>
-      <div><b>Skate · 滑板公园</b>
-        <p>3D 滑板小游戏：加速、跳跃、空中转体计分，60 秒一局。</p></div>
-    </a>
-
-    <a class="game-card" href="doubi/">
-      <div class="gc-emoji">✏️</div>
-      <div><b>斗笔工坊 · 双人对战</b>
-        <p>物理引擎弹笔对战：调力度和角度，把对方的笔撞出桌面（Matter.js，单文件）。</p></div>
-    </a>
 </main>
 <script>
 /* click to open, click outside to close */
