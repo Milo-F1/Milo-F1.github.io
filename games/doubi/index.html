@@ -200,6 +200,20 @@
   .modal ul{margin:0; padding-left:18px; color:var(--dim); font-size:13px; line-height:1.9}
   .modal .btn{margin-top:16px; width:100%}
 
+  .room-join{display:flex; gap:8px; margin:14px 0 18px; flex-wrap:wrap}
+  .room-join input{flex:1; min-width:140px; background:var(--card); border:1px solid var(--line);
+    border-radius:12px; color:var(--text); font:inherit; font-size:20px; letter-spacing:.3em;
+    text-align:center; padding:12px 10px; text-transform:uppercase; min-height:50px}
+  .room-join input:focus{outline:none; border-color:var(--accent)}
+  #lobby{display:none; background:var(--card); border:1px solid var(--line); border-radius:16px; padding:16px}
+  #lobby.on{display:block}
+  .room-code{font-size:12px; color:var(--dim); letter-spacing:.1em}
+  .room-code b{display:block; font-size:40px; letter-spacing:.28em; color:var(--accent); font-family:ui-monospace,monospace; margin:6px 0 2px}
+  .room-status{font-size:13px; color:var(--dim); margin-bottom:14px}
+  .room-row{display:flex; gap:8px; margin-bottom:14px}
+  .room-row .btn{flex:1}
+  #hostTableBox{margin-bottom:14px}
+  #roomStart{width:100%}
   @media (max-width:899px){
     /* 手机上让内容撑开、整页滚动，而不是内部再套一个滚动条 */
     .wrap{flex:0 0 auto}
@@ -226,6 +240,7 @@
       <div class="mode-row">
         <button class="btn on" data-mode="pvp">双人对战</button>
         <button class="btn" data-mode="ai">人机对战</button>
+        <button class="btn" data-mode="online">联机对战</button>
       </div>
       <div class="menu-btns">
         <button class="btn primary" id="startBtn">开始对战</button>
@@ -340,6 +355,37 @@
           <button class="btn" id="againSame">再来一局</button>
           <button class="btn primary" id="toHome">回首页</button>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 联机房间 -->
+  <section class="screen" id="s-room">
+    <div class="wrap">
+      <div class="topbar">
+        <button class="btn back" id="roomBack">← 返回</button>
+      </div>
+      <h2>联机对战</h2>
+      <p class="sub">创建房间后把 4 位房间码发给朋友；对方输入房间码加入即可。</p>
+
+      <div class="room-join">
+        <input id="roomCodeIn" maxlength="4" placeholder="房间码" autocomplete="off" autocapitalize="characters">
+        <button class="btn" id="joinBtn">加入房间</button>
+        <button class="btn primary" id="createBtn">创建房间</button>
+      </div>
+
+      <div id="lobby">
+        <div class="room-code">房间码 <b id="roomCode">----</b></div>
+        <div id="roomStatus" class="room-status">等待对手加入…</div>
+        <div class="room-row">
+          <button class="btn" id="myPenBtn">配我的笔</button>
+          <button class="btn" id="leaveBtn">离开房间</button>
+        </div>
+        <div id="hostTableBox">
+          <div class="slot-title"><b>桌面</b><span>· 由房主选择</span></div>
+          <div class="chips" id="roomTables"></div>
+        </div>
+        <button class="btn primary" id="roomStart" disabled>开始对战</button>
       </div>
     </div>
   </section>
@@ -469,6 +515,13 @@
   /* =====================================================================
      状态
      ===================================================================== */
+  var SUPABASE_URL = "https://zrjgbkdhtrnidzgyzkiv.supabase.co";
+  var SUPABASE_KEY = "sb_publishable_TJHNTfap3rSp0E8SLvmdqA_sx3FeRYm";
+  var online = {
+    client: null, channel: null, code: null, host: false,
+    peer: null, started: false, editFromRoom: false, shotSeq: 0
+  };
+
   var state = {
     screen: "menu",
     mode: "pvp",
@@ -489,8 +542,24 @@
   /* =====================================================================
      屏幕切换
      ===================================================================== */
-  var screens = { menu: "s-menu", config: "s-config", table: "s-table", battle: "s-battle", result: "s-result" };
+  var screens = { menu: "s-menu", config: "s-config", table: "s-table", battle: "s-battle", result: "s-result", room: "s-room" };
   var currentEl = document.getElementById("s-menu");
+
+  function loadSupabase(cb) {
+    if (window.supabase && window.supabase.createClient) return cb(window.supabase);
+    var s = document.createElement("script");
+    s.src = "../../assets/supabase.js";
+    s.onload = function () { cb(window.supabase); };
+    s.onerror = function () { toast("联机组件加载失败，请检查网络"); };
+    document.head.appendChild(s);
+  }
+
+  function encRoom(code) { return "doubi-room-" + String(code).toUpperCase(); }
+  function randCode() {
+    var chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", out = "";
+    for (var i = 0; i < 4; i++) out += chars[Math.floor(Math.random() * chars.length)];
+    return out;
+  }
 
   function show(name) {
     var el = $(screens[name]);
@@ -930,6 +999,8 @@
     }
   }
 
+  function resizeCtx() { /* 客人在本地不需要重算，占位 */ }
+
   function resizeCanvas() {
     var r = canvas.getBoundingClientRect();
     DPR = Math.min(window.devicePixelRatio || 1, 2);
@@ -1051,6 +1122,9 @@
 
   function endMatch() {
     state.running = false;
+    if (online.started && online.host) {
+      roomSend("end", { sc: state.scores });
+    }
     if (timerId) { clearInterval(timerId); timerId = null; }
     var a = state.scores[0], b = state.scores[1];
     $("rs1").textContent = a;
@@ -1225,7 +1299,9 @@
     var dt = lastTs ? Math.min(ts - lastTs, 50) : 16;
     lastTs = ts;
 
-    Engine.update(engine, 16.666);
+    if (!(online.started && !online.host)) {
+      Engine.update(engine, 16.666);
+    }
 
     for (var ti = 0; ti < 2; ti++) {
       var tb = pens[ti];
@@ -1245,7 +1321,7 @@
       needsDraw = true;
     }
 
-    if (state.busy) {
+    if (state.busy && !(online.started && !online.host)) {
       settleElapsed += dt;
       var still = true;
       for (var i = 0; i < 2; i++) {
@@ -1255,6 +1331,8 @@
       if (settleTimer >= CONFIG.physics.settleMs || settleElapsed >= CONFIG.physics.maxSettle) resolve();
       needsDraw = true;
     }
+
+    if (online.started && online.host) sendSnapshot();
 
     var moving = pens[0].speed > 0.001 || pens[1].speed > 0.001 ||
                  Math.abs(pens[0].angularVelocity) > 0.001 || Math.abs(pens[1].angularVelocity) > 0.001;
@@ -1274,11 +1352,223 @@
      ===================================================================== */
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
 
+  /* ============================ 联机 ============================ */
+  function roomSend(event, payload) {
+    if (!online.channel) return;
+    online.channel.send({ type: "broadcast", event: event, payload: payload });
+  }
+
+  function myCfg() {
+    return online.host ? state.p1 : state.p2;
+  }
+
+  function openChannel(code, isHost) {
+    online.code = String(code).toUpperCase();
+    online.host = isHost;
+    online.started = false;
+
+    loadSupabase(function (sb) {
+      if (!sb || !sb.createClient) { toast("联机组件不可用"); return; }
+      if (!online.client) online.client = sb.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+      if (online.channel) { online.client.removeChannel(online.channel); online.channel = null; }
+
+      var ch = online.client.channel(encRoom(online.code), {
+        config: { broadcast: { self: false } }
+      });
+
+      ch.on("broadcast", { event: "hello" }, function (msg) {
+        online.peer = msg.payload;
+        if (online.host) {
+          // 房主：把桌面和双方配置发给对方
+          roomSend("welcome", {
+            table: state.table,
+            host: state.p1,
+            guest: online.peer.cfg || state.p2
+          });
+          $("roomStatus").textContent = "对手已加入，可以开始了";
+          $("roomStart").disabled = false;
+        }
+      });
+
+      ch.on("broadcast", { event: "welcome" }, function (msg) {
+        if (online.host) return;
+        online.peer = msg.payload;
+        state.p1 = msg.payload.host;
+        state.p2 = msg.payload.guest || state.p2;
+        state.table = msg.payload.table || "wood";
+        $("roomStatus").textContent = "已连接房主，等待开始…";
+        $("roomStart").disabled = false;
+      });
+
+      ch.on("broadcast", { event: "start" }, function (msg) {
+        var pl = msg.payload;
+        state.p1 = pl.host; state.p2 = pl.guest;
+        state.table = pl.table || "wood";
+        online.started = true;
+        show("battle");
+        setTimeout(function () {
+          initBattle();
+          resizeCanvas();
+          if (!online.host) prepareGuestBattle();
+        }, 60);
+      });
+
+      ch.on("broadcast", { event: "shot" }, function (msg) {
+        if (!online.host) return;
+        var pl = msg.payload;
+        if (state.busy || state.turn !== 1 || !online.started) return;
+        fire(pl.dx, pl.dy, pl.pw);
+      });
+
+      ch.on("broadcast", { event: "state" }, function (msg) {
+        if (online.host) return;
+        applySnapshot(msg.payload);
+      });
+
+      ch.on("broadcast", { event: "end" }, function (msg) {
+        if (online.host) return;
+        var pl = msg.payload;
+        state.scores = pl.sc;
+        $("sc1").textContent = pl.sc[0];
+        $("sc2").textContent = pl.sc[1];
+        state.running = false;
+        if (timerId) { clearInterval(timerId); timerId = null; }
+        $("rs1").textContent = pl.sc[0];
+        $("rs2").textContent = pl.sc[1];
+        var title = pl.sc[0] === pl.sc[1] ? "平局" : (pl.sc[0] > pl.sc[1] ? "玩家 1 获胜" : "玩家 2 获胜");
+        $("winTitle").textContent = title;
+        show("result");
+      });
+
+      ch.subscribe(function (status) {
+        if (status === "SUBSCRIBED") {
+          $("roomStatus").textContent = online.host ? "等待对手加入…" : "已加入房间，等待房主…";
+          if (!online.host) {
+            // 客人：发 hello 告诉房主自己的配置
+            roomSend("hello", { cfg: state.p2 });
+          }
+        }
+      });
+
+      online.channel = ch;
+    });
+
+    $("lobby").classList.add("on");
+    $("roomCode").textContent = online.code;
+    $("roomStart").disabled = true;
+    $("hostTableBox").style.display = isHost ? "block" : "none";
+    $("roomStatus").textContent = isHost ? "等待对手加入…" : "正在连接…";
+
+    if (isHost) {
+      var box = $("roomTables");
+      box.innerHTML = "";
+      Object.keys(CONFIG.tables).forEach(function (k) {
+        var t = CONFIG.tables[k];
+        var el = document.createElement("div");
+        el.className = "chip" + (state.table === k ? " on" : "");
+        el.textContent = t.name;
+        el.addEventListener("click", function () {
+          state.table = k;
+          box.querySelectorAll(".chip").forEach(function (x) { x.classList.toggle("on", x === el); });
+        });
+        box.appendChild(el);
+      });
+    }
+    updateMyPenBtn();
+  }
+
+  function updateMyPenBtn() {
+    var cfg = myCfg();
+    var pen = CONFIG.pens[cfg.pen];
+    $("myPenBtn").textContent = "我的笔：" + pen.name;
+  }
+
+  function prepareGuestBattle() {
+    // 客人不跑物理，只接收房主的状态
+    online.started = true;
+  }
+
+  function applySnapshot(s) {
+    if (!s || !pens.length) return;
+    for (var i = 0; i < 2; i++) {
+      Body.setPosition(pens[i], { x: s.p[i][0], y: s.p[i][1] });
+      Body.setAngle(pens[i], s.p[i][2]);
+    }
+    state.turn = s.turn;
+    state.busy = s.busy;
+    state.scores = s.sc;
+    state.timeLeft = s.time;
+    $("sc1").textContent = s.sc[0];
+    $("sc2").textContent = s.sc[1];
+    renderBattleHud();
+    needsDraw = true;
+  }
+
+  var lastSnap = 0;
+  function sendSnapshot() {
+    if (!online.channel || !online.host || !online.started) return;
+    var now = performance.now();
+    if (now - lastSnap < 70) return;
+    lastSnap = now;
+    roomSend("state", {
+      p: [
+        [pens[0].position.x, pens[0].position.y, pens[0].angle],
+        [pens[1].position.x, pens[1].position.y, pens[1].angle]
+      ],
+      sc: state.scores, turn: state.turn, busy: state.busy,
+      time: state.timeLeft
+    });
+  }
+
   $("startBtn").addEventListener("click", function () {
+    if (state.mode === "online") {
+      show("room");
+      return;
+    }
     state.editing = 1;
     show("config");
     renderConfigScreen();
   });
+
+  $("createBtn").addEventListener("click", function () {
+    openChannel(randCode(), true);
+  });
+  $("joinBtn").addEventListener("click", function () {
+    var code = $("roomCodeIn").value.trim().toUpperCase();
+    if (code.length !== 4) { toast("请输入 4 位房间码"); return; }
+    openChannel(code, false);
+  });
+  $("roomBack").addEventListener("click", function () {
+    leaveRoom();
+    show("menu");
+  });
+  $("leaveBtn").addEventListener("click", function () { leaveRoom(); show("menu"); });
+  $("myPenBtn").addEventListener("click", function () {
+    online.editFromRoom = true;
+    state.editing = online.host ? 1 : 2;
+    show("config");
+    renderConfigScreen();
+  });
+  $("roomStart").addEventListener("click", function () {
+    if (!online.host) return;
+    roomSend("start", { table: state.table, host: state.p1, guest: online.peer && online.peer.cfg ? online.peer.cfg : state.p2 });
+    online.started = true;
+    show("battle");
+    setTimeout(function () { initBattle(); resizeCanvas(); }, 60);
+  });
+
+  function leaveRoom() {
+    if (online.channel && online.client) {
+      try { online.client.removeChannel(online.channel); } catch (e) {}
+    }
+    online.channel = null;
+    online.peer = null;
+    online.started = false;
+    online.editFromRoom = false;
+    online.code = null;
+    $("lobby").classList.remove("on");
+  }
 
   $("howBtn").addEventListener("click", function () { $("howModal").classList.add("on"); });
   $("howClose").addEventListener("click", function () { $("howModal").classList.remove("on"); });
@@ -1297,9 +1587,26 @@
   });
 
   $("cfgNext").addEventListener("click", function () {
+    if (online.editFromRoom) {
+      updateMyPenBtn();
+      online.editFromRoom = false;
+      if (!online.host) roomSend("hello", { cfg: state.p2 });   // 客人改完笔再通知房主
+      show("room");
+      return;
+    }
     if (state.editing === 1) { state.editing = 2; renderConfigScreen(); return; }
     renderTables();
     show("table");
+  });
+
+  $("cfgBack").addEventListener("click", function () {
+    if (online.editFromRoom) {
+      online.editFromRoom = false;
+      show("room");
+      return;
+    }
+    if (state.editing === 2) { state.editing = 1; renderConfigScreen(); return; }
+    show("menu");
   });
 
   $("cfgPrev").addEventListener("click", function () {
@@ -1359,7 +1666,13 @@
     if (!charging) return;
     charging = false;
     if (state.screen === "battle" && state.running && !state.busy) {
-      fire(aim.x, aim.y, charge < 15 ? 15 : charge);
+      var pw = charge < 15 ? 15 : charge;
+      if (online.started && !online.host) {
+        // 客人：只把这一杆发给房主，由房主算
+        roomSend("shot", { dx: aim.x, dy: aim.y, pw: pw });
+      } else {
+        fire(aim.x, aim.y, pw);
+      }
     }
     charge = 0;
     $("pfill").style.height = "0%";
