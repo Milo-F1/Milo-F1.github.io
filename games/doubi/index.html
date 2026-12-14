@@ -313,6 +313,11 @@
       <h2>选桌面</h2>
       <p class="sub">桌面摩擦和反弹会直接改变手感，选好就开打。</p>
       <div class="table-grid" id="tableList" style="margin-top:14px"></div>
+
+      <div class="slot-box" style="margin-top:16px">
+        <div class="slot-title"><b>地图</b><span>· 障碍物布局</span></div>
+        <div class="chips" id="mapList"></div>
+      </div>
       <div class="foot">
         <button class="btn" id="tblPrev">上一步</button>
         <button class="btn primary" id="tblStart">开始对战</button>
@@ -384,6 +389,8 @@
         <div id="hostTableBox">
           <div class="slot-title"><b>桌面</b><span>· 由房主选择</span></div>
           <div class="chips" id="roomTables"></div>
+          <div class="slot-title" style="margin-top:10px"><b>地图</b><span>· 由房主选择</span></div>
+          <div class="chips" id="roomMaps"></div>
         </div>
         <button class="btn primary" id="roomStart" disabled>开始对战</button>
       </div>
@@ -423,16 +430,16 @@
      ===================================================================== */
   var CONFIG = {
     physics: {
-      air: 0.026,        // 基础滑动阻力（越大越容易停）
+      air: 0.036,        // 基础滑动阻力（越大越容易停）
       gravity: 0,
-      speedMin: 5.0,     // 力度 0% 时的初速度
-      speedMax: 17.5,    // 力度 100% 时的初速度
+      speedMin: 4.0,     // 力度 0% 时的初速度
+      speedMax: 11.5,    // 力度 100% 时的初速度
       outMargin: 6,      // 中心点超出桌面多少算掉出
       settleSpeed: 0.06, // 停稳判定速度
       settleMs: 380,     // 停稳持续时间
       maxSettle: 4200    // 一杆最长等待
     },
-    match: { targetScore: 5, timeLimit: 60 },
+    match: { targetScore: 10, timeLimit: 120 },
 
     /* ---------------- 笔型（16 支） ---------------- */
     pens: {
@@ -491,6 +498,26 @@
       }
     },
 
+    /* ---------------- 地图（障碍物布局） ---------------- */
+    maps: {
+      open:    { name: "空桌", desc: "没有障碍，纯对撞", obs: [] },
+      pillars: { name: "立柱", desc: "四根柱子，可以绕可以挡", obs: [
+        { fx: .26, fy: .30, w: 62, h: 62 }, { fx: .74, fy: .30, w: 62, h: 62 },
+        { fx: .26, fy: .70, w: 62, h: 62 }, { fx: .74, fy: .70, w: 62, h: 62 }
+      ] },
+      walls:   { name: "隔墙", desc: "中间两堵短墙，只留上下通道", obs: [
+        { fx: .50, fy: .28, w: 24, h: 190 }, { fx: .50, fy: .78, w: 24, h: 150 }
+      ] },
+      cross:   { name: "十字", desc: "中央挡板 + 四角", obs: [
+        { fx: .50, fy: .50, w: 150, h: 26 }, { fx: .50, fy: .50, w: 26, h: 150 },
+        { fx: .18, fy: .18, w: 70, h: 22 }, { fx: .82, fy: .82, w: 70, h: 22 }
+      ] },
+      maze:    { name: "迷宫", desc: "错位挡板，路线更绕", obs: [
+        { fx: .34, fy: .35, w: 26, h: 170 }, { fx: .66, fy: .65, w: 26, h: 170 },
+        { fx: .52, fy: .18, w: 150, h: 22 }, { fx: .48, fy: .82, w: 150, h: 22 }
+      ] }
+    },
+
     /* ---------------- 桌面（8 张） ---------------- */
     tables: {
       glass:  { name: "玻璃桌面", friction: 0.55, rest: 1.25, desc: "极滑，反弹强，能滑很远",
@@ -512,6 +539,16 @@
     }
   };
 
+  /* 笔整体缩小：长度、粗细按比例收一点，桌面显得更大 */
+  (function () {
+    var s = 0.76;
+    Object.keys(CONFIG.pens).forEach(function (k) {
+      var p = CONFIG.pens[k];
+      p.len = Math.round(p.len * s);
+      p.thick = Math.max(8, Math.round(p.thick * s));
+    });
+  })();
+
   /* =====================================================================
      状态
      ===================================================================== */
@@ -528,6 +565,7 @@
     p1: { pen: "gel", tail: "none", body: "none", tip: "none" },
     p2: { pen: "gel", tail: "none", body: "none", tip: "none" },
     table: "wood",
+    map: "open",
     editing: 1,
     scores: [0, 0],
     turn: 0,
@@ -884,6 +922,24 @@
   /* =====================================================================
      桌面页
      ===================================================================== */
+  function renderMaps() {
+    var box = $("mapList");
+    if (!box) return;
+    box.innerHTML = "";
+    Object.keys(CONFIG.maps).forEach(function (k) {
+      var m = CONFIG.maps[k];
+      var el = document.createElement("div");
+      el.className = "chip" + (state.map === k ? " on" : "");
+      el.innerHTML = '<span class="dot"></span>' + m.name;
+      el.title = m.desc;
+      el.addEventListener("click", function () {
+        state.map = k;
+        renderMaps();
+      });
+      box.appendChild(el);
+    });
+  }
+
   function renderTables() {
     var box = $("tableList");
     box.innerHTML = "";
@@ -911,9 +967,9 @@
      对战
      ===================================================================== */
   var Engine, Composite, Bodies, Body;
-  var engine = null, pens = [], setup = [null, null];
+  var engine = null, pens = [], setup = [null, null], obstacles = [];
   var canvas, ctx, W = 1000, H = 640, DPR = 1;
-  var T = { x: 60, y: 60, w: 880, h: 500 };
+  var T = { x: 28, y: 28, w: 1044, h: 624 };
   var START = [{ x: T.x + T.w * 0.22, y: T.y + T.h / 2 }, { x: T.x + T.w * 0.78, y: T.y + T.h / 2 }];
   var needsDraw = true, settleTimer = 0, settleElapsed = 0, lastTs = 0;
   var aim = { x: 1, y: 0 };
@@ -937,6 +993,21 @@
 
     pens = [makePen(0), makePen(1)];
     Composite.add(engine.world, pens);
+
+    // 地图障碍（静态刚体）
+    obstacles = [];
+    var mapDef = CONFIG.maps[state.map] || CONFIG.maps.open;
+    (mapDef.obs || []).forEach(function (o) {
+      var ob = Bodies.rectangle(T.x + o.fx * T.w, T.y + o.fy * T.h, o.w, o.h, {
+        isStatic: true,
+        restitution: 0.55,
+        friction: 0.02,
+        chamfer: { radius: Math.min(o.w, o.h) * 0.15 }
+      });
+      ob.isObstacle = true;
+      Composite.add(engine.world, ob);
+      obstacles.push(ob);
+    });
 
     Matter.Events.on(engine, "collisionStart", function (ev) {
       for (var i = 0; i < ev.pairs.length; i++) {
@@ -1002,14 +1073,19 @@
   function resizeCtx() { /* 客人在本地不需要重算，占位 */ }
 
   function resizeCanvas() {
-    var r = canvas.getBoundingClientRect();
+    // 按舞台可用空间等比缩放，保证整张桌面都能看到
+    var stage = canvas.parentElement;
+    var sr = stage.getBoundingClientRect();
+    var availW = Math.max(320, sr.width - 6);
+    var availH = Math.max(200, sr.height - 6);
+    var scale = Math.min(availW / W, availH / H);
     DPR = Math.min(window.devicePixelRatio || 1, 2);
-    var cw = Math.max(320, Math.round(r.width));
-    var ch = Math.round(cw * (H / W));
-    canvas.width = Math.round(cw * DPR);
-    canvas.height = Math.round(ch * DPR);
-    canvas.style.height = ch + "px";
-    ctx.setTransform(DPR * (cw / W), 0, 0, DPR * (cw / W), 0, 0);
+    var cssW = Math.round(W * scale), cssH = Math.round(H * scale);
+    canvas.style.width = cssW + "px";
+    canvas.style.height = cssH + "px";
+    canvas.width = Math.round(cssW * DPR);
+    canvas.height = Math.round(cssH * DPR);
+    ctx.setTransform(DPR * (cssW / W), 0, 0, DPR * (cssW / W), 0, 0);
     needsDraw = true;
   }
 
@@ -1284,6 +1360,23 @@
     ctx.beginPath(); ctx.moveTo(T.x + T.w / 2, T.y + 16); ctx.lineTo(T.x + T.w / 2, T.y + T.h - 16); ctx.stroke();
     ctx.setLineDash([]);
 
+    for (var oi = 0; oi < obstacles.length; oi++) {
+      var ob = obstacles[oi];
+      ctx.save();
+      ctx.translate(ob.position.x, ob.position.y);
+      ctx.rotate(ob.angle);
+      var ow = ob.bounds.max.x - ob.bounds.min.x, oh = ob.bounds.max.y - ob.bounds.min.y;
+      ctx.fillStyle = "rgba(0,0,0,.30)";
+      rr(ctx, -ow / 2 + 4, -oh / 2 + 6, ow, oh, 6); ctx.fill();
+      var og = ctx.createLinearGradient(0, -oh / 2, 0, oh / 2);
+      og.addColorStop(0, "#3b4a63"); og.addColorStop(1, "#1e2838");
+      ctx.fillStyle = og;
+      rr(ctx, -ow / 2, -oh / 2, ow, oh, 6); ctx.fill();
+      ctx.strokeStyle = "rgba(140,190,255,.35)"; ctx.lineWidth = 2;
+      rr(ctx, -ow / 2, -oh / 2, ow, oh, 6); ctx.stroke();
+      ctx.restore();
+    }
+
     if (pens[0]) drawPen(pens[0], 0);
     if (pens[1]) drawPen(pens[1], 1);
     drawAim();
@@ -1387,6 +1480,7 @@
           // 房主：把桌面和双方配置发给对方
           roomSend("welcome", {
             table: state.table,
+            map: state.map,
             host: state.p1,
             guest: online.peer.cfg || state.p2
           });
@@ -1401,6 +1495,7 @@
         state.p1 = msg.payload.host;
         state.p2 = msg.payload.guest || state.p2;
         state.table = msg.payload.table || "wood";
+        state.map = msg.payload.map || "open";
         $("roomStatus").textContent = "已连接房主，等待开始…";
         $("roomStart").disabled = false;
       });
@@ -1409,6 +1504,7 @@
         var pl = msg.payload;
         state.p1 = pl.host; state.p2 = pl.guest;
         state.table = pl.table || "wood";
+        state.map = pl.map || "open";
         online.started = true;
         show("battle");
         setTimeout(function () {
@@ -1465,6 +1561,20 @@
     $("roomStatus").textContent = isHost ? "等待对手加入…" : "正在连接…";
 
     if (isHost) {
+      var mbox = $("roomMaps");
+      mbox.innerHTML = "";
+      Object.keys(CONFIG.maps).forEach(function (k) {
+        var m = CONFIG.maps[k];
+        var el2 = document.createElement("div");
+        el2.className = "chip" + (state.map === k ? " on" : "");
+        el2.textContent = m.name;
+        el2.addEventListener("click", function () {
+          state.map = k;
+          mbox.querySelectorAll(".chip").forEach(function (x) { x.classList.toggle("on", x === el2); });
+        });
+        mbox.appendChild(el2);
+      });
+
       var box = $("roomTables");
       box.innerHTML = "";
       Object.keys(CONFIG.tables).forEach(function (k) {
@@ -1556,7 +1666,7 @@
   });
   $("roomStart").addEventListener("click", function () {
     if (!online.host) return;
-    roomSend("start", { table: state.table, host: state.p1, guest: online.peer && online.peer.cfg ? online.peer.cfg : state.p2 });
+    roomSend("start", { table: state.table, map: state.map, host: state.p1, guest: online.peer && online.peer.cfg ? online.peer.cfg : state.p2 });
     online.started = true;
     show("battle");
     setTimeout(function () { initBattle(); resizeCanvas(); }, 60);
@@ -1600,6 +1710,7 @@
     }
     if (state.editing === 1) { state.editing = 2; renderConfigScreen(); return; }
     renderTables();
+    renderMaps();
     show("table");
   });
 
