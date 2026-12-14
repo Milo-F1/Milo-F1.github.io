@@ -1254,8 +1254,14 @@
   });
 
   $("fire").addEventListener("click", launch);
-  $("power").addEventListener("input", function () { $("powerVal").textContent = $("power").value + "%"; });
-  $("angle").addEventListener("input", function () { $("angleVal").textContent = $("angle").value + "°"; });
+  $("power").addEventListener("input", function () {
+    $("powerVal").textContent = $("power").value + "%";
+    needsDraw = true;                  // 滑块变了要重画瞄准线
+  });
+  $("angle").addEventListener("input", function () {
+    $("angleVal").textContent = $("angle").value + "°";
+    needsDraw = true;
+  });
 
   $("againSame").addEventListener("click", function () {
     show("battle");
