@@ -242,6 +242,14 @@ opacity:0;visibility:hidden;transition:opacity .16s ease,transform .16s ease;z-i
 .howto .tag{display:inline-block;background:#eef4ff;color:#06c;border-radius:6px;padding:1px 7px;font-size:11.5px;font-weight:700;margin-left:6px}
 .notice{background:#fff7ed;border:1px solid #fed7aa;border-radius:14px;padding:14px 16px;margin:16px 0;font-size:13.5px;line-height:1.7;color:#7c2d12}
 .notice b{color:#9a3412}
+.act{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px dashed #ececf1;font-size:12.5px}
+.act:last-child{border-bottom:0}
+.act .ic{flex:0 0 auto;width:20px;text-align:center}
+.act .who{font-weight:600}
+.act .when{margin-left:auto;color:#9a9aa0;font-size:11px;white-space:nowrap}
+.act .what{color:#55555d}
+.cnt{display:inline-block;min-width:18px;padding:0 5px;margin-left:5px;border-radius:999px;background:#eceef3;color:#6b6b73;font-size:11px;line-height:17px}
+.tabs-a button.on .cnt{background:#2c2c34;color:#cfcfd6}
 </style>
 <style>
   body{background:#f5f5f7}
@@ -839,6 +847,8 @@ box-shadow:6px 6px 0 rgba(0,0,0,.5)!important;display:block!important;
 
     <div class="grid" id="totals"></div>
 
+    <div class="card"><h2>最新动态</h2><div id="activity"></div></div>
+
     <div class="tabs-a" id="tabs">
       <button data-t="users" class="on">Users</button>
       <button data-t="market">Market</button>
@@ -850,6 +860,10 @@ box-shadow:6px 6px 0 rgba(0,0,0,.5)!important;display:block!important;
 
     <section id="t-users">
       <div class="card"><h2>Users — study / work / plant / market</h2>
+        <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap">
+          <input id="uSearch" placeholder="搜索邮箱…" autocomplete="off" style="flex:1;min-width:160px;border:1px solid var(--line);border-radius:10px;padding:9px 12px;font:inherit;font-size:13px">
+          <button id="csvUsers" style="border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 14px;font:inherit;font-size:13px;cursor:pointer">导出 CSV</button>
+        </div>
         <table><thead><tr>
           <th>Email</th><th>Joined</th><th>Last in</th><th>Focus</th><th>Mistakes</th><th>Tasks</th><th>Hours</th>
           <th>Notes</th><th>Rem.</th><th>Plant</th><th>Sells</th><th>Buys</th><th>Last sync</th>
@@ -920,11 +934,11 @@ box-shadow:6px 6px 0 rgba(0,0,0,.5)!important;display:block!important;
   function hour(h) { var n = Math.round((Number(h) || 0) * 10) / 10; return n + "h"; }
   function money(c) { var n = Number(c) || 0; return "¥" + (n / 100).toFixed(n % 100 ? 2 : 0); }
 
-  function paintTotals(t) {
+  function paintTotals(t, v) {
     var items = [
       ["Users", t.users], ["Focus", Math.round(t.study_minutes) + "m"], ["Mistakes", t.mistakes],
       ["Tasks", t.tasks], ["Work", hour(t.work_hours)], ["Plants", t.plants],
-      ["Listings", t.products], ["Reservations", t.orders], ["Visits", t.visits]
+      ["Listings", t.products], ["Reservations", t.orders], ["Visits", t.visits], ["Visits today", v.today || 0], ["Game plays", t.plays || 0]
     ];
     $("totals").innerHTML = items.map(function (i) {
       return '<div class="stat"><div class="k">' + i[0] + '</div><div class="v">' + i[1] + "</div></div>";
@@ -932,6 +946,9 @@ box-shadow:6px 6px 0 rgba(0,0,0,.5)!important;display:block!important;
   }
 
   function paintUsers(rows) {
+    USER_ROWS = rows || [];
+    var q = ($("uSearch") && $("uSearch").value || "").trim().toLowerCase();
+    if (q) rows = rows.filter(function (u) { return String(u.email || "").toLowerCase().indexOf(q) >= 0; });
     $("urows").innerHTML = rows.length ? rows.map(function (u) {
       var plant = (u.plant_growth != null)
         ? Math.round(u.plant_growth * 100) + "% · " + Math.round(u.plant_health || 0) + "hp" + ((u.plant_flowers || 0) > 0 ? " · 🌸" + u.plant_flowers : "")
@@ -1007,6 +1024,8 @@ box-shadow:6px 6px 0 rgba(0,0,0,.5)!important;display:block!important;
   });
 
   function paintPrints(rows) {
+    EXTRA.prints = rows || [];
+    paintActivity(); paintCounts();
     var tb = $("p3rows");
     tb.innerHTML = (rows || []).length ? rows.map(function (r) {
       return "<tr><td>" + esc(r.name) + "</td><td>" + esc(r.contact) + "</td><td>" + esc(r.item) + "</td>" +
@@ -1016,6 +1035,8 @@ box-shadow:6px 6px 0 rgba(0,0,0,.5)!important;display:block!important;
   }
 
   function paintMsgs(rows) {
+    EXTRA.msgs = rows || [];
+    paintActivity(); paintCounts();
     var tb = $("mrows");
     tb.innerHTML = (rows || []).length ? rows.map(function (m) {
       return "<tr><td>" + esc(m.room === "public" ? "公共" : "私聊") + "</td><td>" + esc(m.sender_name) + "</td>" +
@@ -1051,10 +1072,57 @@ box-shadow:6px 6px 0 rgba(0,0,0,.5)!important;display:block!important;
     }).join("") || '<span class="muted">No visits yet.</span>';
   }
 
+  var EXTRA = { prints: [], msgs: [] };
+  var USER_ROWS = [];
+
+  function paintActivity() {
+    var d = data || {};
+    var ev = [];
+    (d.users || []).forEach(function (u) { ev.push({ t: u.created, ic: "👤", who: u.email, what: "注册" }); });
+    (d.products || []).forEach(function (p) { ev.push({ t: p.created, ic: "🛒", who: p.seller, what: "挂了「" + p.title + "」" }); });
+    (d.orders || []).forEach(function (o) { ev.push({ t: o.created, ic: "📝", who: o.buyer, what: "预约了「" + o.title + "」" }); });
+    (d.game || []).forEach(function (g) { ev.push({ t: g.updated_at, ic: "🎮", who: g.email, what: "游戏存档 · " + (g.play_count || 0) + " 局" }); });
+    (EXTRA.prints || []).forEach(function (r) { ev.push({ t: r.created, ic: "🖨", who: r.name, what: "3D 打印：" + r.item }); });
+    (EXTRA.msgs || []).forEach(function (m) { ev.push({ t: m.created, ic: "💬", who: m.sender_name, what: "说：" + String(m.body || "").slice(0, 40) }); });
+    ev = ev.filter(function (x) { return x.t; }).sort(function (a, b) { return new Date(b.t) - new Date(a.t); }).slice(0, 14);
+    var el = $("activity");
+    if (el) el.innerHTML = ev.length ? ev.map(function (x) {
+      return '<div class="act"><span class="ic">' + x.ic + '</span><span class="who">' + esc(x.who || "-") + '</span>' +
+        '<span class="what">' + esc(x.what) + '</span><span class="when">' + dt(x.t) + '</span></div>';
+    }).join("") : '<div class="muted">还没有动态。</div>';
+  }
+
+  function setCount(t, n) {
+    var b = document.querySelector('#tabs button[data-t="' + t + '"]');
+    if (!b) return;
+    var s = b.querySelector(".cnt");
+    if (!s) { s = document.createElement("span"); s.className = "cnt"; b.appendChild(s); }
+    s.textContent = n;
+  }
+  function paintCounts() {
+    var d = data || {};
+    setCount("users", (d.users || []).length);
+    setCount("market", (d.products || []).length + "/" + (d.orders || []).length);
+    setCount("game", (d.game || []).length);
+    setCount("prints", (EXTRA.prints || []).length);
+    setCount("msgs", (EXTRA.msgs || []).length);
+    setCount("visits", (d.totals && d.totals.visits) || 0);
+  }
+
+  function csvDownload(name, cols, rows) {
+    var lines = [cols.join(",")].concat(rows.map(function (r) {
+      return cols.map(function (c) { return '"' + String(r[c] == null ? "" : r[c]).replace(/"/g, '""') + '"'; }).join(",");
+    }));
+    var blob = new Blob([String.fromCharCode(0xFEFF) + lines.join(String.fromCharCode(10))], { type: "text/csv;charset=utf-8" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = name; a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+  }
+
   function showTab(t) {
     tab = t;
     document.querySelectorAll("#tabs button").forEach(function (b) { b.classList.toggle("on", b.dataset.t === t); });
-    ["users", "market", "visits"].forEach(function (k) { $("t-" + k).classList.toggle("hidden", k !== t); });
+    ["users", "market", "game", "prints", "msgs", "visits"].forEach(function (k) { var el = $("t-" + k); if (el) el.classList.toggle("hidden", k !== t); });
   }
   document.querySelectorAll("#tabs button").forEach(function (b) {
     b.addEventListener("click", function () { showTab(b.dataset.t); });
@@ -1113,13 +1181,15 @@ box-shadow:6px 6px 0 rgba(0,0,0,.5)!important;display:block!important;
 
   function render(d) {
     data = d;
-    paintTotals(d.totals || {});
+    paintTotals(d.totals || {}, d.visits || {});
     paintUsers(d.users || []);
     paintMarket(d.products || [], d.orders || []);
     paintVisits(d.visits || {});
     paintGame(d.game || []);
     loadExtras();
     showTab(tab);
+    paintActivity();
+    paintCounts();
   }
 
   function load() {
@@ -1150,6 +1220,16 @@ box-shadow:6px 6px 0 rgba(0,0,0,.5)!important;display:block!important;
       setInterval(load, 60000);
     });
   }
+
+  document.addEventListener("input", function (e) {
+    if (e.target && e.target.id === "uSearch") paintUsers(USER_ROWS);
+  });
+  document.addEventListener("click", function (e) {
+    if (!e.target) return;
+    if (e.target.id === "csvUsers") {
+      csvDownload("users.csv", ["email", "created", "last_sign_in", "minutes", "mistakes", "tasks", "work_hours", "notes", "reminders", "sells", "buys"], USER_ROWS);
+    }
+  });
 
   function init() {
     if (!window.supabase) { $("err").textContent = "Could not load supabase-js"; return; }
