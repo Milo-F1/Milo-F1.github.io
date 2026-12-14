@@ -62,7 +62,7 @@
   #fire{flex:1;min-width:180px;background:var(--accent);color:#1a1400;border-color:#1a1400;font-weight:800;font-size:15px;letter-spacing:.04em}
   #fire:disabled{opacity:.4;cursor:default}
   .hintline{font-size:11.5px;color:var(--dim);line-height:1.7}
-  #back{position:fixed;left:10px;top:10px;z-index:20;background:rgba(10,16,24,.75);border:1px solid var(--line);
+  #back{position:relative;align-self:flex-start;margin:0 0 6px 4px;z-index:20;background:rgba(10,16,24,.75);border:1px solid var(--line);
     color:#cfe4f3;text-decoration:none;font-size:12.5px;padding:7px 12px;border-radius:999px;backdrop-filter:blur(6px)}
   #back:hover{border-color:var(--accent);color:var(--accent)}
   body{user-select:none;-webkit-user-select:none}
@@ -83,12 +83,11 @@
 </style>
 </head>
 <body>
-<a id="back" href="../">← 游戏列表</a>
-
 <div id="app">
+  <a id="back" href="../">← 游戏列表</a>
   <div id="hud">
     <div class="score p1"><span class="nm">玩家 1</span><b id="s1">0</b></div>
-    <div class="turn"><span id="turnText" class="p1">玩家 1 回合</span><small id="hint">调整力度和角度，然后点发射</small></div>
+    <div class="turn"><span id="turnText" class="p1">玩家 1 回合</span><small id="hint">拖动自己的笔瞄准，松手弹出</small></div>
     <div class="score p2"><span class="nm">玩家 2</span><b id="s2">0</b></div>
   </div>
 
@@ -99,6 +98,12 @@
 
   <div id="panel">
     <div class="row">
+      <div class="grp"><span class="lab">模式</span>
+        <div class="seg" id="modeSeg">
+          <button data-mode="pvp" class="on">双人对战</button>
+          <button data-mode="ai">人机对战</button>
+        </div>
+      </div>
       <div class="grp"><span class="lab">笔</span>
         <div class="seg" id="penSeg">
           <button data-pen="gel" class="on">水笔</button>
@@ -129,7 +134,8 @@
       <button class="act" id="resetMatch">重置对局</button>
     </div>
 
-    <div class="hintline">规则：轮流发射，把自己的笔弹向对方。笔被撞出桌面或自己滑出桌面 → 对手 +1 分，然后重新摆位。角度 0° 正对对手，正数偏上、负数偏下。</div>
+    <div class="hintline">玩法：拖动自己那支笔瞄准，松手弹出（也可用下面滑块微调）。把对方笔撞出桌面得分；自己的笔滑出去也算对方得分，随后自动重摆。
+    </div>
   </div>
 </div>
 
@@ -287,7 +293,8 @@
     fired: [false, false],
     power: 60,
     angle: 0,
-    round: 1
+    round: 1,
+    mode: "pvp"          // pvp | ai
   };
 
   var needsDraw = true;
@@ -316,7 +323,7 @@
     var who = state.turn === 0 ? 1 : 2;
     turnText.textContent = state.busy ? "回合 " + state.round + " · 进行中…" : "玩家 " + who + " 回合";
     turnText.className = state.turn === 0 ? "p1" : "p2";
-    hint.textContent = state.busy ? "等笔停下来…" : "调整力度和角度，然后点发射";
+    hint.textContent = state.busy ? "等笔停下来…" : "拖动自己的笔瞄准，松手弹出";
     fireBtn.disabled = state.busy;
   }
 
@@ -325,7 +332,20 @@
     document.querySelectorAll("#penSeg button").forEach(function (b) {
       b.classList.toggle("on", b.dataset.pen === cfg.type);
     });
-    document.querySelectorAll("#tableSeg button").forEach(function (b) {
+    document.querySelectorAll("#modeSeg button").forEach(function (b) {
+    b.addEventListener("click", function () {
+      state.mode = b.dataset.mode;
+      document.querySelectorAll("#modeSeg button").forEach(function (x) {
+        x.classList.toggle("on", x.dataset.mode === state.mode);
+      });
+      // 切模式重开一局，避免轮次错乱
+      el("resetMatch").click();
+      toast(state.mode === "ai" ? "人机对战：你执蓝笔先手" : "双人对战：轮流发射");
+      if (state.mode === "ai") { /* 玩家 1 先手，无需立即 AI */ }
+    });
+  });
+
+  document.querySelectorAll("#tableSeg button").forEach(function (b) {
       b.classList.toggle("on", b.dataset.table === state.table);
     });
     el("spring").checked = cfg.spring;
@@ -344,24 +364,37 @@
     return { x: dx, y: dy };
   }
 
-  function launch() {
+  function fire(dx, dy, powerPct) {
     if (state.busy) return;
     var i = state.turn;
     var body = pens[i];
     var cfg = players[i];
 
-    var d = direction();
-    var speed = CFG.LAUNCH.speedMin + (state.power / 100) * (CFG.LAUNCH.speedMax - CFG.LAUNCH.speedMin);
+    var len = Math.hypot(dx, dy) || 1;
+    dx /= len; dy /= len;
+
+    var pw = Math.max(CFG.LAUNCH.minPower || 15, Math.min(100, powerPct));
+    var speed = CFG.LAUNCH.speedMin + (pw / 100) * (CFG.LAUNCH.speedMax - CFG.LAUNCH.speedMin);
     if (cfg.spring) speed *= CFG.spring.speed;
 
-    Body.setVelocity(body, { x: d.x * speed, y: d.y * speed });
-    Body.setAngularVelocity(body, (i === 0 ? 1 : -1) * 0.012 * (state.power / 100));
+    Body.setVelocity(body, { x: dx * speed, y: dy * speed });
+    Body.setAngularVelocity(body, (i === 0 ? 1 : -1) * 0.012 * (pw / 100));
 
     state.busy = true;
     state.fired[i] = true;
+    state.power = Math.round(pw);
+    powerEl.value = state.power;
+    powerVal.textContent = state.power + "%";
     settleElapsed = 0; settleTimer = 0;
     updateHud();
     needsDraw = true;
+  }
+
+  function launch() {
+    if (state.busy) return;
+    if (state.mode === "ai" && state.turn === 1) return;   // 人机模式：玩家 2 由 AI 打
+    var d = direction();
+    fire(d.x, d.y, state.power);
   }
 
   function resetPens() {
@@ -408,6 +441,8 @@
     syncPanel();
     updateHud();
     needsDraw = true;
+
+    if (state.mode === "ai" && state.turn === 1) aiShot();
   }
 
   /* =========================================================
@@ -467,72 +502,128 @@
     ctx.closePath();
   }
 
+  var gradCache = {};
+  function penGrad(type, t) {
+    if (gradCache[type]) return gradCache[type];
+    var g = ctx.createLinearGradient(0, -t.h / 2, 0, t.h / 2);
+    if (type === "pencil") {
+      g.addColorStop(0, "#f4c65a");
+      g.addColorStop(0.45, "#e3a62f");
+      g.addColorStop(1, "#a9751a");
+    } else {
+      g.addColorStop(0, "#7fc0ff");
+      g.addColorStop(0.45, "#3b8ef0");
+      g.addColorStop(1, "#1c5aa8");
+    }
+    gradCache[type] = g;
+    return g;
+  }
+
   function drawPen(body, idx) {
     var cfg = players[idx];
     var t = CFG.PENS[cfg.type];
     var x = body.position.x, y = body.position.y, a = body.angle;
+    var w = t.w, h = t.h;
 
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate(a);
 
-    var w = t.w, h = t.h;
-
-    // 阴影（很便宜的一层，不用滤镜）
-    ctx.fillStyle = "rgba(0,0,0,.28)";
-    roundRect(-w / 2 + 3, -h / 2 + 4, w, h, h / 2);
+    // 影子
+    ctx.fillStyle = "rgba(0,0,0,.30)";
+    roundRect(-w / 2 + 4, -h / 2 + 5, w, h, h / 2);
     ctx.fill();
 
-    // 笔身
-    ctx.fillStyle = t.body;
+    // 笔杆
+    ctx.fillStyle = penGrad(cfg.type, t);
     roundRect(-w / 2, -h / 2, w, h, h / 2);
     ctx.fill();
 
-    // 高光
-    ctx.fillStyle = "rgba(255,255,255,.22)";
-    roundRect(-w / 2 + 6, -h / 2 + 2, w - h, h * 0.32, h * 0.16);
+    // 高光条
+    ctx.fillStyle = "rgba(255,255,255,.35)";
+    roundRect(-w / 2 + h * 0.6, -h / 2 + 2.5, w - h * 1.4, h * 0.22, h * 0.11);
     ctx.fill();
 
-    // 笔尖
-    ctx.fillStyle = t.tip;
-    ctx.beginPath();
+    // 笔帽环
+    ctx.fillStyle = "rgba(0,0,0,.22)";
+    ctx.fillRect(w / 2 - h * 1.06, -h / 2, h * 0.12, h);
+    // 玩家色带（P1 青 / P2 粉）
+    ctx.fillStyle = idx === 0 ? "#5ee1ff" : "#ff8fb1";
+    ctx.fillRect(-w / 2 + h * 0.18, -h / 2, h * 0.34, h);
+
     if (cfg.type === "pencil") {
-      ctx.moveTo(w / 2, -h / 2);
+      // 铅笔：木纹横线 + 石墨尖
+      ctx.strokeStyle = "rgba(120,80,20,.35)";
+      ctx.lineWidth = 1;
+      for (var i2 = 0; i2 < 3; i2++) {
+        ctx.beginPath();
+        ctx.moveTo(-w / 2 + 6, -h / 4 + i2 * (h / 4));
+        ctx.lineTo(w / 2 - h, -h / 4 + i2 * (h / 4));
+        ctx.stroke();
+      }
+      // 削开的木头
+      ctx.fillStyle = "#f0d9a8";
+      ctx.beginPath();
+      ctx.moveTo(w / 2 - h * 0.9, -h / 2);
+      ctx.lineTo(w / 2 + h * 0.85, 0);
+      ctx.lineTo(w / 2 - h * 0.9, h / 2);
+      ctx.closePath();
+      ctx.fill();
+      // 石墨芯
+      ctx.fillStyle = "#2b2b31";
+      ctx.beginPath();
+      ctx.moveTo(w / 2 + h * 0.25, -h * 0.18);
       ctx.lineTo(w / 2 + h * 0.9, 0);
-      ctx.lineTo(w / 2, h / 2);
+      ctx.lineTo(w / 2 + h * 0.25, h * 0.18);
+      ctx.closePath();
+      ctx.fill();
     } else {
-      ctx.moveTo(w / 2 - h * 0.2, -h / 2);
-      ctx.lineTo(w / 2 + h * 0.55, -h * 0.16);
-      ctx.lineTo(w / 2 + h * 0.55, h * 0.16);
-      ctx.lineTo(w / 2 - h * 0.2, h / 2);
+      // 水笔：金属笔尖
+      ctx.fillStyle = "#9aa7b4";
+      ctx.beginPath();
+      ctx.moveTo(w / 2 - h * 0.2, -h * 0.46);
+      ctx.lineTo(w / 2 + h * 0.5, -h * 0.2);
+      ctx.lineTo(w / 2 + h * 0.5, h * 0.2);
+      ctx.lineTo(w / 2 - h * 0.2, h * 0.46);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = "#22303d";
+      ctx.beginPath();
+      ctx.arc(w / 2 + h * 0.34, 0, h * 0.12, 0, Math.PI * 2);
+      ctx.fill();
+      // 笔夹
+      ctx.strokeStyle = "rgba(255,255,255,.5)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(-w / 2 + h * 0.5, -h / 2 + 1.5);
+      ctx.lineTo(-w / 2 + h * 1.5, -h / 2 + 1.5);
+      ctx.stroke();
     }
-    ctx.closePath();
-    ctx.fill();
 
     // 笔尾防滑垫
     if (cfg.grip) {
       ctx.fillStyle = t.grip;
-      roundRect(-w / 2, -h / 2, h * 0.9, h, h * 0.35);
+      roundRect(-w / 2, -h / 2, h * 1.0, h, h * 0.3);
       ctx.fill();
-      ctx.strokeStyle = "rgba(255,255,255,.35)";
-      ctx.lineWidth = 1.5;
-      for (var k = 0; k < 3; k++) {
+      ctx.strokeStyle = "rgba(255,255,255,.4)";
+      ctx.lineWidth = 1.2;
+      for (var k = 0; k < 4; k++) {
         ctx.beginPath();
-        ctx.moveTo(-w / 2 + 4 + k * 4, -h / 2 + 3);
-        ctx.lineTo(-w / 2 + 4 + k * 4, h / 2 - 3);
+        ctx.moveTo(-w / 2 + 3 + k * 3.4, -h / 2 + 2.5);
+        ctx.lineTo(-w / 2 + 3 + k * 3.4, h / 2 - 2.5);
         ctx.stroke();
       }
     }
 
     // 笔尾弹簧
     if (cfg.spring) {
-      ctx.strokeStyle = "#cfd6de";
+      ctx.strokeStyle = "#dbe3ea";
       ctx.lineWidth = 2;
       ctx.beginPath();
-      var sx = -w / 2 - 2, sy = -h / 2 - 6;
+      var sx = -w / 2 - 3, sy = 0;
       ctx.moveTo(sx, sy);
-      for (var j = 0; j < 5; j++) {
-        ctx.lineTo(sx - 4 - j * 3, sy + (j % 2 ? -4 : 4));
+      for (var j = 0; j < 6; j++) {
+        ctx.lineTo(sx - 3 - j * 3, sy + (j % 2 ? -5 : 5));
       }
       ctx.stroke();
     }
@@ -543,8 +634,9 @@
   function drawAim() {
     if (state.busy) return;
     var b = pens[state.turn];
-    var d = direction();
-    var len = 46 + (state.power / 100) * 90;
+    var d = drag.on ? { x: drag.dx, y: drag.dy } : direction();
+    var pw = drag.on ? drag.pw : state.power;
+    var len = 46 + (pw / 100) * 90;
 
     var x0 = b.position.x, y0 = b.position.y;
     var x1 = x0 + d.x * len, y1 = y0 + d.y * len;
@@ -709,6 +801,90 @@
   window.addEventListener("keydown", function (e) {
     if (e.code === "Space") { e.preventDefault(); launch(); }
   });
+
+  /* =========================================================
+     拖拽笔：按住自己的笔拖向目标，松手弹出
+     ========================================================= */
+  var drag = { on: false, id: null, dx: 1, dy: 0, pw: 60 };
+
+  function canvasPoint(e) {
+    var r = canvas.getBoundingClientRect();
+    return {
+      x: (e.clientX - r.left) * (W / r.width),
+      y: (e.clientY - r.top) * (H / r.height)
+    };
+  }
+
+  function hitOwnPen(pt) {
+    if (state.busy) return false;
+    if (state.mode === "ai" && state.turn === 1) return false;
+    var b = pens[state.turn];
+    var t = CFG.PENS[players[state.turn].type];
+    var dx = pt.x - b.position.x, dy = pt.y - b.position.y;
+    var c = Math.cos(-b.angle), s = Math.sin(-b.angle);
+    var lx = dx * c - dy * s, ly = dx * s + dy * c;
+    return Math.abs(lx) <= t.w / 2 + 18 && Math.abs(ly) <= t.h / 2 + 24;
+  }
+
+  function dragTo(pt) {
+    var b = pens[state.turn];
+    var dx = pt.x - b.position.x, dy = pt.y - b.position.y;
+    var len = Math.hypot(dx, dy);
+    if (len < 8) return;
+    drag.dx = dx / len;
+    drag.dy = dy / len;
+    drag.pw = Math.max(18, Math.min(100, len / 4.2));
+    needsDraw = true;
+  }
+
+  canvas.addEventListener("pointerdown", function (e) {
+    if (!hitOwnPen(canvasPoint(e))) return;
+    e.preventDefault();
+    drag.on = true;
+    drag.id = e.pointerId;
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+    dragTo(canvasPoint(e));
+  });
+
+  canvas.addEventListener("pointermove", function (e) {
+    if (!drag.on || e.pointerId !== drag.id) return;
+    e.preventDefault();
+    dragTo(canvasPoint(e));
+  });
+
+  function endDrag(e) {
+    if (!drag.on || (e && e.pointerId !== drag.id)) return;
+    drag.on = false;
+    drag.id = null;
+    if (!state.busy) fire(drag.dx, drag.dy, drag.pw);
+  }
+
+  canvas.addEventListener("pointerup", endDrag);
+  canvas.addEventListener("pointercancel", function (e) { drag.on = false; drag.id = null; });
+  window.addEventListener("blur", function () { drag.on = false; drag.id = null; });
+
+  canvas.addEventListener("touchstart", function (e) { e.preventDefault(); }, { passive: false });
+  canvas.addEventListener("touchmove", function (e) { e.preventDefault(); }, { passive: false });
+
+  /* =========================================================
+     人机
+     ========================================================= */
+  function aiShot() {
+    if (state.mode !== "ai" || state.busy || state.turn !== 1) return;
+    setTimeout(function () {
+      if (state.mode !== "ai" || state.busy || state.turn !== 1) return;
+      var me = pens[1].position, tgt = pens[0].position;
+      var dx = tgt.x - me.x, dy = tgt.y - me.y;
+      var dist = Math.hypot(dx, dy) || 1;
+      // 命中误差：角度 ±5°，力度 ±8%
+      var err = (Math.random() - 0.5) * 0.18;
+      var ca = Math.cos(err), sa = Math.sin(err);
+      var nx = (dx / dist) * ca - (dy / dist) * sa;
+      var ny = (dx / dist) * sa + (dy / dist) * ca;
+      var pw = Math.min(97, 34 + dist / 7 + Math.random() * 12);
+      fire(nx, ny, pw);
+    }, 700);
+  }
 
   /* 启动 */
   applyAllPhysics();
