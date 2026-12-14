@@ -169,12 +169,20 @@
     background:rgba(8,12,20,.92); border:1px solid var(--line); border-radius:999px; padding:6px 14px;
     font-size:12px; opacity:0; transition:.2s; pointer-events:none; white-space:nowrap}
   .toast.on{opacity:1; transform:translateX(-50%) translateY(0)}
-  .controls{display:flex; flex-direction:column; gap:8px}
+  .controls{display:flex; flex-direction:row; gap:8px; align-items:stretch}
   .sl{display:flex; align-items:center; gap:10px}
   .sl span{font-size:11.5px; color:var(--dim); width:34px}
   .sl input[type=range]{flex:1; height:36px; accent-color:var(--accent)}
   .sl b{width:46px; text-align:right; font-size:12.5px; font-variant-numeric:tabular-nums}
-  #fire{min-height:52px; font-size:16px}
+  #fire{min-height:52px; font-size:15px}
+  .pbar{position:absolute; right:10px; top:12px; bottom:12px; width:30px; border-radius:12px;
+    background:rgba(8,13,21,.8); border:1px solid var(--line); overflow:hidden; display:flex;
+    align-items:flex-end; justify-content:center; z-index:4}
+  .pbar b{position:absolute; top:6px; left:50%; transform:translateX(-50%); font-size:9px; color:var(--dim); z-index:2}
+  .pbar i{display:block; width:100%; height:0%; background:linear-gradient(180deg,#ff7d9c,#ffd44d);
+    transition:height .06s linear; border-radius:0 0 12px 12px}
+  .pbar.hot i{background:linear-gradient(180deg,#ff5f5f,#ffe36e)}
+  .stage-pad{position:absolute; right:0; top:0; bottom:0; width:46px; pointer-events:none}
 
   /* ---------- result ---------- */
   #s-result .wrap{justify-content:center; align-items:center; text-align:center}
@@ -307,14 +315,14 @@
     <div class="stage">
       <canvas id="cv"></canvas>
       <div class="toast" id="toast"></div>
+      <div class="pbar" id="pbar">
+        <b id="pval">0%</b>
+        <i id="pfill"></i>
+      </div>
     </div>
     <div class="controls">
-      <div class="sl"><span>力度</span><input type="range" id="power" min="15" max="100" value="60"><b id="powerVal">60%</b></div>
-      <div class="sl"><span>角度</span><input type="range" id="angle" min="-60" max="60" value="0"><b id="angleVal">0°</b></div>
-      <div style="display:flex;gap:8px">
-        <button class="btn" id="battleBack" style="flex:0 0 auto">退出</button>
-        <button class="btn primary" id="fire" style="flex:1">发射</button>
-      </div>
+      <button class="btn" id="battleBack" style="flex:0 0 auto">退出</button>
+      <button class="btn primary" id="fire" style="flex:1">按住蓄力 · 松手发射</button>
     </div>
   </section>
 
@@ -369,10 +377,10 @@
      ===================================================================== */
   var CONFIG = {
     physics: {
-      air: 0.030,        // 基础滑动阻力（越大越容易停）
+      air: 0.026,        // 基础滑动阻力（越大越容易停）
       gravity: 0,
       speedMin: 5.0,     // 力度 0% 时的初速度
-      speedMax: 16.0,    // 力度 100% 时的初速度
+      speedMax: 17.5,    // 力度 100% 时的初速度
       outMargin: 6,      // 中心点超出桌面多少算掉出
       settleSpeed: 0.06, // 停稳判定速度
       settleMs: 380,     // 停稳持续时间
@@ -397,6 +405,9 @@
       bamboo:   { name: "竹笔", len: 158, thick: 15, mass: 0.80, rest: 0.44, friction: 0.90, speed: 1.05, shape: "hex",   a: "#e0c98f", b: "#c2a666", c: "#7f6a38", accent: "#f0e0b0", tip: "#5a4a28" },
       quill:    { name: "羽毛笔", len: 172, thick: 14, mass: 0.60, rest: 0.40, friction: 0.85, speed: 1.20, shape: "round", a: "#ffffff", b: "#e6e9f2", c: "#a9b2c8", accent: "#f7f9ff", tip: "#3a3a44" },
       fat:      { name: "粗杆笔", len: 128, thick: 30, mass: 2.00, rest: 0.26, friction: 1.40, speed: 0.72, shape: "flat",  a: "#c4b5fd", b: "#8b6cf0", c: "#5a3fb0", accent: "#d8ccff", tip: "#6b52c8" },
+      eraser:   { name: "橡皮", len: 90,  thick: 30, mass: 1.6, rest: 0.30, friction: 1.7, speed: 0.8, shape: "flat",  a: "#f4b6c2", b: "#e8849b", c: "#a8516a", accent: "#ffc9d4", tip: "#e8849b" },
+      ruler:    { name: "直尺", len: 210, thick: 22, mass: 1.4, rest: 0.30, friction: 1.2, speed: 0.9, shape: "flat",  a: "#ffe8a8", b: "#ffd66b", c: "#b08a2e", accent: "#fff2c8", tip: "#8a6a1e" },
+      compass:  { name: "圆规", len: 170, thick: 12, mass: 1.1, rest: 0.44, friction: 0.95, speed: 1.1, shape: "hex",  a: "#c9d3e0", b: "#8d99aa", c: "#4b5665", accent: "#e6eef8", tip: "#e6eef8" },
       twin:     { name: "双头笔", len: 150, thick: 16, mass: 1.20, rest: 0.38, friction: 1.00, speed: 0.95, shape: "round", a: "#8fe8e0", b: "#3fc0b8", c: "#1f7a76", accent: "#5ee1d8", tip: "#c0ccd8" }
     },
 
@@ -411,7 +422,8 @@
         ball:     { name: "滚珠", slot: "tail", speed: 1.05, mass: 1, fric: 0.65, rest: 0, stab: -0.16, icon: "●" },
         fin:      { name: "尾翼", slot: "tail", speed: 0.97, mass: 1.02, fric: 1.05, rest: 0, stab: 0.36, icon: "▲" },
         suction:  { name: "吸盘", slot: "tail", speed: 0.80, mass: 1.05, fric: 1.90, rest: 0, stab: 0.22, icon: "◔" },
-        magnet:   { name: "磁铁", slot: "tail", speed: 1, mass: 1.10, fric: 1.10, rest: 0.05, stab: 0.10, icon: "⊂⊃" }
+        magnet:   { name: "磁铁", slot: "tail", speed: 1, mass: 1.10, fric: 1.10, rest: 0.05, stab: 0.10, icon: "⊂⊃" },
+        cap:      { name: "笔帽", slot: "tail", speed: 1.03, mass: 1.14, fric: 1.10, rest: 0.04, stab: 0.16, icon: "▭" }
       },
       body: {
         none:     { name: "不加", slot: "body", speed: 1, mass: 1, fric: 1, rest: 0, stab: 0, icon: "∅" },
@@ -420,7 +432,8 @@
         tape:     { name: "胶带缠绕", slot: "body", speed: 1, mass: 1.04, fric: 1.12, rest: 0.02, stab: 0.06, icon: "≡" },
         wax:      { name: "滑蜡涂层", slot: "body", speed: 1.04, mass: 1, fric: 0.70, rest: 0, stab: -0.18, icon: "≈" },
         lead:     { name: "铅芯加重", slot: "body", speed: 0.97, mass: 1.12, fric: 1.02, rest: 0.04, stab: 0.12, icon: "⬤" },
-        coil:     { name: "线圈", slot: "body", speed: 1.03, mass: 1.03, fric: 1.06, rest: 0.10, stab: 0.04, icon: "⌁" }
+        coil:     { name: "线圈", slot: "body", speed: 1.03, mass: 1.03, fric: 1.06, rest: 0.10, stab: 0.04, icon: "⌁" },
+        clip:     { name: "金属笔夹", slot: "body", speed: 0.99, mass: 1.10, fric: 0.98, rest: 0.02, stab: 0.14, icon: "⌙" }
       },
       tip: {
         none:     { name: "不加", slot: "tip", speed: 1, mass: 1, fric: 1, rest: 0, stab: 0, icon: "∅" },
@@ -616,6 +629,9 @@
       ctx.beginPath(); ctx.moveTo(x, T * .2); ctx.lineTo(x - T * 1.1, T * 1.1); ctx.lineTo(x, T * .7); ctx.closePath(); ctx.fill();
     } else if (m.name === "吸盘") {
       ctx.fillStyle = "#8fe3c0"; ctx.beginPath(); ctx.arc(x - 6, 0, T * .55, Math.PI * .5, Math.PI * 1.5); ctx.fill();
+    } else if (m.name === "笔帽") {
+      ctx.fillStyle = "#2b3444"; rr(ctx, x - T * .5, -T * .62, T * 1.6, T * 1.24, T * .3); ctx.fill();
+      ctx.fillStyle = "rgba(255,255,255,.25)"; rr(ctx, x - T * .3, -T * .5, T * 1.2, T * .3, T * .15); ctx.fill();
     } else if (m.name === "磁铁") {
       ctx.fillStyle = "#e34b4b"; ctx.fillRect(x - T * .8, -T * .5, T * .5, T);
       ctx.fillRect(x - T * .8, -T * .5, T * .22, T * .22);
@@ -639,6 +655,10 @@
     } else if (m.name === "铅芯加重") {
       ctx.fillStyle = "#1f2933";
       ctx.fillRect(-L * .18, -T * .3, L * .26, T * .6);
+    } else if (m.name === "金属笔夹") {
+      ctx.strokeStyle = "#dfe7f2"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(-L * .3, -T / 2 - 2); ctx.lineTo(-L * .05, -T / 2 - 2); ctx.stroke();
+      ctx.fillStyle = "#dfe7f2"; ctx.fillRect(-L * .06, -T / 2 - 3.5, 4, 3);
     } else if (m.name === "线圈") {
       ctx.strokeStyle = "#ffd44d"; ctx.lineWidth = 1.6;
       for (var j = 0; j < 6; j++) {
@@ -827,8 +847,11 @@
   var T = { x: 60, y: 60, w: 880, h: 500 };
   var START = [{ x: T.x + T.w * 0.22, y: T.y + T.h / 2 }, { x: T.x + T.w * 0.78, y: T.y + T.h / 2 }];
   var needsDraw = true, settleTimer = 0, settleElapsed = 0, lastTs = 0;
-  var drag = { on: false, id: null, dx: 1, dy: 0, pw: 60 };
+  var aim = { x: 1, y: 0 };
+  var charging = false, charge = 0;
   var timerId = null;
+  var shake = 0;
+  var trail = [[], []];   // 每支笔最近的位置，用来画拖尾（固定长度，不无限增长）
 
   function initBattle() {
     Engine = Matter.Engine; Composite = Matter.Composite; Bodies = Matter.Bodies; Body = Matter.Body;
@@ -846,6 +869,15 @@
     pens = [makePen(0), makePen(1)];
     Composite.add(engine.world, pens);
 
+    Matter.Events.on(engine, "collisionStart", function (ev) {
+      for (var i = 0; i < ev.pairs.length; i++) {
+        var a = ev.pairs[i].bodyA, b = ev.pairs[i].bodyB;
+        if (a.penIndex === undefined || b.penIndex === undefined) continue;
+        var rel = Math.hypot(a.velocity.x - b.velocity.x, a.velocity.y - b.velocity.y);
+        if (rel > 4) shake = Math.min(9, rel * 0.6);
+      }
+    });
+
     state.scores = [0, 0];
     state.turn = 0;
     state.busy = false;
@@ -855,8 +887,10 @@
 
     $("sc1").textContent = "0";
     $("sc2").textContent = "0";
-    $("power").value = 60; $("powerVal").textContent = "60%";
-    $("angle").value = 0; $("angleVal").textContent = "0°";
+    charge = 0; charging = false;
+    $("pfill").style.height = "0%";
+    $("pval").textContent = "0%";
+    nextTurnAim();
 
     renderBattleHud();
     needsDraw = true;
@@ -921,15 +955,12 @@
     $("turnText").style.color = state.turn === 0 ? "var(--p1)" : "var(--p2)";
     $("turnSub").textContent = state.busy
       ? "等笔停下来…"
-      : "剩余 " + state.timeLeft + "s · 拖动笔瞄准或点发射";
+      : "剩余 " + state.timeLeft + "s · 移动鼠标瞄准，按住蓄力松手发射";
     $("fire").disabled = state.busy;
   }
 
   function direction() {
-    var a = Number($("angle").value) * Math.PI / 180;
-    var dx = Math.cos(a), dy = -Math.sin(a);
-    if (state.turn === 1) dx = -dx;
-    return { x: dx, y: dy };
+    return { x: aim.x, y: aim.y };
   }
 
   function fire(dx, dy, powerPct) {
@@ -953,8 +984,12 @@
 
   function launch() {
     if (state.mode === "ai" && state.turn === 1) return;
-    var d = direction();
-    fire(d.x, d.y, Number($("power").value));
+    fire(aim.x, aim.y, charge < 15 ? 15 : charge);
+  }
+
+  function nextTurnAim() {
+    aim.x = state.turn === 0 ? 1 : -1;
+    aim.y = 0;
   }
 
   function isOut(b) {
@@ -984,6 +1019,7 @@
 
     state.turn = 1 - state.turn;
     state.busy = false;
+    nextTurnAim();
     renderBattleHud();
     needsDraw = true;
 
@@ -1101,9 +1137,9 @@
     if (state.busy || !state.running) return;
     if (state.mode === "ai" && state.turn === 1) return;
     var b = pens[state.turn];
-    var d = drag.on ? { x: drag.dx, y: drag.dy } : direction();
-    var pw = drag.on ? drag.pw : Number($("power").value);
-    var len = 40 + (pw / 100) * 90;
+    var d = direction();
+    var pw = charging ? charge : 0;
+    var len = 46 + (pw / 100) * 120;
 
     var x0 = b.position.x, y0 = b.position.y;
     var x1 = x0 + d.x * len, y1 = y0 + d.y * len;
@@ -1126,8 +1162,13 @@
 
   function draw() {
     var t = CONFIG.tables[state.table];
+    ctx.save();
+    if (shake > 0.3) {
+      ctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
+      shake *= 0.86;
+    } else shake = 0;
     ctx.fillStyle = "#070b10";
-    ctx.fillRect(0, 0, W, H);
+    ctx.fillRect(-20, -20, W + 40, H + 40);
 
     // 桌面底色
     ctx.fillStyle = "#0d1826";
@@ -1160,9 +1201,22 @@
     ctx.beginPath(); ctx.moveTo(T.x + T.w / 2, T.y + 16); ctx.lineTo(T.x + T.w / 2, T.y + T.h - 16); ctx.stroke();
     ctx.setLineDash([]);
 
+    for (var k = 0; k < 2; k++) {
+      var tr = trail[k];
+      if (tr.length > 1) {
+        ctx.strokeStyle = k === 0 ? "rgba(94,225,255,.35)" : "rgba(255,125,156,.35)";
+        ctx.lineWidth = 3; ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(tr[0].x, tr[0].y);
+        for (var q = 1; q < tr.length; q++) ctx.lineTo(tr[q].x, tr[q].y);
+        ctx.stroke();
+      }
+    }
+
     if (pens[0]) drawPen(pens[0], 0);
     if (pens[1]) drawPen(pens[1], 1);
     drawAim();
+    ctx.restore();
   }
 
   function loop(ts) {
@@ -1172,6 +1226,24 @@
     lastTs = ts;
 
     Engine.update(engine, 16.666);
+
+    for (var ti = 0; ti < 2; ti++) {
+      var tb = pens[ti];
+      if (tb.speed > 0.4) {
+        trail[ti].push({ x: tb.position.x, y: tb.position.y });
+        if (trail[ti].length > 16) trail[ti].shift();
+      } else if (trail[ti].length) {
+        trail[ti].shift();
+      }
+    }
+
+    if (charging && state.running && !state.busy) {
+      charge = Math.min(100, charge + dt * 0.10);
+      $("pfill").style.height = charge + "%";
+      $("pval").textContent = Math.round(charge) + "%";
+      $("pbar").classList.toggle("hot", charge > 80);
+      needsDraw = true;
+    }
 
     if (state.busy) {
       settleElapsed += dt;
@@ -1254,14 +1326,7 @@
   });
 
   $("fire").addEventListener("click", launch);
-  $("power").addEventListener("input", function () {
-    $("powerVal").textContent = $("power").value + "%";
-    needsDraw = true;                  // 滑块变了要重画瞄准线
-  });
-  $("angle").addEventListener("input", function () {
-    $("angleVal").textContent = $("angle").value + "°";
-    needsDraw = true;
-  });
+
 
   $("againSame").addEventListener("click", function () {
     show("battle");
@@ -1270,25 +1335,63 @@
   $("toHome").addEventListener("click", function () { show("menu"); });
 
   // 拖拽
+  function aimAt(pt) {
+    if (state.busy || !state.running) return;
+    if (state.mode === "ai" && state.turn === 1) return;
+    var b = pens[state.turn];
+    var dx = pt.x - b.position.x, dy = pt.y - b.position.y;
+    var len = Math.hypot(dx, dy);
+    if (len < 6) return;
+    aim.x = dx / len; aim.y = dy / len;
+    needsDraw = true;
+  }
+
+  function startCharge() {
+    if (state.busy || !state.running) return;
+    if (state.mode === "ai" && state.turn === 1) return;
+    charging = true;
+    charge = 15;
+    $("pfill").style.height = "15%";
+    $("pval").textContent = "15%";
+  }
+
+  function endCharge() {
+    if (!charging) return;
+    charging = false;
+    if (state.screen === "battle" && state.running && !state.busy) {
+      fire(aim.x, aim.y, charge < 15 ? 15 : charge);
+    }
+    charge = 0;
+    $("pfill").style.height = "0%";
+    $("pval").textContent = "0%";
+  }
+
+  document.addEventListener("pointermove", function (e) {
+    if (state.screen !== "battle" || !canvas) return;
+    if (e.target !== canvas) return;
+    aimAt(canvasPoint(e));
+  });
   document.addEventListener("pointerdown", function (e) {
     if (state.screen !== "battle" || !canvas) return;
     if (e.target !== canvas) return;
-    if (!hitOwn(canvasPoint(e))) return;
     e.preventDefault();
-    drag.on = true; drag.id = e.pointerId;
-    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
-    dragTo(canvasPoint(e));
-  });
-  document.addEventListener("pointermove", function (e) {
-    if (!drag.on || e.pointerId !== drag.id) return;
-    e.preventDefault();
-    dragTo(canvasPoint(e));
+    if (state.mode === "ai" && state.turn === 1) return;
+    startCharge();
   });
   document.addEventListener("pointerup", function (e) {
-    if (!drag.on || e.pointerId !== drag.id) return;
-    drag.on = false; drag.id = null;
-    if (state.screen === "battle" && state.running) fire(drag.dx, drag.dy, drag.pw);
+    if (charging) endCharge();
   });
+  document.addEventListener("pointercancel", function () {
+    charging = false; charge = 0; $("pfill").style.height = "0%";
+  });
+
+  $("fire").addEventListener("pointerdown", function (e) {
+    e.preventDefault();
+    if (state.mode === "ai" && state.turn === 1) return;
+    startCharge();
+  });
+  $("fire").addEventListener("pointerup", function (e) { e.preventDefault(); endCharge(); });
+  $("fire").addEventListener("pointerleave", function () { if (charging) endCharge(); });
 
   window.addEventListener("resize", function () {
     if (state.screen === "battle" && canvas) resizeCanvas();
@@ -1296,7 +1399,10 @@
 
   window.addEventListener("keydown", function (e) {
     if (state.screen !== "battle") return;
-    if (e.code === "Space") { e.preventDefault(); launch(); }
+    if (e.code === "Space") { e.preventDefault(); if (!charging) startCharge(); }
+  });
+  window.addEventListener("keyup", function (e) {
+    if (e.code === "Space" && charging) endCharge();
   });
 
   /* =====================================================================
@@ -1304,6 +1410,17 @@
      ===================================================================== */
   initPreview();
   updatePreview();
+
+  (function () {
+    var penCount = Object.keys(CONFIG.pens).length;
+    var modCount = 0;
+    ["tail", "body", "tip"].forEach(function (s) {
+      modCount += Object.keys(CONFIG.mods[s]).filter(function (k) { return k !== "none"; }).length;
+    });
+    var tblCount = Object.keys(CONFIG.tables).length;
+    var meta = document.querySelector(".menu-meta span");
+    if (meta) meta.textContent = "共 " + penCount + " 件文具 · " + modCount + " 个配件 · " + tblCount + " 张桌面";
+  })();
   $("cfgStep").textContent = "第 2 / 4 步";
 })();
 
