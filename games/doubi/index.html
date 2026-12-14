@@ -24,14 +24,17 @@
   /* ---------- screens ---------- */
   .screen{
     position:absolute; inset:0; display:none; flex-direction:column;
+    overscroll-behavior:contain;
     padding:16px 16px calc(16px + env(safe-area-inset-bottom));
     opacity:0; transform:translateX(18px);
     transition:opacity .25s ease, transform .25s ease;
     overflow-y:auto; -webkit-overflow-scrolling:touch;
   }
   .screen.active{display:flex; opacity:1; transform:translateX(0)}
+  .screen{overflow-x:hidden}
   .screen.leave{opacity:0; transform:translateX(-18px)}
-  .wrap{width:min(980px,100%); margin:0 auto; flex:1; display:flex; flex-direction:column; min-height:0}
+  .wrap{width:min(980px,100%); margin:0 auto; flex:1; display:flex; flex-direction:column; min-height:0;
+    padding-bottom:84px}
 
   /* ---------- shared ---------- */
   h1{font-size:clamp(26px,5vw,40px); margin:0; letter-spacing:-.02em}
@@ -51,7 +54,8 @@
   .topbar{display:flex; align-items:center; gap:10px; margin-bottom:14px}
   .topbar .back{min-height:40px; padding:8px 14px; font-size:13px; border-radius:12px}
   .topbar .step{margin-left:auto; font-size:11.5px; color:var(--dim); letter-spacing:.08em}
-  .foot{display:flex; gap:10px; padding-top:12px; margin-top:auto}
+  .foot{display:flex; gap:10px; padding-top:12px; margin-top:14px; position:sticky; bottom:0;
+    background:linear-gradient(180deg, transparent, var(--bg) 30%); z-index:5}
   .foot .btn{flex:1}
   .hintline{font-size:11.5px; color:var(--dim); line-height:1.7; margin-top:10px}
 
@@ -70,8 +74,10 @@
 
   /* ---------- configure ---------- */
   .cfg{display:flex; flex-direction:column; gap:12px; min-height:0}
+  .cfg > *{min-width:0}
+  .slots,.stats,.preview{min-width:0}
   @media (min-width:900px){
-    .cfg{display:grid; grid-template-columns:340px 1fr; grid-template-rows:auto 1fr auto; gap:14px 20px}
+    .cfg{display:grid; grid-template-columns:320px minmax(0,1fr); grid-template-rows:auto 1fr auto; gap:14px 20px}
     .cfg .preview{grid-row:1 / span 2}
     .cfg .stats{grid-column:2}
   }
@@ -98,7 +104,9 @@
   .chip.on{border-color:var(--accent); color:var(--text); background:var(--card2)}
   .chip .dot{width:8px; height:8px; border-radius:3px; background:currentColor; opacity:.6}
 
-  .pens{display:grid; grid-template-columns:repeat(auto-fill,minmax(96px,1fr)); gap:8px; max-height:190px; overflow-y:auto; padding-right:4px}
+  .pens{display:grid; grid-template-columns:repeat(auto-fill,minmax(82px,1fr)); gap:8px; max-height:196px; overflow-y:auto; padding-right:4px; min-width:0}
+  .pens::-webkit-scrollbar{width:6px}
+  .pens::-webkit-scrollbar-thumb{background:var(--line2); border-radius:3px}
   .pen-card{
     border:1px solid var(--line); background:var(--card); border-radius:12px; padding:8px 6px 7px;
     text-align:center; cursor:pointer; transition:.12s; min-height:64px;
@@ -117,6 +125,18 @@
   .bar i.sp{background:var(--p1)} .bar i.wt{background:var(--accent)}
   .bar i.fr{background:var(--good)} .bar i.st{background:var(--p2)}
   .combos{font-size:11px; color:var(--dim); line-height:1.6; margin-top:8px; min-height:34px}
+  .nums{display:flex; flex-wrap:wrap; gap:6px 14px; margin-top:10px; padding-top:10px; border-top:1px solid var(--line); font-size:11.5px; color:var(--dim)}
+  .nums b{color:var(--text); font-variant-numeric:tabular-nums}
+  .slot-box{background:rgba(255,255,255,.02); border:1px solid var(--line); border-radius:14px; padding:10px 12px}
+  .slot-box + .slot-box{margin-top:10px}
+  .dot-steps{display:flex; gap:6px; margin-left:auto}
+  .dot-steps i{width:7px; height:7px; border-radius:50%; background:var(--line2); display:block; transition:.2s}
+  .dot-steps i.on{background:var(--accent); transform:scale(1.25)}
+  .pen-card .mini{width:52px; height:14px; display:flex; align-items:center; justify-content:center}
+  .pen-card .mini i{display:block; border-radius:3px; box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+  .stat b{color:var(--text)}
+  .stat .up{color:var(--good)} .stat .down{color:var(--warn)}
+  .preview{box-shadow:0 10px 30px rgba(0,0,0,.25)}
 
   /* ---------- tables ---------- */
   .table-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:12px}
@@ -174,8 +194,12 @@
   .modal .btn{margin-top:16px; width:100%}
 
   @media (max-width:899px){
-    .cfg .pens{max-height:150px}
-    .preview canvas{max-height:120px; object-fit:contain}
+    /* 手机上让内容撑开、整页滚动，而不是内部再套一个滚动条 */
+    .wrap{flex:0 0 auto}
+    .cfg{display:flex}
+    .cfg .pens{max-height:none; overflow:visible; grid-template-columns:repeat(auto-fill,minmax(88px,1fr))}
+    .preview canvas{max-height:130px; object-fit:contain}
+    .screen{padding-bottom:26px}
   }
   @media (max-height:640px){
     .logo{font-size:40px}
@@ -210,6 +234,7 @@
       <div class="topbar">
         <button class="btn back" id="cfgBack">← 返回</button>
         <span class="step" id="cfgStep">第 2 / 4 步</span>
+        <div class="dot-steps" id="dots"><i></i><i></i><i></i><i></i></div>
       </div>
       <h2 id="cfgTitle">玩家 1 配笔</h2>
       <p class="sub" id="cfgSub">选笔型和三个槽位的配件，属性会实时变化。</p>
@@ -225,6 +250,7 @@
           <div class="stat"><span>重量</span><div class="bar"><i class="wt" id="barWt"></i></div><b id="valWt">0</b></div>
           <div class="stat"><span>摩擦</span><div class="bar"><i class="fr" id="barFr"></i></div><b id="valFr">0</b></div>
           <div class="stat"><span>稳定</span><div class="bar"><i class="st" id="barSt"></i></div><b id="valSt">0</b></div>
+          <div class="nums" id="nums"></div>
           <div class="combos" id="comboText"></div>
         </div>
 
@@ -233,15 +259,15 @@
             <div class="slot-title"><b>笔型</b><span>· 形状 / 重量 / 手感</span></div>
             <div class="pens" id="penList"></div>
           </div>
-          <div>
+          <div class="slot-box">
             <div class="slot-title"><b>笔尾</b><span>· 弹射与稳定（单选）</span></div>
             <div class="chips" id="tailList"></div>
           </div>
-          <div>
+          <div class="slot-box">
             <div class="slot-title"><b>笔身</b><span>· 质量与摩擦（单选）</span></div>
             <div class="chips" id="bodyList"></div>
           </div>
-          <div>
+          <div class="slot-box">
             <div class="slot-title"><b>笔尖</b><span>· 碰撞效果（单选）</span></div>
             <div class="chips" id="tipList"></div>
           </div>
@@ -651,6 +677,15 @@
     ctx.closePath();
   }
 
+  function dlt(cur, base, unit) {
+    if (!isFinite(cur) || !isFinite(base) || base === 0) return "";
+    var d = (cur / base - 1) * 100;
+    if (Math.abs(d) < 1) return '<span class="up">≈</span>';
+    var cls = d > 0 ? "up" : "down";
+    var sign = d > 0 ? "▲" : "▼";
+    return '<span class="' + cls + '">' + sign + Math.abs(Math.round(d)) + (unit || "%") + "</span>";
+  }
+
   function updatePreview() {
     var side = state.editing;
     var cfg = side === 1 ? state.p1 : state.p2;
@@ -660,12 +695,17 @@
     $("pvSpec").textContent = pen.len + " × " + pen.thick;
 
     if (pvCtx) {
-      var scale = Math.min(2.4, (pv.width * 0.82) / pen.len);
+      var scale = Math.min(3.6, (pv.width * 0.86) / pen.len);
       drawPenTo(pvCtx, pv.width, pv.height, side, cfg, scale);
     }
 
-    // 数值
     var s = computeSetup(side);
+    var table = CONFIG.tables[state.table];
+    var baseAir = CONFIG.physics.air * table.friction * pen.friction;
+    var baseSpeed = pen.speed;
+    var speedAt60 = s.speed * (CONFIG.physics.speedMin + 0.6 * (CONFIG.physics.speedMax - CONFIG.physics.speedMin));
+    var baseAt60 = baseSpeed * (CONFIG.physics.speedMin + 0.6 * (CONFIG.physics.speedMax - CONFIG.physics.speedMin));
+
     var spd = clamp((s.speed - 0.5) / 1.1, 0, 1);
     var wt = clamp((s.mass - 0.4) / 2.4, 0, 1);
     var fr = clamp((s.air - 0.008) / 0.07, 0, 1);
@@ -675,15 +715,22 @@
     $("barWt").style.width = (wt * 100) + "%";
     $("barFr").style.width = (fr * 100) + "%";
     $("barSt").style.width = (st * 100) + "%";
-    $("valSp").textContent = Math.round(spd * 100);
-    $("valWt").textContent = Math.round(wt * 100);
-    $("valFr").textContent = Math.round(fr * 100);
-    $("valSt").textContent = Math.round(st * 100);
 
-    // 组合提示
+    $("valSp").innerHTML = Math.round(spd * 100) + " " + dlt(s.speed, baseSpeed);
+    $("valWt").innerHTML = Math.round(wt * 100) + " " + dlt(s.mass, pen.mass);
+    $("valFr").innerHTML = Math.round(fr * 100) + " " + dlt(s.air, baseAir);
+    $("valSt").innerHTML = Math.round(st * 100) + " " + dlt(s.stab, 0);
+
+    // 精确数值
+    $("nums").innerHTML =
+      "初速 <b>" + speedAt60.toFixed(1) + "</b> " + dlt(s.speed, baseSpeed) +
+      " · 质量 <b>" + s.mass.toFixed(2) + "×</b> " + dlt(s.mass, pen.mass) +
+      " · 摩擦 <b>" + s.air.toFixed(3) + "</b> " + dlt(s.air, baseAir) +
+      " · 弹性 <b>" + s.rest.toFixed(2) + "</b>" +
+      " · 稳定 <b>" + Math.round(st * 100) + "</b>";
+
     var tips = [];
     var light = s.mass < 0.85, heavy = s.mass > 1.6;
-    var slippery = s.air < 0.022;
     var springy = cfg.tail === "spring" || cfg.tail === "rubber";
     if (springy && light) tips.push("轻笔 + 弹射 → 飞得极远，但很难控制");
     if (cfg.tail === "pad" && heavy) tips.push("重笔 + 防滑垫 → 阵地战，很难被推动");
@@ -701,7 +748,10 @@
       var p = CONFIG.pens[k];
       var el = document.createElement("div");
       el.className = "pen-card" + (cfg.pen === k ? " on" : "");
-      el.innerHTML = '<div class="swatch" style="background:linear-gradient(90deg,' + p.a + ',' + p.c + ')"></div>' +
+      var wpx = Math.round(Math.min(58, p.len / 3));
+      var hpx = Math.max(4, Math.round(p.thick / 2.6));
+      el.innerHTML = '<div class="mini"><i style="width:' + wpx + "px;height:" + hpx +
+        "px;background:linear-gradient(90deg," + p.a + "," + p.c + ')"></i></div>' +
         '<div class="nm">' + p.name + "</div>";
       el.addEventListener("click", function () {
         cfg.pen = k;
@@ -734,6 +784,8 @@
     $("cfgTitle").textContent = "玩家 " + side + " 配笔";
     $("cfgTitle").style.color = side === 1 ? "var(--p1)" : "var(--p2)";
     $("cfgStep").textContent = side === 1 ? "第 2 / 4 步" : "第 3 / 4 步";
+    var dots = document.querySelectorAll("#dots i");
+    for (var d = 0; d < dots.length; d++) dots[d].classList.toggle("on", d === side);
     renderPens();
     renderChips("tail", "tailList", cfg);
     renderChips("body", "bodyList", cfg);
