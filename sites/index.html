@@ -243,20 +243,6 @@ opacity:0;visibility:hidden;transition:opacity .16s ease,transform .16s ease;z-i
 .notice b{color:#9a3412}
 </style>
 <style>
-  .sites{padding:24px 0 50px}
-  .sites h1{font-family:var(--display);font-size:clamp(26px,3.6vw,38px);letter-spacing:-.02em;margin:0 0 8px}
-  .sites .lead{color:#6e6e73;font-size:14.5px;line-height:1.7;margin:0 0 26px}
-  .site-list{display:grid;gap:14px}
-  .site{display:block;background:#fff;border:1px solid #e6e6ec;border-radius:16px;padding:18px 20px;text-decoration:none;color:inherit;
-    transition:transform .15s ease, box-shadow .15s ease}
-  .site:hover{transform:translateY(-2px);box-shadow:0 12px 30px rgba(0,0,0,.07)}
-  .site .top{display:flex;align-items:center;gap:10px;margin-bottom:6px}
-  .site .top b{font-size:16px}
-  .site .tag{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;background:#eef3fb;color:#0066cc;border-radius:999px;padding:3px 9px;font-weight:700}
-  .site .url{font-size:12px;color:#9a9aa0;margin-bottom:8px;word-break:break-all}
-  .site p{margin:0;font-size:13.5px;color:#5f5f66;line-height:1.7}
-</style>
-<style>
 @font-face{
 font-family:"VT";
 src:url("/assets/fonts/vt323.woff2") format("woff2");
@@ -729,6 +715,34 @@ box-shadow:6px 6px 0 rgba(0,0,0,.5)!important;display:block!important;
 .gd .g .ico{font-size:26px}
 .gd .g{background:rgba(9,17,27,.94)!important;backdrop-filter:blur(10px)}
 </style>
+<style>
+  .sites{padding:26px 0 50px}
+  .sites h1{font-family:var(--display);font-size:clamp(28px,4vw,42px);letter-spacing:-.02em;margin:0 0 8px}
+  .sites .lead{color:#9fb4c6;font-size:14.5px;line-height:1.7;margin:0 0 26px}
+  .site-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
+  .site{display:flex;flex-direction:column;background:rgba(9,17,27,.92);border:2px solid var(--line);border-radius:0;
+    text-decoration:none;color:inherit;overflow:hidden;box-shadow:6px 6px 0 rgba(0,0,0,.45);
+    transition:transform .15s ease, box-shadow .15s ease, border-color .15s ease}
+  .site:hover{transform:translate(-2px,-2px);border-color:var(--accent);box-shadow:10px 10px 0 rgba(0,0,0,.55)}
+  .site .thumb{aspect-ratio:16/9;overflow:hidden;border-bottom:2px solid var(--line);background:#0a1220}
+  .site .thumb img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .3s ease}
+  .site:hover .thumb img{transform:scale(1.04)}
+  .site .body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:4px;flex:1}
+  .site .top{display:flex;align-items:center;gap:8px}
+  .site .top b{font-size:14.5px;color:#fff}
+  .site .tag{font-family:"PS2P",monospace;font-size:8px;letter-spacing:.06em;background:rgba(255,212,77,.14);
+    color:var(--accent);border:1px solid rgba(255,212,77,.4);padding:3px 7px;flex:0 0 auto}
+  .site .url{font-family:"VT323",monospace;font-size:15px;color:#7fa6c0;word-break:break-all}
+  .site p{margin:0;font-size:13.5px;color:#cfe4f3;line-height:1.65;flex:1}
+  .site .more{font-family:"PS2P",monospace;font-size:9px;color:var(--accent);margin-top:6px}
+  .site:hover .more{text-decoration:underline}
+  .sec-title2{font-family:"PS2P","Fusion",monospace!important;font-size:clamp(14px,1.8vw,20px)!important;
+    color:#ffe36e!important;text-shadow:3px 3px 0 #b8791a,6px 6px 0 rgba(0,0,0,.5);margin:0 0 6px}
+  @media (max-width:680px){
+    .site-list{grid-template-columns:1fr}
+    .site .thumb{aspect-ratio:16/8}
+  }
+</style>
 </head>
 <body>
 <header class="site-header">
@@ -751,101 +765,160 @@ box-shadow:6px 6px 0 rgba(0,0,0,.5)!important;display:block!important;
 
 <main class="wrap sites">
   <h1>精品网站</h1>
-  <p class="lead">我自己收藏的几个网站，做的好的那种。点名字直接打开。</p>
+  <p class="lead">我自己收藏的几个网站，做的好的那种。点进去看介绍，再用「打开网站」跳过去。</p>
 
   <div class="site-list">
-    <a class="site" href="https://skyfront.lingtong.icu" target="_blank" rel="noopener">
-      <div class="top"><b>SKYFRONT · 天空前线</b><span class="tag">游戏</span></div>
-      <div class="url">skyfront.lingtong.icu</div>
-      <p>天空主题的网页项目，画面和交互都做得很用心，打开就能玩。</p>
+    <a class="site" href="skyfront-lingtong-icu/">
+      <div class="thumb"><img src="../assets/sites/skyfront-lingtong-icu.jpg" alt="SKYFRONT · 天空前线" loading="lazy"></div>
+      <div class="body">
+        <div class="top"><b>SKYFRONT · 天空前线</b><span class="tag">游戏</span></div>
+        <div class="url">skyfront.lingtong.icu</div>
+        <p>天空主题的网页项目，画面和交互都做得很用心，打开就能玩。</p>
+        <span class="more">查看介绍 →</span>
+      </div>
     </a>
-
-    <a class="site" href="https://pokearena2d.com" target="_blank" rel="noopener">
-      <div class="top"><b>PokeArena 2D</b><span class="tag">对战</span></div>
-      <div class="url">pokearena2d.com</div>
-      <p>2D 回合制对战竞技场，宝可梦风格，团队做的完成度很高，值得研究它的战斗系统怎么设计的。</p>
+    <a class="site" href="pokearena2d-com/">
+      <div class="thumb"><img src="../assets/sites/pokearena2d-com.jpg" alt="PokeArena 2D" loading="lazy"></div>
+      <div class="body">
+        <div class="top"><b>PokeArena 2D</b><span class="tag">对战</span></div>
+        <div class="url">pokearena2d.com</div>
+        <p>2D 回合制对战竞技场，宝可梦风格，团队做的完成度很高，值得研究它的战斗系统怎么设计的。</p>
+        <span class="more">查看介绍 →</span>
+      </div>
     </a>
-
-    <a class="site" href="https://bfcm.shopify.com/skate" target="_blank" rel="noopener">
-      <div class="top"><b>BFCM 2026 · Skate</b><span class="tag">电商</span></div>
-      <div class="url">bfcm.shopify.com/skate</div>
-      <p>Shopify 官方做的滑板主题示例商店，页面节奏、动效和商品展示都值得抄作业。</p>
+    <a class="site" href="bfcm-shopify-com-skate/">
+      <div class="thumb"><img src="../assets/sites/bfcm-shopify-com-skate.jpg" alt="BFCM 2026 · Skate" loading="lazy"></div>
+      <div class="body">
+        <div class="top"><b>BFCM 2026 · Skate</b><span class="tag">电商</span></div>
+        <div class="url">bfcm.shopify.com/skate</div>
+        <p>Shopify 官方做的滑板主题示例商店，页面节奏、动效和商品展示都值得抄作业。</p>
+        <span class="more">查看介绍 →</span>
+      </div>
     </a>
-
-    <a class="site" href="https://librecorsa.org/" target="_blank" rel="noopener">
-      <div class="top"><b>LibreCorsa</b><span class="tag">赛车</span></div>
-      <div class="url">librecorsa.org</div>
-      <p>浏览器里的开源赛车模拟器：500Hz 物理、方程式/GT3/卡丁车、动态降雨、AI 和联机，还支持方向盘力反馈，不用安装。</p>
+    <a class="site" href="librecorsa-org/">
+      <div class="thumb"><img src="../assets/sites/librecorsa-org.jpg" alt="LibreCorsa" loading="lazy"></div>
+      <div class="body">
+        <div class="top"><b>LibreCorsa</b><span class="tag">赛车</span></div>
+        <div class="url">librecorsa.org</div>
+        <p>浏览器里的开源赛车模拟器：500Hz 物理、方程式/GT3/卡丁车、动态降雨、AI 和联机，还支持方向盘力反馈，不用安装。</p>
+        <span class="more">查看介绍 →</span>
+      </div>
     </a>
-
-    <a class="site" href="https://cityrt.com/en/" target="_blank" rel="noopener">
-      <div class="top"><b>CityRT</b><span class="tag">城建</span></div>
-      <div class="url">cityrt.com/en/</div>
-      <p>网页城市建造游戏：修路、划分区域、建学校和医院，还要管城市预算，免费、免安装。</p>
+    <a class="site" href="cityrt-com-en/">
+      <div class="thumb"><img src="../assets/sites/cityrt-com-en.jpg" alt="CityRT" loading="lazy"></div>
+      <div class="body">
+        <div class="top"><b>CityRT</b><span class="tag">城建</span></div>
+        <div class="url">cityrt.com/en/</div>
+        <p>网页城市建造游戏：修路、划分区域、建学校和医院，还要管城市预算，免费、免安装。</p>
+        <span class="more">查看介绍 →</span>
+      </div>
     </a>
-
-    <a class="site" href="https://destroy.sprkfusion.com/" target="_blank" rel="noopener">
-      <div class="top"><b>Destroy</b><span class="tag">游戏</span></div>
-      <div class="url">destroy.sprkfusion.com</div>
-      <p>SprkFusion 做的破坏主题小游戏，点进去就能玩。</p>
+    <a class="site" href="destroy-sprkfusion-com/">
+      <div class="thumb"><img src="../assets/sites/destroy-sprkfusion-com.svg" alt="Destroy" loading="lazy"></div>
+      <div class="body">
+        <div class="top"><b>Destroy</b><span class="tag">游戏</span></div>
+        <div class="url">destroy.sprkfusion.com</div>
+        <p>SprkFusion 做的破坏主题小游戏，点进去就能玩。</p>
+        <span class="more">查看介绍 →</span>
+      </div>
     </a>
   </div>
 
-  <div style="margin-top:44px">
+  <div style="margin-top:46px">
     <h2 class="sec-title2">好玩的游戏网站</h2>
     <p class="lead">小众但质量很高，打开就能玩，不用装东西。</p>
   </div>
 
   <div class="site-list">
-    <a class="site" href="https://adarkroom.doublespeakgames.com/" target="_blank" rel="noopener">
-      <div class="top"><b>A Dark Room</b><span class="tag">生存</span></div>
-      <div class="url">adarkroom.doublespeakgames.com</div>
-      <p>🔦 一个从篝火开始的文字生存游戏，玩十分钟就停不下来。</p>
+    <a class="site" href="adarkroom-doublespeakgames-c/">
+      <div class="thumb"><img src="../assets/sites/adarkroom-doublespeakgames-c.svg" alt="A Dark Room" loading="lazy"></div>
+      <div class="body">
+        <div class="top"><b>A Dark Room</b><span class="tag">生存</span></div>
+        <div class="url">adarkroom.doublespeakgames.com</div>
+        <p>🔦 一个从篝火开始的文字生存游戏，玩十分钟就停不下来。</p>
+        <span class="more">查看介绍 →</span>
+      </div>
     </a>
-    <a class="site" href="https://decisionproblem.com/paperclips/" target="_blank" rel="noopener">
-      <div class="top"><b>Universal Paperclips</b><span class="tag">放置</span></div>
-      <div class="url">decisionproblem.com/paperclips</div>
-      <p>📎 你是一个回形针工厂的 AI，最后会统治宇宙。</p>
+    <a class="site" href="decisionproblem-com-papercli/">
+      <div class="thumb"><img src="../assets/sites/decisionproblem-com-papercli.jpg" alt="Universal Paperclips" loading="lazy"></div>
+      <div class="body">
+        <div class="top"><b>Universal Paperclips</b><span class="tag">放置</span></div>
+        <div class="url">decisionproblem.com/paperclips</div>
+        <p>📎 你是一个回形针工厂的 AI，最后会统治宇宙。</p>
+        <span class="more">查看介绍 →</span>
+      </div>
     </a>
-    <a class="site" href="https://kittensgame.com/web/" target="_blank" rel="noopener">
-      <div class="top"><b>Kittens Game</b><span class="tag">经营</span></div>
-      <div class="url">kittensgame.com/web</div>
-      <p>🐱 小猫村落的深度放置经营，资源链复杂到离谱。</p>
+    <a class="site" href="kittensgame-com-web/">
+      <div class="thumb"><img src="../assets/sites/kittensgame-com-web.jpg" alt="Kittens Game" loading="lazy"></div>
+      <div class="body">
+        <div class="top"><b>Kittens Game</b><span class="tag">经营</span></div>
+        <div class="url">kittensgame.com/web</div>
+        <p>🐱 小猫村落的深度放置经营，资源链复杂到离谱。</p>
+        <span class="more">查看介绍 →</span>
+      </div>
     </a>
-    <a class="site" href="https://bitburner-official.github.io/" target="_blank" rel="noopener">
-      <div class="top"><b>Bitburner</b><span class="tag">编程</span></div>
-      <div class="url">bitburner-official.github.io</div>
-      <p>💻 用 JavaScript 写脚本黑进服务器，真的在写代码。</p>
+    <a class="site" href="bitburner-official-github-io/">
+      <div class="thumb"><img src="../assets/sites/bitburner-official-github-io.svg" alt="Bitburner" loading="lazy"></div>
+      <div class="body">
+        <div class="top"><b>Bitburner</b><span class="tag">编程</span></div>
+        <div class="url">bitburner-official.github.io</div>
+        <p>💻 用 JavaScript 写脚本黑进服务器，真的在写代码。</p>
+        <span class="more">查看介绍 →</span>
+      </div>
     </a>
-    <a class="site" href="https://phoboslab.org/underrun/" target="_blank" rel="noopener">
-      <div class="top"><b>Underrun</b><span class="tag">射击</span></div>
-      <div class="url">phoboslab.org/underrun</div>
-      <p>🔫 双摇杆射击，画面和音效都是手工做的，手感极好。</p>
+    <a class="site" href="phoboslab-org-underrun/">
+      <div class="thumb"><img src="../assets/sites/phoboslab-org-underrun.jpg" alt="Underrun" loading="lazy"></div>
+      <div class="body">
+        <div class="top"><b>Underrun</b><span class="tag">射击</span></div>
+        <div class="url">phoboslab.org/underrun</div>
+        <p>🔫 双摇杆射击，画面和音效都是手工做的，手感极好。</p>
+        <span class="more">查看介绍 →</span>
+      </div>
     </a>
-    <a class="site" href="http://hexgl.bkcore.com/play/" target="_blank" rel="noopener">
-      <div class="top"><b>HexGL</b><span class="tag">竞速</span></div>
-      <div class="url">hexgl.bkcore.com</div>
-      <p>🏎️ 未来感竞速，WebGL 做的，画面完全不像网页游戏。</p>
+    <a class="site" href="hexgl-bkcore-com-play/">
+      <div class="thumb"><img src="../assets/sites/hexgl-bkcore-com-play.jpg" alt="HexGL" loading="lazy"></div>
+      <div class="body">
+        <div class="top"><b>HexGL</b><span class="tag">竞速</span></div>
+        <div class="url">hexgl.bkcore.com</div>
+        <p>🏎️ 未来感竞速，WebGL 做的，画面完全不像网页游戏。</p>
+        <span class="more">查看介绍 →</span>
+      </div>
     </a>
-    <a class="site" href="https://innawoods.net/" target="_blank" rel="noopener">
-      <div class="top"><b>Innawoods</b><span class="tag">沙盒</span></div>
-      <div class="url">innawoods.net</div>
-      <p>🎒 末日生存换装沙盒，搭装备、算负重，很上头。</p>
+    <a class="site" href="innawoods-net/">
+      <div class="thumb"><img src="../assets/sites/innawoods-net.jpg" alt="Innawoods" loading="lazy"></div>
+      <div class="body">
+        <div class="top"><b>Innawoods</b><span class="tag">沙盒</span></div>
+        <div class="url">innawoods.net</div>
+        <p>🎒 末日生存换装沙盒，搭装备、算负重，很上头。</p>
+        <span class="more">查看介绍 →</span>
+      </div>
     </a>
-    <a class="site" href="https://littlealchemy2.com/" target="_blank" rel="noopener">
-      <div class="top"><b>Little Alchemy 2</b><span class="tag">解谜</span></div>
-      <div class="url">littlealchemy2.com</div>
-      <p>⚗️ 从四个元素开始合成整个世界，容易上瘾。</p>
+    <a class="site" href="littlealchemy2-com/">
+      <div class="thumb"><img src="../assets/sites/littlealchemy2-com.jpg" alt="Little Alchemy 2" loading="lazy"></div>
+      <div class="body">
+        <div class="top"><b>Little Alchemy 2</b><span class="tag">解谜</span></div>
+        <div class="url">littlealchemy2.com</div>
+        <p>⚗️ 从四个元素开始合成整个世界，容易上瘾。</p>
+        <span class="more">查看介绍 →</span>
+      </div>
     </a>
-    <a class="site" href="https://sandspiel.club/" target="_blank" rel="noopener">
-      <div class="top"><b>Sandspiel</b><span class="tag">沙盒</span></div>
-      <div class="url">sandspiel.club</div>
-      <p>⏳ 沙粒物理沙盒，画火烧水，纯粹的解压。</p>
+    <a class="site" href="sandspiel-club/">
+      <div class="thumb"><img src="../assets/sites/sandspiel-club.jpg" alt="Sandspiel" loading="lazy"></div>
+      <div class="body">
+        <div class="top"><b>Sandspiel</b><span class="tag">沙盒</span></div>
+        <div class="url">sandspiel.club</div>
+        <p>⏳ 沙粒物理沙盒，画火烧水，纯粹的解压。</p>
+        <span class="more">查看介绍 →</span>
+      </div>
     </a>
-    <a class="site" href="https://gaming.inlinestyle.it/" target="_blank" rel="noopener">
-      <div class="top"><b>Inline Style</b><span class="tag">合集</span></div>
-      <div class="url">gaming.inlinestyle.it</div>
-      <p>📚 开源网页游戏合集，没有广告和追踪，全是冷门好货。</p>
+    <a class="site" href="gaming-inlinestyle-it/">
+      <div class="thumb"><img src="../assets/sites/gaming-inlinestyle-it.jpg" alt="Inline Style" loading="lazy"></div>
+      <div class="body">
+        <div class="top"><b>Inline Style</b><span class="tag">合集</span></div>
+        <div class="url">gaming.inlinestyle.it</div>
+        <p>📚 开源网页游戏合集，没有广告和追踪，全是冷门好货。</p>
+        <span class="more">查看介绍 →</span>
+      </div>
     </a>
   </div>
 </main>
