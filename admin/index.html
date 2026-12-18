@@ -1214,7 +1214,7 @@ box-shadow:6px 6px 0 rgba(0,0,0,.5)!important;display:block!important;
       if (res.error) { $("err").textContent = res.error.message; return; }
       var d = res.data || {};
       if (d.error) { $("err").textContent = "Wrong passphrase."; return; }
-      try { localStorage.setItem("mochi_admin_pass", pass); } catch (e) {}
+      try { sessionStorage.setItem("mochi_admin_pass", pass); } catch (e) {}
       $("gate").classList.add("hidden"); $("panel").classList.remove("hidden");
       render(d);
       setInterval(load, 60000);
@@ -1237,7 +1237,7 @@ box-shadow:6px 6px 0 rgba(0,0,0,.5)!important;display:block!important;
     $("unlock").addEventListener("click", unlock);
     $("pass").addEventListener("keydown", function (e) { if (e.key === "Enter") unlock(); });
     try {
-      var saved = localStorage.getItem("mochi_admin_pass");
+      var saved = sessionStorage.getItem("mochi_admin_pass");
       if (saved) { $("pass").value = saved; unlock(); }
     } catch (e) {}
   }
