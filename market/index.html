@@ -749,6 +749,92 @@ box-shadow:6px 6px 0 rgba(0,0,0,.5)!important;display:block!important;
 .gd .g .meta{color:#8ea6bc!important;font-family:"PS2P",monospace!important;font-size:8px!important;margin-top:10px!important}
 .gd .g .ico{font-size:26px}
 .gd .g{background:rgba(9,17,27,.94)!important;backdrop-filter:blur(10px)}
+@media (max-width:860px){
+.nav-links{flex-wrap:wrap!important; overflow:visible!important; row-gap:4px; justify-content:flex-start!important}
+.nav-links::-webkit-scrollbar{display:none}
+.navigation{flex-wrap:wrap!important}
+}
+</style>
+  <style>
+:root{
+--clay-font:"Yuanti SC","圆体-简","幼圆","YouYuan","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+--clay-ink:#3B3A7D;
+--clay-body:#55558C;
+--clay-pink:#FF6FA5; --clay-pink-d:#E14C85;
+--clay-yellow:#FFD23F; --clay-yellow-d:#D9A800;
+--clay-mint:#4ECDC4; --clay-purple:#9B8CFF; --clay-blue:#5BA8FF;
+--clay-sh-d:rgba(120,110,170,.20);
+--clay-sh-l:rgba(255,255,255,.95);
+}
+html body, body{
+background:
+radial-gradient(1100px 720px at 8% 4%, rgba(255,196,220,.7) 0%, transparent 58%),
+radial-gradient(1000px 760px at 92% 10%, rgba(180,220,255,.68) 0%, transparent 60%),
+radial-gradient(1200px 800px at 78% 96%, rgba(255,240,170,.6) 0%, transparent 62%),
+#FBF8FF !important;
+background-attachment:fixed !important;
+font-family:var(--clay-font) !important;
+letter-spacing:.02em !important;
+}
+html body h1, html body h2, html body .display, html body .hero h1{
+color:var(--clay-ink) !important;
+font-family:var(--clay-font) !important;
+font-weight:800 !important;
+letter-spacing:.03em !important;
+text-shadow:none !important;
+}
+html body .site-header, html body .nav{
+background:rgba(255,255,255,.55) !important;
+-webkit-backdrop-filter:saturate(160%) blur(18px) !important;
+backdrop-filter:saturate(160%) blur(18px) !important;
+box-shadow:0 6px 24px var(--clay-sh-d) !important;
+}
+html body .navigation .brand, html body .brand{ color:var(--clay-ink) !important; font-weight:800 !important; }
+html body .navigation .brand .mark, html body .brand .mark{
+background:linear-gradient(145deg,var(--clay-pink),var(--clay-purple)) !important;
+border-radius:10px !important;
+box-shadow:3px 4px 8px var(--clay-sh-d),inset 2px 2px 5px rgba(255,255,255,.6) !important;
+}
+html body .btn-primary, html body .btn.btn-primary, html body button.primary{
+background:var(--clay-pink) !important;
+color:#fff !important;
+border:0 !important;
+border-radius:22px !important;
+font-weight:800 !important;
+box-shadow:0 5px 0 var(--clay-pink-d),5px 8px 16px var(--clay-sh-d),inset 2px 2px 6px rgba(255,255,255,.5) !important;
+transition:transform .12s cubic-bezier(.3,1.3,.5,1),box-shadow .12s !important;
+}
+html body .btn-primary:hover{ filter:brightness(1.05) !important; transform:translateY(-2px) !important; }
+html body .btn-primary:active{
+transform:translateY(5px) !important;
+box-shadow:0 0 0 transparent,2px 3px 8px var(--clay-sh-d),inset 2px 2px 6px rgba(255,255,255,.35) !important;
+}
+html body .btn-primary.pop{ animation:clay-lite-pop .42s cubic-bezier(.3,1.35,.5,1) !important; }
+@keyframes clay-lite-pop{
+0%{transform:translateY(0) scale(1)} 32%{transform:translateY(6px) scale(.94)}
+64%{transform:translateY(-3px) scale(1.05)} 100%{transform:translateY(0) scale(1)}
+}
+html body .nav-links a, html body .menu-trigger{
+color:var(--clay-ink)!important; opacity:1!important; font-weight:800!important;
+}
+html body .nav-links a:hover, html body .menu-trigger:hover{ color:var(--clay-pink)!important; }
+html body .nav-links .account-nav-link{
+color:#fff!important; background:var(--clay-pink)!important; border-color:transparent!important;
+padding:7px 14px!important; border-radius:999px!important;
+}
+html body .site-footer{
+background:rgba(255,255,255,.55)!important; border-top:1px solid rgba(120,110,170,.18)!important;
+;color:var(--clay-body)!important}
+html body .site-footer a{ color:var(--clay-body)!important; }
+html body #chatFab{
+background:var(--clay-pink)!important; color:#fff!important; border:0!important; border-radius:50%!important;
+box-shadow:0 6px 0 var(--clay-pink-d),6px 8px 18px var(--clay-sh-d)!important;
+}
+html{ background:#FBF8FF!important; }
+html body #lhRig, html body #lhLamp, html body #lhShade, html body #lhWarm, html body .lhBeamWrap{ display:none!important; }
+::-webkit-scrollbar{ width:10px; height:10px; }
+::-webkit-scrollbar-track{ background:#f4eefc; }
+::-webkit-scrollbar-thumb{ background:#d9c9f7; border-radius:999px; }
 </style>
 </head>
 <body>
@@ -1503,6 +1589,69 @@ box-shadow:6px 6px 0 rgba(0,0,0,.5)!important;display:block!important;
 
   window.addEventListener("resize", place);
   place();
+})();
+
+</script>
+<script>
+/* Clay Pop 交互层：按钮点击回弹 + 首页 Mochi 黏土展示注入 */
+(function () {
+  function ready(fn) {
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", fn);
+    else fn();
+  }
+
+  ready(function () {
+    // 1) 按钮点击弹一下
+    document.addEventListener("click", function (e) {
+      var b = e.target.closest(".btn,.px-btn,.btn-primary,.btn-ghost,.btn-quiet");
+      if (!b) return;
+      b.classList.remove("pop");
+      void b.offsetWidth;
+      b.classList.add("pop");
+      setTimeout(function () { b.classList.remove("pop"); }, 460);
+    });
+
+    // 2) 仅首页 hero 注入 Mochi 黏土展示卡（用原来的 mochi.png，不重画形象）
+    //    .scene-inner 是首页专有结构，避免在其他工具页误插入
+    var scene = document.querySelector(".scene-inner");
+    if (scene && !document.querySelector(".clay-mochi")) {
+      // 让 hero 变成左右分栏：包一层 clay-hero
+      scene.classList.add("clay-hero");
+      var wrap = document.createElement("div");
+      wrap.className = "clay-hero-text";
+      while (scene.firstChild) wrap.appendChild(scene.firstChild);
+
+      var pet = document.createElement("div");
+      pet.className = "clay-mochi";
+      pet.title = "戳一下 Mochi";
+      pet.innerHTML = '<img src="assets/mochi.png" alt="Mochi">';
+
+      var stage = document.createElement("div");
+      stage.className = "clay-mochi-stage";
+      stage.appendChild(pet);
+
+      scene.appendChild(wrap);
+      scene.appendChild(stage);
+
+      pet.addEventListener("click", function () {
+        pet.classList.remove("pop");
+        void pet.offsetWidth;
+        pet.classList.add("pop");
+        setTimeout(function () { pet.classList.remove("pop"); }, 640);
+      });
+    }
+  });
+
+  // 3) 注入 hero 分栏所需的内联样式（避免改动原文件大量 CSS）
+  var css = document.createElement("style");
+  css.textContent =
+    ".scene-inner.clay-hero,.hero.clay-hero{display:flex!important;align-items:center;justify-content:space-between;gap:36px;" +
+    "max-width:1060px;margin:0 auto;padding:0 24px}" +
+    ".clay-hero-text{flex:1 1 auto;min-width:0;max-width:620px}" +
+    ".clay-mochi-stage{flex:0 0 auto;display:flex;align-items:center;justify-content:center;z-index:3}" +
+    "@media(max-width:900px){.scene-inner.clay-hero,.hero.clay-hero{flex-direction:column;align-items:flex-start}" +
+    ".clay-mochi-stage{margin:26px auto 0}.clay-mochi{width:170px;height:170px}}";
+  document.head.appendChild(css);
 })();
 
 </script>
