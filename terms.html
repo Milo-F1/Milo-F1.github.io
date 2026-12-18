@@ -715,6 +715,236 @@ box-shadow:6px 6px 0 rgba(0,0,0,.5)!important;display:block!important;
 .gd .g .meta{color:#8ea6bc!important;font-family:"PS2P",monospace!important;font-size:8px!important;margin-top:10px!important}
 .gd .g .ico{font-size:26px}
 .gd .g{background:rgba(9,17,27,.94)!important;backdrop-filter:blur(10px)}
+@media (max-width:860px){
+.nav-links{flex-wrap:wrap!important; overflow:visible!important; row-gap:4px; justify-content:flex-start!important}
+.nav-links::-webkit-scrollbar{display:none}
+.navigation{flex-wrap:wrap!important}
+}
+</style>
+  <style>
+:root{
+--clay-ink:#3B3A7D;
+--clay-body:#55558C;
+--clay-muted:#8b8ab5;
+--clay-pink:#FF6FA5; --clay-pink-d:#E14C85;
+--clay-yellow:#FFD23F; --clay-yellow-d:#D9A800;
+--clay-mint:#4ECDC4; --clay-mint-d:#2FA9A1;
+--clay-purple:#9B8CFF; --clay-purple-d:#7564E8;
+--clay-blue:#5BA8FF; --clay-blue-d:#3585E0;
+--clay-card:#fff;
+--clay-sh-d:rgba(120,110,170,.20);
+--clay-sh-l:rgba(255,255,255,.95);
+--clay-radius:34px;
+--clay-font:"Yuanti SC","圆体-简","幼圆","YouYuan","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+}
+html body,
+body{
+background:
+radial-gradient(1100px 720px at 8% 4%, rgba(255,196,220,.75) 0%, transparent 58%),
+radial-gradient(1000px 760px at 92% 10%, rgba(180,220,255,.72) 0%, transparent 60%),
+radial-gradient(1200px 800px at 78% 96%, rgba(255,240,170,.66) 0%, transparent 62%),
+radial-gradient(900px 700px at 12% 92%, rgba(200,230,255,.5) 0%, transparent 60%),
+#FBF8FF !important;
+background-attachment:fixed !important;
+color:var(--clay-body) !important;
+font-family:var(--clay-font) !important;
+letter-spacing:.02em !important;
+}
+html body h1, html body h2, html body h3, html body h4,
+html body .display, html body .scene-title, html body .scene-title span,
+html body .hero h1, html body .about-hero h1,
+html body b, html body strong{
+color:var(--clay-ink) !important;
+font-family:var(--clay-font) !important;
+font-weight:800 !important;
+letter-spacing:.03em !important;
+text-shadow:none !important;
+}
+html body p, html body .scene-sub, html body .lead, html body .muted,
+html body .scene-stats span, html body li{ color:var(--clay-body) !important; }
+html body .site-header,
+html body .nav{
+background:rgba(255,255,255,.55) !important;
+-webkit-backdrop-filter:saturate(160%) blur(18px) !important;
+backdrop-filter:saturate(160%) blur(18px) !important;
+border-bottom:1px solid rgba(255,255,255,.7) !important;
+box-shadow:0 6px 24px var(--clay-sh-d) !important;
+}
+html body .navigation .brand,
+html body .brand{ color:var(--clay-ink) !important; font-weight:800 !important; }
+html body .navigation .brand .mark,
+html body .brand .mark{
+background:linear-gradient(145deg,var(--clay-pink),var(--clay-purple)) !important;
+border-radius:10px !important;
+box-shadow:3px 4px 8px var(--clay-sh-d),inset 2px 2px 5px rgba(255,255,255,.6) !important;
+}
+html body .nav-links a,
+html body .menu-trigger{ color:var(--clay-body) !important; opacity:1 !important; font-weight:600 !important; }
+html body .nav-links a:hover, html body .menu-trigger:hover{ color:var(--clay-pink) !important; }
+html body .nav-links .account-nav-link{
+background:var(--clay-pink) !important; color:#fff !important;
+border:0 !important; font-weight:800 !important;
+box-shadow:0 4px 0 var(--clay-pink-d),4px 7px 14px var(--clay-sh-d) !important;
+}
+html body .btn,
+html body .btn-primary,
+html body .btn-ghost,
+html body .btn-quiet,
+html body .px-btn,
+html body .cbtn,
+html body button.primary{
+border:0 !important;
+border-radius:22px !important;
+font-weight:800 !important;
+letter-spacing:.01em !important;
+padding:13px 24px !important;
+transition:transform .12s cubic-bezier(.3,1.3,.5,1),box-shadow .12s !important;
+position:relative !important;
+box-shadow:0 6px 0 var(--clay-pink-d),7px 11px 20px var(--clay-sh-d),-5px -5px 14px var(--clay-sh-l),inset 2px 2px 6px rgba(255,255,255,.5) !important;
+background:var(--clay-pink) !important;
+color:#fff !important;
+text-shadow:none !important;
+}
+html body .btn-primary, html body .px-btn.primary, html body button.primary{
+background:var(--clay-pink) !important; color:#fff !important;
+box-shadow:0 6px 0 var(--clay-pink-d),7px 11px 20px var(--clay-sh-d),-5px -5px 14px var(--clay-sh-l),inset 2px 2px 6px rgba(255,255,255,.5) !important;
+}
+html body .btn-ghost, html body .px-btn:not(.primary){
+background:var(--clay-card) !important;
+color:var(--clay-ink) !important;
+box-shadow:0 6px 0 #e2dff2,7px 11px 20px var(--clay-sh-d),-5px -5px 14px var(--clay-sh-l),inset 2px 2px 6px #fff !important;
+}
+html body .btn-quiet{
+background:var(--clay-yellow) !important; color:#6b4f00 !important;
+box-shadow:0 6px 0 var(--clay-yellow-d),7px 11px 20px var(--clay-sh-d),inset 2px 2px 6px rgba(255,255,255,.5) !important;
+}
+html body .btn-primary:hover, html body .px-btn:hover, html body .btn:hover{
+filter:brightness(1.05) !important;
+transform:translateY(-2px) !important;
+color:#fff !important; text-decoration:none !important;
+}
+html body .btn:active, html body .px-btn:active, html body .btn-primary:active{
+transform:translateY(6px) !important;
+box-shadow:0 0 0 transparent,2px 3px 8px var(--clay-sh-d),inset 2px 2px 6px rgba(255,255,255,.35) !important;
+}
+html body .btn.pop, html body .px-btn.pop, html body .btn-primary.pop{ animation:clay-pop .42s cubic-bezier(.3,1.35,.5,1) !important; }
+@keyframes clay-pop{
+0%{transform:translateY(0) scale(1)}
+32%{transform:translateY(7px) scale(.93)}
+64%{transform:translateY(-4px) scale(1.06)}
+100%{transform:translateY(0) scale(1)}
+}
+html body .card,
+html body .feat,
+html body .fact,
+html body .mock,
+html body .panel,
+html body .clay-card,
+html body .g,
+html body .proj{
+background:var(--clay-card) !important;
+border:1px solid rgba(255,255,255,.9) !important;
+border-radius:var(--clay-radius) !important;
+box-shadow:9px 10px 24px var(--clay-sh-d),-7px -7px 20px var(--clay-sh-l) !important;
+transition:transform .22s cubic-bezier(.3,1.2,.5,1),box-shadow .22s !important;
+}
+html body .card:hover, html body .feat:hover, html body .g:hover, html body .proj:hover{
+transform:translateY(-5px) !important;
+box-shadow:12px 16px 32px var(--clay-sh-d),-8px -8px 22px var(--clay-sh-l) !important;
+}
+html body .fi, html body .card .ico, html body .g .ico{
+border-radius:22px !important;
+background:var(--clay-mint) !important;
+color:#fff !important;
+box-shadow:4px 5px 12px var(--clay-sh-d),inset 2px 2px 6px rgba(255,255,255,.55) !important;
+}
+html body .feat:nth-child(3n+1) .fi, html body .card:nth-child(3n+1) .ico{ background:var(--clay-pink) !important; }
+html body .feat:nth-child(3n+2) .fi, html body .card:nth-child(3n+2) .ico{ background:var(--clay-yellow) !important; color:#6b4f00 !important; }
+html body .feat:nth-child(3n) .fi, html body .card:nth-child(3n) .ico{ background:var(--clay-purple) !important; }
+html body .feat b, html body .card h3{ color:var(--clay-ink) !important; }
+html body .feat p, html body .card p, html body .fact{ color:var(--clay-body) !important; }
+html body .feat span, html body .card .go, html body a{ color:var(--clay-blue-d) !important; }
+html body .scene-kicker, html body .eyebrow, html body .sec-label{
+color:var(--clay-pink) !important;
+font-weight:800 !important;
+text-transform:uppercase !important;
+}
+html body footer, html body .site-footer{
+background:rgba(255,255,255,.5) !important;
+border-top:1px solid rgba(255,255,255,.8) !important;
+;color:var(--clay-body)!important}
+html body #lhRig,
+html body #lhLamp,
+html body #lhShade,
+html body #lhWarm,
+html body .lhBeamWrap{ display:none !important; }
+html body::before,
+html body::after{ background:none !important; display:none !important; }
+html body .scene::before,
+html body .scene::after,
+html body .hero::before{ display:none !important; }
+html body .scene{ background:transparent !important; }
+html body .scene:before{ display:none !important; }
+html body .scene-water, html body .scene-hint{ display:none !important; }
+html body .scene-title span{ font-size:clamp(40px,6vw,68px) !important; font-weight:800 !important; letter-spacing:-.03em !important; }
+html body .scene-title em{ color:var(--clay-purple-d) !important; font-style:normal !important; }
+.clay-mochi{
+width:220px;height:220px;border-radius:50%;
+display:grid;place-items:center;position:relative;flex:none;
+background:radial-gradient(circle at 34% 28%,#ffffff 0%,#fff3e0 45%,#ffe0ec 100%);
+box-shadow:14px 16px 34px var(--clay-sh-d),-10px -10px 26px var(--clay-sh-l),inset 4px 4px 12px #fff;
+animation:clay-float 4s ease-in-out infinite;
+}
+.clay-mochi img{ width:84%;height:84%;object-fit:contain;display:block;
+filter:drop-shadow(6px 10px 10px rgba(90,80,150,.22)); }
+.clay-mochi::after{ content:"";position:absolute;inset:14px;border-radius:50%;
+border:2px solid rgba(255,255,255,.7);pointer-events:none; }
+@keyframes clay-float{ 0%,100%{transform:translateY(0)} 50%{transform:translateY(-12px)} }
+.clay-mochi.pop{ animation:clay-mochi-pop .6s cubic-bezier(.3,1.3,.5,1) !important; }
+@keyframes clay-mochi-pop{
+0%{transform:scale(1)} 30%{transform:scale(.9) translateY(8px)}
+62%{transform:scale(1.08) translateY(-14px)} 100%{transform:scale(1)}
+}
+html body .about-hero .lead,
+html body main .lead,
+html body main p,
+html body main li,
+html body .about-body p,
+html body .about-body p.lede{
+color:var(--clay-body) !important;
+font-family:var(--clay-font) !important;
+text-transform:none !important;
+letter-spacing:.02em !important;
+line-height:1.85 !important;
+}
+html body .about-body p.lede{ color:var(--clay-ink) !important; font-size:17.5px !important; }
+html body .about-hero .lead{ font-size:18px !important; }
+html body .about-side dd{ font-family:var(--clay-font) !important; }
+html body .prose,
+html body .prose p,
+html body .prose li,
+html body .prose .updated,
+html body .back{
+font-family:var(--clay-font) !important;
+color:var(--clay-body) !important;
+text-transform:none !important;
+}
+html body .prose h1, html body .prose h2, html body .prose h3{ font-family:var(--clay-font) !important; color:var(--clay-ink) !important; }
+@media(max-width:680px){
+html body .btn, html body .px-btn{ padding:11px 18px !important; font-size:14px !important; }
+:root{ --clay-radius:20px; }
+}
+html body #chatFab{
+background:var(--clay-pink)!important; color:#fff!important; border:0!important; border-radius:50%!important;
+box-shadow:0 6px 0 var(--clay-pink-d),6px 8px 18px var(--clay-sh-d)!important;
+}
+html body .site-footer{ background:rgba(255,255,255,.5)!important; border-top:1px solid rgba(120,110,170,.18)!important; }
+html body .site-footer a{ color:var(--clay-body)!important; }
+html{ background:#FBF8FF!important; }
+::-webkit-scrollbar{ width:10px; height:10px; }
+::-webkit-scrollbar-track{ background:#f4eefc; }
+::-webkit-scrollbar-thumb{ background:#d9c9f7; border-radius:999px; }
+::-webkit-scrollbar-thumb:hover{ background:#c3aef0; }
 </style>
 </head>
 <body>
@@ -1279,6 +1509,69 @@ document.querySelectorAll("[data-mail]").forEach(el => el.setAttribute("href", "
 
   window.addEventListener("resize", place);
   place();
+})();
+
+</script>
+<script>
+/* Clay Pop 交互层：按钮点击回弹 + 首页 Mochi 黏土展示注入 */
+(function () {
+  function ready(fn) {
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", fn);
+    else fn();
+  }
+
+  ready(function () {
+    // 1) 按钮点击弹一下
+    document.addEventListener("click", function (e) {
+      var b = e.target.closest(".btn,.px-btn,.btn-primary,.btn-ghost,.btn-quiet");
+      if (!b) return;
+      b.classList.remove("pop");
+      void b.offsetWidth;
+      b.classList.add("pop");
+      setTimeout(function () { b.classList.remove("pop"); }, 460);
+    });
+
+    // 2) 仅首页 hero 注入 Mochi 黏土展示卡（用原来的 mochi.png，不重画形象）
+    //    .scene-inner 是首页专有结构，避免在其他工具页误插入
+    var scene = document.querySelector(".scene-inner");
+    if (scene && !document.querySelector(".clay-mochi")) {
+      // 让 hero 变成左右分栏：包一层 clay-hero
+      scene.classList.add("clay-hero");
+      var wrap = document.createElement("div");
+      wrap.className = "clay-hero-text";
+      while (scene.firstChild) wrap.appendChild(scene.firstChild);
+
+      var pet = document.createElement("div");
+      pet.className = "clay-mochi";
+      pet.title = "戳一下 Mochi";
+      pet.innerHTML = '<img src="assets/mochi.png" alt="Mochi">';
+
+      var stage = document.createElement("div");
+      stage.className = "clay-mochi-stage";
+      stage.appendChild(pet);
+
+      scene.appendChild(wrap);
+      scene.appendChild(stage);
+
+      pet.addEventListener("click", function () {
+        pet.classList.remove("pop");
+        void pet.offsetWidth;
+        pet.classList.add("pop");
+        setTimeout(function () { pet.classList.remove("pop"); }, 640);
+      });
+    }
+  });
+
+  // 3) 注入 hero 分栏所需的内联样式（避免改动原文件大量 CSS）
+  var css = document.createElement("style");
+  css.textContent =
+    ".scene-inner.clay-hero,.hero.clay-hero{display:flex!important;align-items:center;justify-content:space-between;gap:36px;" +
+    "max-width:1060px;margin:0 auto;padding:0 24px}" +
+    ".clay-hero-text{flex:1 1 auto;min-width:0;max-width:620px}" +
+    ".clay-mochi-stage{flex:0 0 auto;display:flex;align-items:center;justify-content:center;z-index:3}" +
+    "@media(max-width:900px){.scene-inner.clay-hero,.hero.clay-hero{flex-direction:column;align-items:flex-start}" +
+    ".clay-mochi-stage{margin:26px auto 0}.clay-mochi{width:170px;height:170px}}";
+  document.head.appendChild(css);
 })();
 
 </script>
