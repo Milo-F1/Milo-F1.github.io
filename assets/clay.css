@@ -261,3 +261,6 @@ html{ background:#FBF8FF!important; }
 ::-webkit-scrollbar-track{ background:#f4eefc; }
 ::-webkit-scrollbar-thumb{ background:#d9c9f7; border-radius:999px; }
 ::-webkit-scrollbar-thumb:hover{ background:#c3aef0; }
+
+/* 修复：mochi.png 是白底像素图，直接放会露出一块白方框 */
+.clay-mochi img{ mix-blend-mode:multiply; }
