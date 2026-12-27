@@ -745,6 +745,118 @@ box-shadow:6px 6px 0 rgba(0,0,0,.5)!important;display:block!important;
 .navigation{flex-wrap:wrap!important}
 }
 </style>
+  <style>
+:root{
+--clay-font:"Yuanti SC","圆体-简","幼圆","YouYuan","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+--clay-ink:#3B3A7D;
+--clay-body:#55558C;
+--clay-pink:#FF6FA5; --clay-pink-d:#E14C85;
+--clay-yellow:#FFD23F; --clay-yellow-d:#D9A800;
+--clay-mint:#4ECDC4; --clay-purple:#9B8CFF; --clay-blue:#5BA8FF;
+--clay-sh-d:rgba(120,110,170,.20);
+--clay-sh-l:rgba(255,255,255,.95);
+}
+html body, body{
+background:
+radial-gradient(1100px 720px at 8% 4%, rgba(255,196,220,.7) 0%, transparent 58%),
+radial-gradient(1000px 760px at 92% 10%, rgba(180,220,255,.68) 0%, transparent 60%),
+radial-gradient(1200px 800px at 78% 96%, rgba(255,240,170,.6) 0%, transparent 62%),
+#FBF8FF !important;
+background-attachment:fixed !important;
+font-family:var(--clay-font) !important;
+letter-spacing:.02em !important;
+}
+html body h1, html body h2, html body .display, html body .hero h1{
+color:var(--clay-ink) !important;
+font-family:var(--clay-font) !important;
+font-weight:800 !important;
+letter-spacing:.03em !important;
+text-shadow:none !important;
+}
+html body .site-header, html body .nav{
+background:rgba(255,255,255,.55) !important;
+-webkit-backdrop-filter:saturate(160%) blur(18px) !important;
+backdrop-filter:saturate(160%) blur(18px) !important;
+box-shadow:0 6px 24px var(--clay-sh-d) !important;
+}
+html body .navigation .brand, html body .brand{ color:var(--clay-ink) !important; font-weight:800 !important; }
+html body .navigation .brand .mark, html body .brand .mark{
+background:linear-gradient(145deg,var(--clay-pink),var(--clay-purple)) !important;
+border-radius:10px !important;
+box-shadow:3px 4px 8px var(--clay-sh-d),inset 2px 2px 5px rgba(255,255,255,.6) !important;
+}
+html body .btn-primary, html body .btn.btn-primary, html body button.primary{
+background:var(--clay-pink) !important;
+color:#fff !important;
+border:0 !important;
+border-radius:22px !important;
+font-weight:800 !important;
+box-shadow:0 5px 0 var(--clay-pink-d),5px 8px 16px var(--clay-sh-d),inset 2px 2px 6px rgba(255,255,255,.5) !important;
+transition:transform .12s cubic-bezier(.3,1.3,.5,1),box-shadow .12s !important;
+}
+html body .btn-primary:hover{ filter:brightness(1.05) !important; transform:translateY(-2px) !important; }
+html body .btn-primary:active{
+transform:translateY(5px) !important;
+box-shadow:0 0 0 transparent,2px 3px 8px var(--clay-sh-d),inset 2px 2px 6px rgba(255,255,255,.35) !important;
+}
+html body .btn-primary.pop{ animation:clay-lite-pop .42s cubic-bezier(.3,1.35,.5,1) !important; }
+@keyframes clay-lite-pop{
+0%{transform:translateY(0) scale(1)} 32%{transform:translateY(6px) scale(.94)}
+64%{transform:translateY(-3px) scale(1.05)} 100%{transform:translateY(0) scale(1)}
+}
+html body .nav-links a, html body .menu-trigger{
+color:var(--clay-ink)!important; opacity:1!important; font-weight:800!important;
+}
+html body .nav-links a:hover, html body .menu-trigger:hover{ color:var(--clay-pink)!important; }
+html body .nav-links .account-nav-link{
+color:#fff!important; background:var(--clay-pink)!important; border-color:transparent!important;
+padding:7px 14px!important; border-radius:999px!important;
+}
+html body .site-footer{
+background:rgba(255,255,255,.55)!important; border-top:1px solid rgba(120,110,170,.18)!important;
+;color:var(--clay-body)!important}
+html body .site-footer a{ color:var(--clay-body)!important; }
+html body #chatFab{
+background:var(--clay-pink)!important; color:#fff!important; border:0!important; border-radius:50%!important;
+box-shadow:0 6px 0 var(--clay-pink-d),6px 8px 18px var(--clay-sh-d)!important;
+}
+html{ background:#FBF8FF!important; }
+html body #lhRig, html body #lhLamp, html body #lhShade, html body #lhWarm, html body .lhBeamWrap{ display:none!important; }
+::-webkit-scrollbar{ width:10px; height:10px; }
+::-webkit-scrollbar-track{ background:#f4eefc; }
+::-webkit-scrollbar-thumb{ background:#d9c9f7; border-radius:999px; }
+html body .hero3 h1,
+html body .sites h1,
+html body .p3 h1,
+html body .gd h1,
+html body .mk h1,
+html body main > h1,
+html body main > h2{ color:var(--clay-ink)!important; text-shadow:none!important; }
+html body .hero3 h1 em{ color:var(--clay-pink-d)!important; }
+html body .hero3 p,
+html body .sites .lead,
+html body .p3 .lead,
+html body .gd .sub,
+html body .mk .sub,
+html body main > p{ color:var(--clay-body)!important; }
+html body .hero3 .kicker{ color:var(--clay-pink-d)!important; }
+html body .card h1, html body .card h2, html body .card h3,
+html body .card-login h1, html body .card-login h2, html body .card-login h3,
+html body .gate h1, html body .gate h2,
+html body .card3 h1, html body .card3 h2, html body .card3 h3,
+html body .item3 h1, html body .item3 h2,
+html body .panel h1, html body .panel h2, html body .panel h3,
+html body .auth-card h1, html body .auth-card h2{ color:#e8f6ff!important; }
+html body .detail .headline h1{ color:var(--clay-ink)!important; }
+html body .detail .url{ color:#6f73a8!important; }
+html body .detail .intro,
+html body .detail .why,
+html body .detail .why li{ color:var(--clay-body)!important; }
+html body .detail .tip{ background:rgba(255,255,255,.55)!important; border-left:3px solid var(--clay-pink)!important; color:var(--clay-body)!important; }
+html body .detail .back{ color:var(--clay-body)!important; }
+html body .detail .px-nav a{ color:var(--clay-body)!important; }
+html body .detail .px-nav a b{ color:var(--clay-ink)!important; }
+</style>
 </head>
 <body>
 <header class="site-header">
@@ -1308,6 +1420,166 @@ box-shadow:6px 6px 0 rgba(0,0,0,.5)!important;display:block!important;
 
   window.addEventListener("resize", place);
   place();
+})();
+
+</script>
+<script>
+/* Clay Pop 交互层：按钮点击回弹 + 首页 Mochi（可转头 / 眨眼）注入 */
+(function () {
+  function ready(fn) {
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", fn);
+    else fn();
+  }
+
+  /* 内联 SVG：眼睛、瞳孔、头都是一个独立分组，方便做转头/眨眼 */
+  var MOCHI_SVG =
+    '<svg class="mochi-svg" viewBox="0 0 200 200" role="img" aria-label="Mochi">' +
+      '<defs><linearGradient id="mhGrad" x1="0" y1="0" x2="0" y2="1">' +
+        '<stop offset="0" stop-color="#3d3644"/><stop offset="1" stop-color="#2a2530"/>' +
+      '</linearGradient></defs>' +
+      '<g class="m-head">' +
+        '<path d="M38 80 L30 18 L92 46 Z" fill="#3d3644"/>' +
+        '<path d="M162 80 L170 18 L108 46 Z" fill="#3d3644"/>' +
+        '<path d="M50 67 L45 34 L78 50 Z" fill="#ff9fbd"/>' +
+        '<path d="M150 67 L155 34 L122 50 Z" fill="#ff9fbd"/>' +
+        '<rect x="30" y="48" width="140" height="126" rx="44" fill="url(#mhGrad)"/>' +
+        '<rect x="44" y="60" width="112" height="56" rx="28" fill="#ffffff" opacity=".05"/>' +
+        '<g class="m-eye m-eye-l">' +
+          '<rect x="58" y="84" width="34" height="46" rx="12" fill="#ffd23f"/>' +
+          '<g class="m-pupil"><rect x="68" y="94" width="14" height="26" rx="6" fill="#2b2530"/>' +
+          '<rect x="70" y="98" width="5" height="7" rx="2" fill="#fff"/></g>' +
+        '</g>' +
+        '<g class="m-eye m-eye-r">' +
+          '<rect x="108" y="84" width="34" height="46" rx="12" fill="#ffd23f"/>' +
+          '<g class="m-pupil"><rect x="118" y="94" width="14" height="26" rx="6" fill="#2b2530"/>' +
+          '<rect x="120" y="98" width="5" height="7" rx="2" fill="#fff"/></g>' +
+        '</g>' +
+        '<ellipse cx="52" cy="134" rx="11" ry="6" fill="#ff8fb3" opacity=".33"/>' +
+        '<ellipse cx="148" cy="134" rx="11" ry="6" fill="#ff8fb3" opacity=".33"/>' +
+        '<path d="M82 139 q18 -12 36 0 q-6 15 -18 15 q-12 0 -18 -15z" fill="#ff9fbd"/>' +
+        '<rect x="90" y="146" width="20" height="30" rx="9" fill="#ff6fa5"/>' +
+        '<path d="M100 157 v13" stroke="#e14c85" stroke-width="3" stroke-linecap="round"/>' +
+        '<g stroke="#ffffff" stroke-opacity=".2" stroke-width="2.5" stroke-linecap="round">' +
+          '<path d="M26 108 h-14"/><path d="M26 118 h-12"/>' +
+          '<path d="M174 108 h14"/><path d="M174 118 h12"/>' +
+        '</g>' +
+      '</g>' +
+    '</svg>';
+
+  function wireMochi(pet) {
+    if (!pet || pet.__mochiWired) return;
+    pet.__mochiWired = true;
+    pet.innerHTML = MOCHI_SVG;
+
+    var head = pet.querySelector(".m-head");
+    var pupils = pet.querySelectorAll(".m-pupil");
+    var lookX = 0, lookY = 0, lastMove = 0;
+
+    function apply() {
+      if (head) head.setAttribute("transform",
+        "rotate(" + (lookX * 6).toFixed(2) + " 100 160) translate(" + (lookX * 2).toFixed(2) + "," + (lookY * 1.5).toFixed(2) + ")");
+      var tx = (lookX * 7).toFixed(2), ty = (lookY * 4).toFixed(2);
+      for (var i = 0; i < pupils.length; i++) pupils[i].setAttribute("transform", "translate(" + tx + "," + ty + ")");
+    }
+
+    function onMove(e) {
+      var r = pet.getBoundingClientRect();
+      if (!r.width) return;
+      lastMove = Date.now();
+      var dx = (e.clientX - (r.left + r.width / 2)) / (window.innerWidth * 0.42);
+      var dy = (e.clientY - (r.top + r.height / 2)) / (window.innerHeight * 0.42);
+      lookX = Math.max(-1, Math.min(1, dx));
+      lookY = Math.max(-1, Math.min(1, dy));
+      apply();
+    }
+    window.addEventListener("pointermove", onMove, { passive: true });
+
+    function blink() {
+      pet.classList.add("blink");
+      setTimeout(function () { pet.classList.remove("blink"); }, 150);
+    }
+    (function loopBlink() {
+      setTimeout(function () {
+        if (!document.hidden) blink();
+        loopBlink();
+      }, 2600 + Math.random() * 2600);
+    })();
+
+    // 鼠标不动时，自己慢慢左右张望
+    (function idleLook() {
+      var t0 = Date.now();
+      setInterval(function () {
+        if (document.hidden) return;
+        if (Date.now() - lastMove < 2600) return;   // 指针在动就不用管
+        lookX = Math.sin(Date.now() / 1400) * 0.45;
+        lookY = Math.sin(Date.now() / 2300) * 0.15;
+        apply();
+      }, 90);
+    })();
+
+    pet.addEventListener("click", function () {
+      pet.classList.remove("pop");
+      void pet.offsetWidth;
+      pet.classList.add("pop");
+      setTimeout(function () { pet.classList.remove("pop"); }, 640);
+    });
+  }
+
+  ready(function () {
+    // 1) 按钮点击弹一下
+    document.addEventListener("click", function (e) {
+      var b = e.target.closest(".btn,.px-btn,.btn-primary,.btn-ghost,.btn-quiet");
+      if (!b) return;
+      b.classList.remove("pop");
+      void b.offsetWidth;
+      b.classList.add("pop");
+      setTimeout(function () { b.classList.remove("pop"); }, 460);
+    });
+
+    // 2) 仅首页 hero 注入 Mochi 展示卡
+    var scene = document.querySelector(".scene-inner");
+    if (scene && !document.querySelector(".clay-mochi")) {
+      scene.classList.add("clay-hero");
+      var wrap = document.createElement("div");
+      wrap.className = "clay-hero-text";
+      while (scene.firstChild) wrap.appendChild(scene.firstChild);
+
+      var pet = document.createElement("div");
+      pet.className = "clay-mochi";
+      pet.title = "戳一下 Mochi";
+
+      var stage = document.createElement("div");
+      stage.className = "clay-mochi-stage";
+      stage.appendChild(pet);
+
+      scene.appendChild(wrap);
+      scene.appendChild(stage);
+      wireMochi(pet);
+    }
+  });
+
+  // 3) 注入 hero 分栏 + Mochi 动画所需样式
+  var css = document.createElement("style");
+  css.textContent =
+    ".scene-inner.clay-hero,.hero.clay-hero{display:flex!important;align-items:center;justify-content:space-between;gap:36px;" +
+    "max-width:1060px;margin:0 auto;padding:0 24px}" +
+    ".clay-hero-text{flex:1 1 auto;min-width:0;max-width:620px}" +
+    ".clay-mochi-stage{flex:0 0 auto;display:flex;align-items:center;justify-content:center;z-index:3}" +
+    "@media(max-width:900px){.scene-inner.clay-hero,.hero.clay-hero{flex-direction:column;align-items:flex-start}" +
+    ".clay-mochi-stage{margin:26px auto 0}.clay-mochi{width:170px;height:170px}}" +
+    ".mochi-svg{width:78%;height:78%;display:block;overflow:visible;filter:drop-shadow(0 8px 12px rgba(90,80,150,.18))}" +
+    ".clay-mochi .m-eye{transform-box:fill-box;transform-origin:center;transition:transform .08s ease}" +
+    ".clay-mochi.blink .m-eye{transform:scaleY(.1)}" +
+    ".clay-mochi .m-pupil{transition:transform .12s ease-out}" +
+    ".clay-mochi .m-head{transition:transform .18s ease-out}" +
+    ".clay-mochi img{pointer-events:none}";
+  document.head.appendChild(css);
+
+  // 4) 其他页面（功能卡片、桌面页）用静态 SVG 时也能转头：只要带 data-mochi 标记
+  document.addEventListener("click", function (e) {
+    var t = e.target.closest(".feat .fi img, .mini-pet img");
+    if (!t) return;
+  });
 })();
 
 </script>
