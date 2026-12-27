@@ -1424,21 +1424,28 @@ function frameRows(frame){
   rows.push(pad16(LEGS[legKey][0])); rows.push(pad16(LEGS[legKey][1]));
   return rows;
 }
-// 把眼睛（e / w）整体平移 dx，让猫“转头”
+// 转头：头（第 1–8 行）平移 ±1 格，眼睛再平移 ±1 格
 function shiftEyes(rows, dx, hide){
   if(!dx && !hide) return rows;
   var out=rows.map(r=>r.split(""));
+  // 1) 头部整体平移
+  if(dx){
+    for(var y=1;y<=8;y++){
+      if(!out[y]) continue;
+      var src=rows[y], nr=new Array(16).fill(".");
+      for(var x=0;x<16;x++){ var c=src[x]; if(!c||c===".") continue; var nx=x+dx; if(nx>=0&&nx<16) nr[nx]=c; }
+      out[y]=nr;
+    }
+  }
+  // 2) 眼睛（e / w）再平移一格；眨眼时隐藏
   for(var y of [5,6]){
     if(!out[y]) continue;
-    var r=out[y];
-    var marker = r.map((c,i)=>(c==="e"||c==="w")?i:-1).filter(i=>i>=0);
-    if(!marker.length) continue;
-    for(var i of marker) r[i]="b";
+    var r=out[y], cur=r.slice();
+    var idx=[]; for(var i=0;i<16;i++) if(cur[i]==="e"||cur[i]==="w") idx.push(i);
+    if(!idx.length) continue;
+    for(var i of idx) r[i]="b";
     if(hide) continue;
-    for(var i of marker){
-      var nx=i+dx;
-      if(nx>=1 && nx<15) r[nx] = rows[y][i];
-    }
+    for(var i of idx){ var nx=i+dx; if(nx>=1&&nx<15) r[nx]=cur[i]; }
   }
   return out.map(r=>r.join(""));
 }
