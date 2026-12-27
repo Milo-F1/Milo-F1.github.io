@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>建站手记 · Milooooooooos Website</title>
+<meta name="description" content="Milo 的 27 天建站复盘：从一张学习仪表盘到个人站，基于 dsh 会话记录与 WorkBuddy 工作日志整理。">
+<meta property="og:title" content="建站手记 · Milooooooooos Website">
+<meta property="og:description" content="27 天、10 个阶段、可筛选的真实项目时间线。">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#FFEFF4">
+<link rel="icon" href="assets/icon.svg?v=1.7.61" type="image/svg+xml">
+<link rel="stylesheet" href="assets/home.css?v=home2">
+<link rel="stylesheet" href="assets/timeline.css?v=tl1">
+</head>
+<body>
+<div id="scrollProgress"></div>
+
+<header class="site-header">
+  <nav class="navigation">
+    <a class="brand" href="index.html"><span class="mark">M</span>Milo</a>
+    <div class="nav-links">
+      <div class="menu-item">
+        <button type="button" class="menu-trigger">Study</button>
+        <div class="mega">
+          <div class="mega-col">
+            <h4>Study</h4>
+            <a href="study/">Dashboard</a>
+            <a href="timer/">Focus timer</a>
+            <a href="mistakes/">Mistakes</a>
+            <a href="stats/">Progress</a>
+          </div>
+          <div class="mega-col">
+            <h4>Work</h4>
+            <a href="study/?mode=work">Work dashboard</a>
+          </div>
+        </div>
+      </div>
+      <div class="menu-item">
+        <button type="button" class="menu-trigger">Play</button>
+        <div class="mega">
+          <div class="mega-col">
+            <h4>Play</h4>
+            <a href="games/">Games</a>
+            <a href="plant/">Plant</a>
+            <a href="cursor/">Cursor particles</a>
+          </div>
+          <div class="mega-col">
+            <h4>Mochi</h4>
+            <a href="desktop/">Download</a>
+            <a href="guide/">指南 Guide</a>
+          </div>
+        </div>
+      </div>
+      <a href="chat/">Chat</a>
+      <a href="sites/">Sites</a>
+      <a href="market/">Market</a>
+      <a href="games/">Games</a>
+      <a href="timeline.html">Timeline</a>
+      <a href="about.html">About us</a>
+      <a class="account-nav-link" href="login/">Sign in</a>
+    </div>
+    <button type="button" id="fxToggle" class="fx-toggle" aria-label="动效开关">✨</button>
+  </nav>
+</header>
+
+<main>
+  <section class="story-hero">
+    <i class="pixel-star" style="left:5%;top:12%"></i>
+    <i class="pixel-star p sm" style="right:30%;top:10%;animation-delay:.9s"></i>
+    <div class="wrap story-hero-grid">
+      <div>
+        <div class="hero-badges">
+          <div class="scene-kicker">BUILD LOG · 2026.12.01 – 12.27</div>
+          <span class="sticker y">✦ 可筛选 · 可追溯</span>
+        </div>
+        <h1 class="story-title">建站手记<em>27 天，从一张仪表盘到一个个人站</em></h1>
+        <p class="story-lead">这不是一份凭空写的总结：每条节点都来自 DeepSeek Harness 的原始会话记录（555 条用户消息）与 WorkBuddy 的工作日志。按 10 个阶段整理，可筛选、可搜索，也把还没修完的问题如实列在最后。</p>
+        <div class="story-badges">
+          <span class="sticker m">10 个阶段</span>
+          <span class="sticker v">71 个真实节点</span>
+          <span class="sticker">线上 v1.7.61 · 03a54dd</span>
+        </div>
+      </div>
+      <div class="story-mascot">
+        <div class="pic"><div class="mochi-mini-stage" title="戳一下 Mochi"><img src="assets/mochi.png" alt="Mochi"></div></div>
+        <p>Mochi · 陪你翻完这 27 天 ♡</p>
+      </div>
+    </div>
+    <div class="wrap">
+      <div class="story-metrics">
+        <div class="metric"><b>27 天</b><span>时间跨度 · 18 个活跃日</span></div>
+        <div class="metric"><b>555</b><span>dsh 用户消息（含系统注入）</span></div>
+        <div class="metric"><b>9 轮</b><span>WorkBuddy 实改与自检</span></div>
+        <div class="metric"><b>03a54dd</b><span>首次真正推送上线</span></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <div class="story-bar">
+      <div class="story-bar-row">
+        <span class="bar-label">分类</span>
+        <button class="filter-chip on" data-cat="all">全部</button>
+        <button class="filter-chip" data-cat="tools">工具站</button>
+        <button class="filter-chip" data-cat="mochi">桌宠 Mochi</button>
+        <button class="filter-chip" data-cat="game">游戏</button>
+        <button class="filter-chip" data-cat="community">账号与社区</button>
+        <button class="filter-chip" data-cat="style">视觉与重构</button>
+        <button class="filter-chip" data-cat="ops">上线与运维</button>
+        <input class="story-search" id="storySearch" type="search" placeholder="搜关键词，如 Mochi、斗笔、Supabase…">
+      </div>
+      <div class="story-bar-row">
+        <span class="bar-label">跳到阶段</span>
+        <button class="filter-chip" data-jump="p1">01 起步</button>
+        <button class="filter-chip" data-jump="p2">02 账号与宠物</button>
+        <button class="filter-chip" data-jump="p3">03 成站</button>
+        <button class="filter-chip" data-jump="p4">04 迁站</button>
+        <button class="filter-chip" data-jump="p5">05 社区</button>
+        <button class="filter-chip" data-jump="p6">06 灯塔</button>
+        <button class="filter-chip" data-jump="p7">07 斗笔</button>
+        <button class="filter-chip" data-jump="p8">08 黏土</button>
+        <button class="filter-chip" data-jump="p9">09 上传</button>
+        <button class="filter-chip" data-jump="p10">10 重写</button>
+        <span class="story-count" id="storyCount"></span>
+      </div>
+    </div>
+
+    <div id="timelineRoot"></div>
+
+    <section class="section-block" id="versions">
+      <div class="section-head">
+        <div class="scene-kicker">VERSIONS</div>
+        <h2>版本节点</h2>
+        <span class="sticker v">1.3.0 → 1.7.61 ✦</span>
+      </div>
+      <div class="version-rail" id="versionRail"></div>
+    </section>
+
+    <section class="section-block" id="health">
+      <div class="section-head">
+        <div class="scene-kicker">STATUS</div>
+        <h2>现状体检</h2>
+        <span class="sticker m">按实际代码核对</span>
+      </div>
+      <div class="health-grid">
+        <div class="health-card"><span class="state warn">待上线</span><h3>首页样式</h3><p>线上仍是 v1.7.61 的四层内联样式；干净单层 v2 预览已完成，待整页替换上线。</p></div>
+        <div class="health-card"><span class="state">在线</span><h3>23 个入口</h3><p>首页与 22 个子页重试后全部 200；偶发 503 是 GitHub Pages 边缘节点抖动。</p></div>
+        <div class="health-card"><span class="state">在线</span><h3>Supabase 业务</h3><p>约 7 位用户、196 次访问、1 件商品、1 笔订单；RLS 控权，公钥可公开。</p></div>
+        <div class="health-card"><span class="state fix">待修</span><h3>plant 养植物</h3><p>anon 无 SELECT，云同步会失败；前端已加可见状态提示，需在后台补 GRANT/RLS。</p></div>
+        <div class="health-card"><span class="state warn">需处理</span><h3>旧路径 404</h3><p>/3d/、/mochi/、/pet/ 是旧路径，应分别跳转到 /market/3d/ 与 /desktop/。</p></div>
+        <div class="health-card"><span class="state fix">待优化</span><h3>Mochi 与斗笔</h3><p>Mochi 尚不会像素风转头；斗笔手感与移动端触控仍有收尾空间。</p></div>
+      </div>
+    </section>
+
+    <section class="section-block" id="plan">
+      <div class="section-head">
+        <div class="scene-kicker">NEXT</div>
+        <h2>接下来</h2>
+        <span class="sticker y">每天一个小闭环 ♡</span>
+      </div>
+      <div class="plan-grid">
+        <div class="plan-card">
+          <span class="plan-tag">P0 · 地基</span>
+          <h3>把地基建平</h3>
+          <div class="plan-span">12/28 – 01/03</div>
+          <ul class="plan-list">
+            <li class="done">首页重写：单一 home.css、圆体一套、0 !important（预览已完成）</li>
+            <li>全站风格同步：清理 about / guide / login 残留像素字</li>
+            <li>Mochi 像素风四向转头</li>
+            <li>吊销已暴露 PAT，改用 Actions / 本地脚本</li>
+            <li>旧路径跳转，不再 404</li>
+          </ul>
+        </div>
+        <div class="plan-card">
+          <span class="plan-tag">P1 · 手感</span>
+          <h3>手感与安全</h3>
+          <div class="plan-span">01/04 – 01/10</div>
+          <ul class="plan-list">
+            <li>斗笔力度曲线、碰撞反馈与 AI 瞄准节奏</li>
+            <li>Supabase 权限逐表收口，plant 同步显示「已同步」</li>
+            <li>图片压缩与公共 CSS，移动端无横向滚动</li>
+            <li>后台一张表看完用户 / 商单 / 3D 单 / 访问趋势</li>
+          </ul>
+        </div>
+        <div class="plan-card">
+          <span class="plan-tag">P2 · 内容</span>
+          <h3>业务闭环与内容</h3>
+          <div class="plan-span">01/11 – 01/17</div>
+          <ul class="plan-list">
+            <li>market 订单状态与协议书模板</li>
+            <li>3D 打印店样例图、材料尺寸与邮件模板</li>
+            <li>/sites/ 每个加简介与截图、分类</li>
+            <li>发 1.8.0 并做三端回归 + changelog</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-block" id="risks">
+      <div class="section-head">
+        <div class="scene-kicker">RISKS</div>
+        <h2>风险清单</h2>
+        <span class="sticker">按挡住上线的程度排序</span>
+      </div>
+      <div class="risk-list" id="riskList"></div>
+    </section>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div>© <span data-year>2026</span> <span data-brand>Milooooooooos Website</span> · 建站手记基于真实会话记录整理 ♡</div>
+    <div class="links">
+      <a href="index.html">Home</a>
+      <a href="study/">Dashboard</a>
+      <a href="about.html">About</a>
+      <a href="guide/">Guide</a>
+      <a href="terms.html">Terms</a>
+      <a href="privacy.html">Privacy</a>
+    </div>
+  </div>
+</footer>
+
+<button type="button" id="backTop" class="back-top" aria-label="回到顶部">↑</button>
+
+<script>
+/* Change these four lines to update the whole site. */
+const CONFIG = {
+  brand: "Milooooooooos Website",
+  name:  "Milo",
+  mark:  "M",
+  email: "milo.shao@hotmail.com"
+};
+
+document.querySelectorAll("[data-brand]").forEach(el => el.textContent = CONFIG.brand);
+document.querySelectorAll("[data-name]").forEach(el => el.textContent = CONFIG.name);
+document.querySelectorAll("[data-mark]").forEach(el => el.textContent = CONFIG.mark);
+document.querySelectorAll("[data-mail]").forEach(el => el.setAttribute("href", "mailto:" + CONFIG.email));
+document.querySelectorAll("[data-year]").forEach(el => el.textContent = new Date().getFullYear());
+document.title = CONFIG.brand + " — Small tools for everyday studying";
+</script>
+<script>
+/* ============================================================
+   Guided tour — the pet introduces the site
+   ============================================================ */
+(function () {
+  "use strict";
+  if (!window.Mochi) return;
+
+  var KEY = "mochi_tour_done_v1";
+
+  var STEPS = [
+    { sel: null, text: "Hi! I'm Mochi. Want a quick tour of the site?" },
+    { sel: "#projects", text: "This is what I've been building — small tools for studying." },
+    { sel: ".card.feature", text: "Start here: a focus timer, photo notes for mistakes, and simple stats." },
+    { sel: ".card[data-tour='pet']", text: "Or make your own pet. It follows you around every page." },
+    { sel: "#about", text: "A short bit about who's making these." },
+    { sel: "#contact", text: "Ideas, bugs, anything — email works best." },
+    { sel: null, text: "That's it. Have fun!" }
+  ];
+
+  var css = [
+    "#tourSpot{position:absolute;z-index:9997;border:2px solid #06c;border-radius:16px;",
+    "pointer-events:none;opacity:0;transition:all .32s cubic-bezier(.4,0,.2,1);",
+    "box-shadow:0 0 0 6px rgba(0,102,204,.12)}",
+    "#tourSpot.on{opacity:1}",
+    "#tourCard{position:absolute;z-index:9999;width:300px;max-width:calc(100vw - 32px);",
+    "background:#fff;border:1px solid #e8e8ed;border-radius:16px;padding:16px 18px;",
+    "box-shadow:0 18px 44px rgba(20,30,60,.16);opacity:0;transform:translateY(6px);",
+    "transition:opacity .22s ease,transform .22s ease;",
+    "font:15px/1.55 -apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;color:#1d1d1f}",
+    "#tourCard.on{opacity:1;transform:translateY(0)}",
+    "#tourCard p{margin:0 0 14px}",
+    "#tourCard .trow{display:flex;align-items:center;gap:10px}",
+    "#tourCard .tstep{font-size:12px;color:#86868b;margin-right:auto}",
+    "#tourCard button{font:inherit;border-radius:999px;cursor:pointer;border:1px solid transparent;padding:8px 16px;font-size:13.5px;font-weight:600}",
+    "#tourNext{background:#06c;color:#fff}",
+    "#tourNext:hover{background:#0055aa}",
+    "#tourSkip{background:transparent;color:#6e6e73;padding:8px 10px}",
+    "#tourSkip:hover{color:#1d1d1f}",
+    "@media (max-width:520px){#tourCard{width:calc(100vw - 32px)}}"
+  ].join("\n");
+
+  var style = document.createElement("style");
+  style.textContent = css;
+  document.head.appendChild(style);
+
+  var spot = document.createElement("div");
+  spot.id = "tourSpot";
+  var card = document.createElement("div");
+  card.id = "tourCard";
+  card.innerHTML =
+    '<p id="tourText"></p>' +
+    '<div class="trow">' +
+      '<span class="tstep" id="tourStep"></span>' +
+      '<button id="tourSkip" type="button">Skip</button>' +
+      '<button id="tourNext" type="button">Next</button>' +
+    '</div>';
+
+  var i = 0, running = false;
+  var textEl, stepEl, nextBtn, skipBtn;
+
+  function mount() {
+    document.body.appendChild(spot);
+    document.body.appendChild(card);
+    textEl = document.getElementById("tourText");
+    stepEl = document.getElementById("tourStep");
+    nextBtn = document.getElementById("tourNext");
+    skipBtn = document.getElementById("tourSkip");
+    nextBtn.addEventListener("click", function () { go(i + 1); });
+    skipBtn.addEventListener("click", finish);
+
+    if (!localStorage.getItem(KEY)) {
+      setTimeout(function () { start(); }, 1400);
+    }
+  }
+
+  function start() {
+    i = 0;
+    running = true;
+    go(0);
+  }
+
+  function go(n) {
+    if (!running) return;
+    if (n >= STEPS.length) return finish();
+
+    i = n;
+    var st = STEPS[i];
+    var target = st.sel ? document.querySelector(st.sel) : null;
+
+    textEl.textContent = st.text;
+    stepEl.textContent = (i + 1) + " / " + STEPS.length;
+    nextBtn.textContent = i === STEPS.length - 1 ? "Done" : "Next";
+
+    if (target) {
+      target.scrollIntoView({ behavior: "smooth", block: "center" });
+      setTimeout(function () { place(target); }, 380);
+    } else {
+      spot.classList.remove("on");
+      // slightly below centre
+      var cx = window.innerWidth / 2 - 150;
+      var cy = window.innerHeight / 2 - 40;
+      card.style.left = Math.max(16, cx) + "px";
+      card.style.top = cy + "px";
+      card.classList.add("on");
+      if (i === 0) window.Mochi.walkTo(window.innerWidth / 2);
+      else window.Mochi.walkTo(window.innerWidth / 2);
+      window.Mochi.say(st.text, 4200);
+    }
+  }
+
+  function place(target) {
+    var r = target.getBoundingClientRect();
+    var sx = window.scrollX, sy = window.scrollY;
+
+    spot.style.left = (r.left + sx - 6) + "px";
+    spot.style.top = (r.top + sy - 6) + "px";
+    spot.style.width = (r.width + 12) + "px";
+    spot.style.height = (r.height + 12) + "px";
+    spot.classList.add("on");
+
+    var below = r.bottom + 14;
+    var cardTop = below;
+    if (below + 160 > window.innerHeight) {
+      cardTop = Math.max(12, r.top - 170);
+    }
+    var left = Math.min(
+      Math.max(16, r.left),
+      window.innerWidth - 316
+    );
+    card.style.left = left + "px";
+    card.style.top = (cardTop + sy) + "px";
+    card.classList.add("on");
+
+    window.Mochi.walkTo(r.left + r.width / 2);
+    window.Mochi.say(window.Mochi && STEPS[i] ? STEPS[i].text : "", 4200);
+  }
+
+  function finish() {
+    running = false;
+    spot.classList.remove("on");
+    card.classList.remove("on");
+    try { localStorage.setItem(KEY, "1"); } catch (e) {}
+  }
+
+  window.MochiTour = { start: start, skip: finish };
+
+  if (document.body) mount();
+  else document.addEventListener("DOMContentLoaded", mount);
+})();
+
+</script>
+<script>addEventListener("load",function(){setTimeout(function(){var s=document.createElement("script");s.src="assets/track.js?v=1.7.61";document.body.appendChild(s);},1200);});</script>
+<script>
+/* click to open, click outside to close */
+(function () {
+  "use strict";
+  document.addEventListener("click", function (e) {
+    var trigger = e.target.closest(".menu-trigger");
+    var items = document.querySelectorAll(".menu-item");
+    if (trigger) {
+      var item = trigger.parentElement;
+      var wasOpen = item.classList.contains("open");
+      Array.prototype.forEach.call(items, function (i) { i.classList.remove("open"); });
+      if (!wasOpen) item.classList.add("open");
+      e.stopPropagation();
+      return;
+    }
+    if (!e.target.closest(".mega")) {
+      Array.prototype.forEach.call(items, function (i) { i.classList.remove("open"); });
+    }
+  });
+})();
+
+</script>
+<script>
+/* shows the signed-in account in the nav instead of "Sign in" */
+(function () {
+  "use strict";
+  if (window.__authNav) return;
+  window.__authNav = true;
+
+  var SB_URL = "https://zrjgbkdhtrnidzgyzkiv.supabase.co";
+  var SB_KEY = "sb_publishable_TJHNTfap3rSp0E8SLvmdqA_sx3FeRYm";
+  var base = "/assets/";
+
+  function paint(user, profile) {
+    var link = document.querySelector(".account-nav-link");
+    if (!link || !user) return;
+    var name = (profile && profile.display_name) || (user.email || "account").split("@")[0];
+    var img = profile && profile.avatar ? '<img class="nav-ava" src="' + profile.avatar + '" alt="">' : "";
+    link.innerHTML = img + "<span>" + name.replace(/[&<>]/g, "") + "</span>";
+    link.href = "/account/";
+    link.title = user.email;
+    link.setAttribute("data-signed-in", "1");
+
+    if (!document.getElementById("navAvaCss")) {
+      var css = document.createElement("style");
+      css.id = "navAvaCss";
+      css.textContent = ".account-nav-link{display:inline-flex;align-items:center;gap:7px}" +
+        ".nav-ava{width:22px;height:22px;border-radius:50%;object-fit:cover;display:block}";
+      document.head.appendChild(css);
+    }
+  }
+
+  /* footer version tag so cache issues are obvious */
+  function versionTag() {
+    fetch("/VERSION", { cache: "no-store" }).then(function (r) { return r.text(); }).then(function (v) {
+      v = (v || "").trim();
+      if (!v || v.length > 20 || !/^\d/.test(v)) return;
+      var f = document.querySelector(".site-footer .wrap");
+      if (!f || f.querySelector(".ver-tag")) return;
+      var s = document.createElement("span");
+      s.className = "ver-tag";
+      s.textContent = "v" + v;
+      s.style.cssText = "opacity:.45;font-size:11px";
+      f.appendChild(s);
+    }).catch(function () {});
+  }
+
+  function boot() {
+    var tries = 0;
+    var iv = setInterval(function () {
+      if (!window.supabase) { if (++tries > 60) clearInterval(iv); return; }
+      clearInterval(iv);
+      try {
+        var sb = window.supabase.createClient(SB_URL, SB_KEY);
+        function load(s) {
+          if (!s || !s.user) return;
+          sb.from("profiles").select("display_name,avatar,bg").eq("user_id", s.user.id).maybeSingle().then(function (p) {
+            var d = p && p.data ? p.data : null;
+            paint(s.user, d);
+            if (d && d.bg) {
+              document.body.setAttribute("data-userbg", "1");
+              document.body.style.setProperty("--user-bg", "url(" + d.bg + ")");
+            }
+          }, function () { paint(s.user, null); });
+        }
+        sb.auth.getSession().then(function (r) {
+          var s = r && r.data ? r.data.session : null;
+          if (s) load(s);
+        }, function () {});
+        sb.auth.onAuthStateChange(function (_e, s) { if (s) load(s); });
+      } catch (e) {}
+    }, 200);
+
+    if (!window.supabase) {
+      var sc = document.createElement("script");
+      sc.src = base + "supabase.js";
+      document.head.appendChild(sc);
+    }
+  }
+  boot();
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', versionTag); else versionTag();
+})();
+
+</script>
+<script>
+/* site chat: public room + direct messages */
+(function () {
+  "use strict";
+  if (window.__miloChat) return;
+  window.__miloChat = true;
+
+  var SB_URL = "https://zrjgbkdhtrnidzgyzkiv.supabase.co";
+  var SB_KEY = "sb_publishable_TJHNTfap3rSp0E8SLvmdqA_sx3FeRYm";
+  var base = "/assets/";
+
+  var sb = null, me = null, myName = "", tab = "public", dm = null, people = [], timer = null, avatars = {};
+  var seen = Number(localStorage.getItem("chat_seen") || 0);
+
+  /* ---------- styles ---------- */
+  var css = `
+  #chatFab{position:fixed;left:16px;bottom:16px;z-index:9998;width:54px;height:54px;border-radius:50%;
+    border:0;background:#0066cc;color:#fff;font-size:23px;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.28);
+    display:flex;align-items:center;justify-content:center}
+  #chatFab:hover{filter:brightness(1.08)}
+  #chatDot{position:absolute;top:-2px;right:-2px;min-width:19px;height:19px;border-radius:10px;background:#ff3b30;
+    color:#fff;font:700 11px/19px -apple-system,sans-serif;text-align:center;padding:0 5px;display:none}
+  #chatPanel{position:fixed;left:16px;bottom:80px;z-index:9999;width:min(360px,calc(100vw - 32px));height:min(520px,calc(100vh - 120px));
+    background:#fff;border-radius:16px;box-shadow:0 18px 48px rgba(0,0,0,.24);display:none;flex-direction:column;overflow:hidden;
+    font:14px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;color:#1d1d1f;border:1px solid #e8e8ed}
+  #chatPanel.on{display:flex}
+  .chat-h{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid #eee;background:#fafafc}
+  .chat-h b{font-size:14px}
+  .chat-h .x{margin-left:auto;background:none;border:0;font-size:20px;color:#8a8a90;cursor:pointer;line-height:1}
+  .chat-tabs{display:flex;gap:6px;padding:8px 12px;border-bottom:1px solid #f0f0f3}
+  .chat-tabs button{border:0;background:#f2f2f6;color:#555;border-radius:9px;padding:6px 12px;font:inherit;font-size:12.5px;cursor:pointer}
+  .chat-tabs button.on{background:#0066cc;color:#fff}
+  .chat-body{flex:1;overflow-y:auto;padding:10px 12px;display:flex;flex-direction:column;gap:8px;background:#fbfbfd}
+  .chat-m{max-width:80%;padding:7px 11px;border-radius:13px;background:#fff;border:1px solid #ececf1;font-size:13px;line-height:1.5;word-break:break-word}
+  .chat-m.mine{align-self:flex-end;background:#0066cc;color:#fff;border-color:#0066cc}
+  .chat-m .who{display:flex;align-items:center;gap:6px;font-size:10.5px;opacity:.75;margin-bottom:3px}
+  .chat-m .av img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+  .chat-m .av{overflow:hidden;width:17px;height:17px;border-radius:50%;background:#e6eefb;color:#0066cc;display:inline-flex;
+    align-items:center;justify-content:center;font-weight:800;font-size:9.5px;flex-shrink:0}
+  .chat-m.mine .av{background:rgba(255,255,255,.22);color:#fff}
+  .chat-empty{color:#9a9aa0;font-size:12.5px;text-align:center;margin:auto;line-height:1.7;padding:0 20px}
+  .chat-foot{display:flex;gap:8px;padding:10px 12px;border-top:1px solid #eee;background:#fff}
+  .chat-foot input{flex:1;border:1px solid #e2e2e8;border-radius:10px;padding:9px 11px;font:inherit;font-size:13px;outline:none}
+  .chat-foot input:focus{border-color:#0066cc}
+  .chat-foot button{border:0;background:#0066cc;color:#fff;border-radius:10px;padding:0 15px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+  .chat-ppl{padding:8px;overflow-y:auto;flex:1;background:#fbfbfd}
+  .chat-p{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;cursor:pointer}
+  .chat-p:hover{background:#f0f4fa}
+  .chat-p .av{width:28px;height:28px;border-radius:50%;background:#e6eefb;color:#0066cc;display:flex;align-items:center;
+    justify-content:center;font-weight:700;font-size:12px;flex-shrink:0}
+  .chat-note{font-size:11.5px;color:#9a9aa0;padding:8px 12px;border-top:1px solid #f0f0f3}
+  @media (max-width:520px){#chatPanel{left:10px;right:10px;width:auto;bottom:74px}}
+  `;
+  var st = document.createElement("style");
+  st.textContent = css;
+  document.head.appendChild(st);
+
+  /* ---------- markup ---------- */
+  var fab = document.createElement("button");
+  fab.id = "chatFab";
+  fab.setAttribute("aria-label", "Chat");
+  fab.innerHTML = '💬<span id="chatDot"></span>';
+  document.body.appendChild(fab);
+
+  var panel = document.createElement("div");
+  panel.id = "chatPanel";
+  panel.innerHTML =
+    '<div class="chat-h"><b>聊天</b><span id="chatTitle" style="font-size:11.5px;color:#8a8a90"></span>' +
+    '<button class="x" id="chatClose">×</button></div>' +
+    '<div class="chat-tabs"><button data-tab="public" class="on">公共</button><button data-tab="dm">私聊</button></div>' +
+    '<div class="chat-body" id="chatBody"></div>' +
+    '<div class="chat-foot"><input id="chatInput" placeholder="说点什么…" maxlength="800"><button id="chatSend">发送</button></div>' +
+    '<div class="chat-note" id="chatNote"></div>';
+  document.body.appendChild(panel);
+
+  var body = panel.querySelector("#chatBody");
+  var input = panel.querySelector("#chatInput");
+  var note = panel.querySelector("#chatNote");
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function time(ts) {
+    var d = new Date(ts), n = new Date();
+    var hm = d.getHours() + ":" + String(d.getMinutes()).padStart(2, "0");
+    return d.toDateString() === n.toDateString() ? hm : (d.getMonth() + 1) + "/" + d.getDate() + " " + hm;
+  }
+  function dmRoom(a, b) {
+    return "dm:" + [a, b].sort().join(":");
+  }
+  function setDot(n) {
+    var d = document.getElementById("chatDot");
+    d.style.display = n > 0 ? "block" : "none";
+    d.textContent = n > 9 ? "9+" : String(n);
+  }
+
+  /* ---------- data ---------- */
+  function loadPeople() {
+    return sb.rpc("chat_people").then(function (r) {
+      var all = (r && r.data ? r.data : []);
+      all.forEach(function (p) { if (p.avatar) avatars[p.id] = p.avatar; });
+      people = all.filter(function (p) { return p.id !== me.id; });
+      return people;
+    }, function () { return []; });
+  }
+
+  function renderPeople() {
+    panel.querySelector("#chatTitle").textContent = "";
+    body.innerHTML = "";
+    var wrap = document.createElement("div");
+    wrap.className = "chat-ppl";
+    if (!people.length) {
+      wrap.innerHTML = '<div class="chat-empty">还没有其他用户<br>等别人注册后就能私聊</div>';
+    } else {
+      people.forEach(function (p) {
+        var row = document.createElement("div");
+        row.className = "chat-p";
+        row.innerHTML = '<div class="av">' + esc((p.name || "?")[0].toUpperCase()) + '</div><div>' + esc(p.name) + "</div>";
+        row.addEventListener("click", function () { openDm(p); });
+        wrap.appendChild(row);
+      });
+    }
+    body.appendChild(wrap);
+    input.style.display = "none";
+    panel.querySelector("#chatSend").style.display = "none";
+    note.textContent = "点一个人开始私聊";
+  }
+
+  function openDm(p) {
+    dm = p;
+    panel.querySelector("#chatTitle").textContent = "· " + p.name;
+    input.style.display = "";
+    panel.querySelector("#chatSend").style.display = "";
+    note.textContent = "私聊 · 只有你们两个人能看到";
+    input.placeholder = "对 " + p.name + " 说点…";
+    refresh();
+  }
+
+  function messages(query) {
+    query = query || (tab === "dm" && dm
+      ? sb.from("chat_messages").select("id,sender_id,sender_name,body,created_at").eq("room", dmRoom(me.id, dm.id))
+      : sb.from("chat_messages").select("id,sender_id,sender_name,body,created_at").eq("room", "public"));
+    return query.order("created_at", { ascending: false }).limit(60);
+  }
+
+  function render(rows) {
+    rows = (rows || []).slice().reverse();
+    if (!rows.length) {
+      body.innerHTML = '<div class="chat-empty">' + (tab === "dm" && dm ? "还没有消息，说第一句吧" : "公共频道还很安静") + "</div>";
+      return;
+    }
+    body.innerHTML = rows.map(function (m) {
+      var mine = m.sender_id === me.id;
+      var initial = esc((m.sender_name || "?")[0].toUpperCase());
+      var av = avatars[m.sender_id];
+      var avHtml = av ? '<i class="av"><img src="' + av + '" alt=""></i>' : '<i class="av">' + initial + "</i>";
+      return '<div class="chat-m' + (mine ? " mine" : "") + '">' +
+        '<span class="who">' + avHtml +
+        esc(m.sender_name) + " · " + time(m.created_at) + "</span>" +
+        esc(m.body) +
+        "</div>";
+    }).join("");
+    body.scrollTop = body.scrollHeight;
+  }
+
+  function refresh() {
+    if (!sb || !me) return;
+    messages().then(function (r) {
+      if (r && r.data) render(r.data);
+    }, function () {});
+  }
+
+  function unread() {
+    if (!sb || !me) return;
+    sb.from("chat_messages")
+      .select("id", { count: "exact", head: true })
+      .eq("recipient_id", me.id)
+      .gt("created_at", new Date(seen).toISOString())
+      .then(function (r) { setDot(r && r.count ? r.count : 0); }, function () {});
+  }
+
+  function send() {
+    var text = input.value.trim();
+    if (!text || !me) return;
+    input.value = "";
+    var row = {
+      room: tab === "dm" && dm ? dmRoom(me.id, dm.id) : "public",
+      sender_id: me.id,
+      sender_name: myName,
+      body: text,
+      recipient_id: tab === "dm" && dm ? dm.id : null
+    };
+    sb.from("chat_messages").insert(row).then(function (r) {
+      if (r && r.error) { alert("发送失败：\n" + (r.error.message || JSON.stringify(r.error))); note.textContent = "发送失败：" + r.error.message; return; }
+      refresh();
+    }, function (e) {
+      var m = e && (e.message || e.error_description) ? (e.message || e.error_description) : JSON.stringify(e);
+      alert("发送失败：\n" + m);
+      note.textContent = "发送失败：" + m;
+    });
+  }
+
+  function notSignedIn() {
+    body.innerHTML = '<div class="chat-empty">登录后才能聊天<br><a href="/login/" style="color:#0066cc">去登录</a></div>';
+    input.style.display = "none";
+    panel.querySelector("#chatSend").style.display = "none";
+    note.textContent = "";
+  }
+
+  /* ---------- events ---------- */
+  fab.addEventListener("click", function () {
+    panel.classList.toggle("on");
+    if (panel.classList.contains("on")) {
+      seen = Date.now();
+      localStorage.setItem("chat_seen", String(seen));
+      setDot(0);
+      if (tab === "dm" && !dm) renderPeople(); else refresh();
+    }
+  });
+  panel.querySelector("#chatClose").addEventListener("click", function () { panel.classList.remove("on"); });
+
+  panel.querySelectorAll(".chat-tabs button").forEach(function (b) {
+    b.addEventListener("click", function () {
+      tab = b.dataset.tab;
+      panel.querySelectorAll(".chat-tabs button").forEach(function (x) { x.classList.toggle("on", x === b); });
+      dm = null;
+      panel.querySelector("#chatTitle").textContent = "";
+      input.style.display = "";
+      panel.querySelector("#chatSend").style.display = "";
+      input.placeholder = "说点什么…";
+      note.textContent = "";
+      if (tab === "dm") {
+        loadPeople().then(renderPeople);
+      } else {
+        loadPeople().then(refresh, refresh);
+      }
+    });
+  });
+
+  panel.querySelector("#chatSend").addEventListener("click", send);
+  input.addEventListener("keydown", function (e) { if (e.key === "Enter") send(); });
+
+  /* ---------- boot ---------- */
+  function boot() {
+    var tries = 0;
+    var iv = setInterval(function () {
+      if (!window.supabase) { if (++tries > 60) clearInterval(iv); return; }
+      clearInterval(iv);
+      sb = window.supabase.createClient(SB_URL, SB_KEY);
+      sb.auth.getSession().then(function (r) {
+        var s = r && r.data ? r.data.session : null;
+        if (!s) { notSignedIn(); return; }
+        me = s.user;
+        myName = (me.email || "user").split("@")[0];
+        note.textContent = "已登录为 " + myName;
+        unread();
+        if (panel.classList.contains("on")) refresh();
+        timer = setInterval(function () {
+          if (panel.classList.contains("on")) { if (tab === "public") refresh(); else if (tab === "dm" && dm) refresh(); }
+          else unread();
+        }, 3000);
+      }, function () { notSignedIn(); });
+    }, 200);
+
+    // load supabase-js if the page doesn't have it
+    if (!window.supabase) {
+      var sc = document.createElement("script");
+      sc.src = base + "supabase.js";
+      document.head.appendChild(sc);
+    }
+  }
+  boot();
+})();
+
+</script>
+<script src="assets/home.js?v=home2"></script>
+<script src="assets/timeline.js?v=tl1"></script>
+</body>
+</html>
