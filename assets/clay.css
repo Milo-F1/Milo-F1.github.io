@@ -264,3 +264,11 @@ html{ background:#FBF8FF!important; }
 
 /* 修复：mochi.png 是白底像素图，直接放会露出一块白方框 */
 .clay-mochi img{ mix-blend-mode:multiply; }
+/* 首页 Mochi 规则说明 */
+.mochi-rules-sec{padding:26px 0 10px}
+.mochi-rules{background:var(--clay-card,#fff);border:1px solid rgba(120,110,170,.18);border-radius:18px;
+  padding:16px 20px;box-shadow:6px 8px 18px rgba(120,110,170,.14)}
+.mochi-rules h3{margin:0 0 8px;font-size:15px;color:var(--clay-ink,#3B3A7D)}
+.mochi-rules ul{margin:0;padding-left:18px}
+.mochi-rules li{font-size:13.5px;line-height:1.75;color:var(--clay-body,#55558C)}
+.mochi-rules b{color:var(--clay-ink,#3B3A7D)}
