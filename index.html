@@ -952,6 +952,62 @@ html{ background:#FBF8FF!important; }
 ::-webkit-scrollbar-thumb:hover{ background:#c3aef0; }
 .clay-mochi img{ mix-blend-mode:multiply; }
 </style>
+
+  <style>
+/* ---------- 首页 #about / .band / .cta 区块：修复深字压深底、圆体统一 ---------- */
+html body #about .about,
+html body .about,
+html body .band,
+html body .cta{
+  background:var(--clay-card) !important;
+  border:1px solid rgba(255,255,255,.9) !important;
+  border-radius:var(--clay-radius) !important;
+  box-shadow:9px 10px 24px var(--clay-sh-d),-7px -7px 20px var(--clay-sh-l) !important;
+  padding:42px !important;
+}
+html body #about .about h2,
+html body .about h2,
+html body .band h2,
+html body .cta h2,
+html body #about .about p strong,
+html body .about p strong,
+html body .facts .fact b{
+  color:var(--clay-ink) !important;
+  font-family:var(--clay-font) !important;
+  text-shadow:none !important;
+}
+html body #about .about p,
+html body .about p,
+html body .band p,
+html body .cta p,
+html body .facts,
+html body .facts .fact,
+html body .facts .fact div{
+  color:var(--clay-body) !important;
+  font-family:var(--clay-font) !important;
+  text-transform:none !important;
+  text-shadow:none !important;
+}
+html body #about .facts,
+html body .facts{
+  background:rgba(250,247,255,.72) !important;
+  border-radius:24px !important;
+  padding:16px !important;
+  box-shadow:inset 3px 3px 10px var(--clay-sh-d),inset -3px -3px 10px var(--clay-sh-l) !important;
+}
+html body #about .facts .fact,
+html body .facts .fact{
+  background:#fff !important;
+  border:1px solid rgba(255,255,255,.95) !important;
+  border-radius:20px !important;
+  padding:14px 18px !important;
+  box-shadow:0 4px 0 #e5e1f5,6px 9px 18px var(--clay-sh-d),-4px -4px 12px var(--clay-sh-l) !important;
+  color:var(--clay-body) !important;
+}
+/* 首屏中文 kicker（<em>）残留的像素字体也改圆体 */
+html body h1.scene-title em,
+html body em{ font-family:var(--clay-font) !important; text-transform:none !important; }
+  </style>
 </head>
 <body>
 
