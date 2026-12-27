@@ -1843,57 +1843,144 @@ html body .detail .px-nav a b{ color:var(--clay-ink)!important; }
 
 </script>
 <script>
-/* Clay Pop 交互层：按钮点击回弹 + 首页 Mochi（像素风 · 暖色 · 会转头/眨眼） */
+/* Clay Pop 交互层：按钮点击回弹 + 首页 Mochi（桌宠 App 同款像素猫，会走路/转头/眨眼） */
 (function () {
   function ready(fn) {
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", fn);
     else fn();
   }
 
-  var MOCHI_SVG = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\" shape-rendering=\"crispEdges\" class=\"mochi-svg\"><g class=\"m-head\"><path fill=\"#8a5a2b\" d=\"M5 2h1v1h-1zM27 2h1v1h-1zM6 3h2v1h-2zM25 3h2v1h-2zM6 4h1v1h-1zM8 4h2v1h-2zM23 4h2v1h-2zM26 4h1v1h-1zM6 5h1v1h-1zM10 5h2v1h-2zM21 5h2v1h-2zM26 5h1v1h-1zM6 6h1v1h-1zM12 6h3v1h-3zM16 6h1v1h-1zM18 6h3v1h-3zM26 6h1v1h-1zM6 7h1v1h-1zM15 7h1v1h-1zM17 7h1v1h-1zM26 7h1v1h-1zM6 8h1v1h-1zM26 8h1v1h-1zM6 9h1v1h-1zM26 9h1v1h-1zM6 10h1v1h-1zM26 10h1v1h-1zM6 11h1v1h-1zM26 11h1v1h-1zM6 12h1v1h-1zM26 12h1v1h-1zM5 13h1v1h-1zM27 13h1v1h-1zM5 14h1v1h-1zM27 14h1v1h-1zM4 15h1v1h-1zM28 15h1v1h-1zM4 16h1v1h-1zM28 16h1v1h-1zM4 17h1v1h-1zM28 17h1v1h-1zM4 18h1v1h-1zM28 18h1v1h-1zM4 19h1v1h-1zM28 19h1v1h-1zM4 20h1v1h-1zM28 20h1v1h-1zM5 21h1v1h-1zM27 21h1v1h-1zM5 22h1v1h-1zM27 22h1v1h-1zM6 23h1v1h-1zM14 23h1v1h-1zM17 23h1v1h-1zM26 23h1v1h-1zM6 24h1v1h-1zM16 24h1v1h-1zM26 24h1v1h-1zM7 25h1v1h-1zM25 25h1v1h-1zM8 26h1v1h-1zM24 26h1v1h-1zM9 27h2v1h-2zM22 27h2v1h-2zM11 28h5v1h-5zM17 28h5v1h-5zM16 29h1v1h-1z\"/><path fill=\"#ffe8b8\" d=\"M14 7h1v1h-1zM16 7h1v1h-1zM18 7h1v1h-1zM13 8h7v1h-7zM12 9h8v1h-8zM12 10h10v1h-10zM24 10h2v1h-2zM12 11h11v1h-11zM24 11h2v1h-2zM7 12h19v1h-19zM6 13h4v1h-4zM13 13h7v1h-7zM23 13h4v1h-4zM6 14h2v1h-2zM15 14h3v1h-3zM25 14h2v1h-2zM5 15h3v1h-3zM15 15h3v1h-3zM25 15h3v1h-3zM5 16h2v1h-2zM16 16h1v1h-1zM26 16h2v1h-2zM5 17h2v1h-2zM16 17h1v1h-1zM26 17h2v1h-2zM5 18h2v1h-2zM16 18h1v1h-1zM26 18h2v1h-2zM5 19h3v1h-3zM15 19h3v1h-3zM25 19h3v1h-3zM5 20h3v1h-3zM15 20h3v1h-3zM25 20h3v1h-3zM8 21h2v1h-2zM13 21h2v1h-2zM17 21h3v1h-3zM23 21h2v1h-2zM6 22h9v1h-9zM17 22h10v1h-10zM7 23h7v1h-7zM15 23h2v1h-2zM18 23h8v1h-8zM7 24h9v1h-9zM17 24h9v1h-9zM8 25h17v1h-17zM9 26h15v1h-15zM11 27h11v1h-11zM16 28h1v1h-1z\"/><path fill=\"#ffb454\" d=\"M7 4h1v1h-1zM25 4h1v1h-1zM7 5h1v1h-1zM9 5h1v1h-1zM23 5h1v1h-1zM25 5h1v1h-1zM7 6h2v1h-2zM11 6h1v1h-1zM21 6h1v1h-1zM24 6h2v1h-2zM7 7h2v1h-2zM24 7h2v1h-2zM7 8h2v1h-2zM24 8h2v1h-2zM7 9h2v1h-2zM20 9h1v1h-1zM24 9h2v1h-2zM7 10h2v1h-2zM11 10h1v1h-1zM7 11h2v1h-2zM10 11h2v1h-2z\"/><path fill=\"#ff9fb5\" d=\"M8 5h1v1h-1zM24 5h1v1h-1zM9 6h2v1h-2zM22 6h2v1h-2zM9 7h5v1h-5zM19 7h5v1h-5zM9 8h4v1h-4zM20 8h4v1h-4zM9 9h3v1h-3zM21 9h3v1h-3zM9 10h2v1h-2zM22 10h2v1h-2zM9 11h1v1h-1zM23 11h1v1h-1zM6 21h2v1h-2zM15 21h2v1h-2zM25 21h2v1h-2zM15 22h2v1h-2z\"/><g class=\"m-eye\"><path fill=\"#2f2a2c\" d=\"M10 13h3v1h-3zM20 13h3v1h-3zM8 14h7v1h-7zM18 14h7v1h-7zM8 15h1v1h-1zM11 15h4v1h-4zM18 15h1v1h-1zM21 15h4v1h-4zM7 16h2v1h-2zM11 16h5v1h-5zM17 16h2v1h-2zM21 16h5v1h-5zM7 17h9v1h-9zM17 17h9v1h-9zM7 18h9v1h-9zM17 18h9v1h-9zM8 19h7v1h-7zM18 19h7v1h-7zM8 20h7v1h-7zM18 20h7v1h-7zM10 21h3v1h-3zM20 21h3v1h-3z\"/></g><g class=\"m-pupil\"><path fill=\"#ffffff\" d=\"M9 15h2v1h-2zM19 15h2v1h-2zM9 16h2v1h-2zM19 16h2v1h-2z\"/></g><g class=\"m-closed\"><path fill=\"#2f2a2c\" d=\"M7 16h7v2h-7zM18 16h7v2h-7z\"/></g></g></svg>";
+  /* ===== 以下像素猫来自 desktop-pet/sprites.js（Mochi 猫，橙色），原样复刻 ===== */
+// 复刻 desktop-pet/sprites.js 的 Mochi 猫像素画（带转头 / 眨眼）
+var LEGS = {
+  wide:  ["...ob....bo.....", "...oo....oo....."],
+  mid:   ["....ob..bo......", "....oo..oo......"],
+  close: [".....obbo.......", ".....oooo......."],
+  lift:  ["...ob....ob.....", "...oo....oo....."],
+  sit:   ["..obb......bbo..", "..ooo......ooo.."],
+  sit2:  ["..ob........bo..", "..oo........oo.."]
+};
+var CAT = {
+  body: [
+    "................",
+    "...o........o...",
+    "..obo......obo..",
+    "..obboooooobbo..",
+    "..obbsbbbbsbbo..",
+    "..obweebbeewbo..",
+    "..obeeeebbeeeo..",
+    "..obbbbbbbbbbo..",
+    "..obrbbbbrrbbo..",
+    "..obbbbbbbbbbo..",
+    "...obbbbbbbbo...",
+    "....obbbbbbo...."
+  ],
+  legs: ["wide","mid","close","mid","lift","mid"]
+};
+var BASE = "#F5A25D";
+function shade(hex, amt){var h=hex.replace("#","");var n=parseInt(h,16);var r=Math.max(0,Math.min(255,(n>>16)+amt));var g=Math.max(0,Math.min(255,((n>>8)&255)+amt));var b=Math.max(0,Math.min(255,(n&255)+amt));return "#"+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1);}
+var PAL = {o:"#2b2318",b:BASE,l:shade(BASE,30),d:shade(BASE,-50),e:"#1a1712",w:"#ffffff",r:"#ff9db0",s:shade(BASE,-26)};
+function pad16(r){r=String(r);return r.length>=16?r.slice(0,16):r+"................".slice(0,16-r.length);}
+function frameRows(frame){
+  var f=frame%6; var bob=(f===1||f===3||f===5)?1:0; var rows=[];
+  for(var i=0;i<bob;i++) rows.push("................");
+  CAT.body.slice(0,12-bob).forEach(r=>rows.push(pad16(r)));
+  var legKey=CAT.legs[f]||"mid";
+  rows.push(pad16(LEGS[legKey][0])); rows.push(pad16(LEGS[legKey][1]));
+  return rows;
+}
+// 把眼睛（e / w）整体平移 dx，让猫“转头”
+function shiftEyes(rows, dx, hide){
+  if(!dx && !hide) return rows;
+  var out=rows.map(r=>r.split(""));
+  for(var y of [5,6]){
+    if(!out[y]) continue;
+    var r=out[y];
+    var marker = r.map((c,i)=>(c==="e"||c==="w")?i:-1).filter(i=>i>=0);
+    if(!marker.length) continue;
+    for(var i of marker) r[i]="b";
+    if(hide) continue;
+    for(var i of marker){
+      var nx=i+dx;
+      if(nx>=1 && nx<15) r[nx] = rows[y][i];
+    }
+  }
+  return out.map(r=>r.join(""));
+}
+function svgString(opts){
+  var {frame=0,lookX=0,blink=false} = opts||{};
+  var rows=frameRows(frame);
+  rows=shiftEyes(rows, lookX, blink);
+  function at(x,y){ if(y<0||y>=rows.length) return "."; if(x<0||x>=16) return "."; return rows[y][x]||"."; }
+  var rects="";
+  for(var y=0;y<rows.length;y++) for(var x=0;x<16;x++){
+    var ch=rows[y][x]; if(!ch||ch===".") continue;
+    var fill=PAL[ch]; if(!fill) continue;
+    if(ch==="b"){ if(at(x,y+1)===".") fill=PAL.d; else if(at(x,y-1)===".") fill=PAL.l; }
+    rects+='<rect x="'+x+'" y="'+y+'" width="1" height="1" fill="'+fill+'"/>';
+  }
+  // 尾巴
+  var wag=(frame%2===0)?0:1, tx=13+wag;
+  rects+='<rect x="'+tx+'" y="8" width="1" height="4" fill="'+PAL.b+'"/>';
+  rects+='<rect x="'+(tx+1)+'" y="7" width="1" height="2" fill="'+PAL.b+'"/>';
+  rects+='<rect x="'+(tx+1)+'" y="7" width="1" height="1" fill="'+PAL.d+'"/>';
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -4 16 20" shape-rendering="crispEdges" class="mochi-svg">'+rects+'</svg>';
+}
+
+
+  /* ===== 像素猫结束 ===== */
 
   function wireMochi(pet) {
     if (!pet || pet.__mochiWired) return;
     pet.__mochiWired = true;
-    pet.innerHTML = MOCHI_SVG;
 
-    var head  = pet.querySelector(".m-head");
-    var eyes  = pet.querySelector(".m-eye");
-    var pupil = pet.querySelector(".m-pupil");
-    var lookX = 0, lookY = 0, lastMove = 0;
+    var lookX = 0, lastMove = 0, frame = 0, blinking = false, queued = false;
 
-    function apply() {
-      if (head)  head.setAttribute("transform",  "translate(" + (lookX * 1).toFixed(2) + "," + (lookY * 0.5).toFixed(2) + ")");
-      if (eyes)  eyes.setAttribute("transform",  "translate(" + (lookX * 1).toFixed(2) + "," + (lookY * 0.4).toFixed(2) + ")");
-      if (pupil) pupil.setAttribute("transform", "translate(" + (lookX * 1.5).toFixed(2) + "," + (lookY * 0.6).toFixed(2) + ")");
+    function render() {
+      queued = false;
+      pet.innerHTML = svgString({ frame: frame, lookX: Math.round(lookX), blink: blinking });
     }
+    function queueRender() {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(render);
+    }
+
+    // 走路动画（4 帧循环）
+    setInterval(function () {
+      if (document.hidden) return;
+      frame = (frame + 1) % 6;
+      queueRender();
+    }, 150);
 
     function onMove(e) {
       var r = pet.getBoundingClientRect();
       if (!r.width) return;
       lastMove = Date.now();
       var dx = (e.clientX - (r.left + r.width / 2)) / (window.innerWidth * 0.42);
-      var dy = (e.clientY - (r.top + r.height / 2)) / (window.innerHeight * 0.42);
-      lookX = Math.max(-1, Math.min(1, dx));
-      lookY = Math.max(-1, Math.min(1, dy));
-      apply();
+      var n = dx < -0.25 ? -1 : dx > 0.25 ? 1 : 0;
+      if (n !== lookX) { lookX = n; queueRender(); }
     }
     window.addEventListener("pointermove", onMove, { passive: true });
 
-    function blink() { pet.classList.add("blink"); setTimeout(function () { pet.classList.remove("blink"); }, 140); }
+    // 眨眼
     (function loopBlink() {
-      setTimeout(function () { if (!document.hidden) blink(); loopBlink(); }, 2400 + Math.random() * 2600);
+      setTimeout(function () {
+        if (!document.hidden) {
+          blinking = true; queueRender();
+          setTimeout(function () { blinking = false; queueRender(); }, 130);
+        }
+        loopBlink();
+      }, 2200 + Math.random() * 2600);
     })();
 
-    (function idleLook() {
-      setInterval(function () {
-        if (document.hidden) return;
-        if (Date.now() - lastMove < 2600) return;
-        lookX = Math.sin(Date.now() / 1500) * 0.8;
-        lookY = Math.sin(Date.now() / 2400) * 0.2;
-        apply();
-      }, 90);
-    })();
+    // 鼠标长时间不动时自己左右看
+    setInterval(function () {
+      if (document.hidden) return;
+      if (Date.now() - lastMove < 2600) return;
+      var n = Math.sin(Date.now() / 1500) > 0.3 ? 1 : Math.sin(Date.now() / 1500) < -0.3 ? -1 : 0;
+      if (n !== lookX) { lookX = n; queueRender(); }
+    }, 220);
 
     pet.addEventListener("click", function () {
       pet.classList.remove("pop");
@@ -1901,6 +1988,8 @@ html body .detail .px-nav a b{ color:var(--clay-ink)!important; }
       pet.classList.add("pop");
       setTimeout(function () { pet.classList.remove("pop"); }, 640);
     });
+
+    render();
   }
 
   ready(function () {
@@ -1942,11 +2031,8 @@ html body .detail .px-nav a b{ color:var(--clay-ink)!important; }
     ".clay-mochi-stage{flex:0 0 auto;display:flex;align-items:center;justify-content:center;z-index:3}" +
     "@media(max-width:900px){.scene-inner.clay-hero,.hero.clay-hero{flex-direction:column;align-items:flex-start}" +
     ".clay-mochi-stage{margin:26px auto 0}.clay-mochi{width:170px;height:170px}}" +
-    ".mochi-svg{width:82%;height:82%;display:block;overflow:visible}" +
-    ".mochi-svg .m-head,.mochi-svg .m-eye,.mochi-svg .m-pupil{transition:transform .12s ease-out}" +
-    ".mochi-svg .m-closed{opacity:0}" +
-    ".clay-mochi.blink .m-eye,.clay-mochi.blink .m-pupil{opacity:0}" +
-    ".clay-mochi.blink .m-closed{opacity:1}";
+    ".mochi-svg{width:82%;height:96%;display:block;overflow:visible}" +
+    ".mochi-svg rect{transition:none}";
   document.head.appendChild(css);
 })();
 
