@@ -1,5 +1,5 @@
 {
-  "version": "1.2.0",
-  "url": "https://milooooooooos.netlify.app/downloads/Mochi-v1.2.0.dmg",
-  "notes": "New pets: Biscuit the dog, Ember the dragon, Peep the penguin, Hopps the bunny, Boba the frog. Plus Dog and Dragon body shapes."
+  "version": "1.2.1",
+  "url": "https://github.com/Milo-F1/Milo-F1.github.io/releases/download/v1.2.1/Mochi-v1.2.1-mac-arm64.tar.xz",
+  "notes": "1.2.1：修复「离开/阵亡」时宠物被转 90° 并变黑白的问题（现在改为躺下 + 墓碑，保持原色）。也修复了「Open website」链接。"
 }
