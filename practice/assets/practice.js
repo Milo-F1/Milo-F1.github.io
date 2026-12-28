@@ -761,9 +761,24 @@
     var f = S.aiFile;
     var h = '<div class="card"><div class="h2">' + L("上传复习材料 · AI 生成题库", "Upload material · AI generation") +
       '<em>' + L("不限学科 / 考试", "Any subject") + "</em></div>" +
-      '<div class="examline" style="margin-bottom:16px">' +
-      L("支持 PDF、Word（.docx）、TXT、Markdown。AI 会依据材料生成考点、复习笔记、练习题与解析；生成后可保存为独立题库，随时切换、刷题、模考。",
-        "Upload PDF, Word (.docx), TXT or Markdown. AI builds topics, notes and questions from your material.") + "</div>" +
+      '<div class="guide">' +
+      '<div class="guide-col">' +
+      '<div class="guide-t">🍬 ' + L("怎么用 · 三步出题库", "How it works · 3 steps") + "</div>" +
+      '<ol class="guide-steps">' +
+      "<li><b>" + L("传材料", "Upload") + "：</b>" + L("拖入 PDF / Word(.docx) / TXT / Markdown，或直接粘贴课本、笔记文字（40 字～6 万字）。", "Drop a PDF / Word(.docx) / TXT / Markdown file, or paste your notes (40–60,000 chars).") + "</li>" +
+      "<li><b>" + L("点 AI 生成", "Generate") + "：</b>" + L("填好题库名称和题量，约等 20–60 秒；AI 会整理出主题考点、复习笔记、选择题 / 填空题 / 简答题和解析。", "Set a title and question count, wait 20–60s; AI writes topics, notes and questions with explanations.") + "</li>" +
+      "<li><b>" + L("存为题库", "Save") + "：</b>" + L("点「保存为我的题库」，顶部题库条就能切过去，照常刷题、模考、记错题。", "Click “Save as pack”, then switch to it from the pack bar to practise or take a mock exam.") + "</li>" +
+      "</ol></div>" +
+      '<div class="guide-col notes">' +
+      '<div class="guide-t">⚠️ ' + L("注意事项", "Please note") + "</div>" +
+      '<ul class="guide-list">' +
+      "<li>" + L("扫描版 PDF / 图片没有文字层，读不出来；请用可复制文字的 PDF，或直接粘贴文字。", "Scanned PDFs and images have no text layer — use a text-based PDF or paste the text instead.") + "</li>" +
+      "<li>" + L("材料只用于本次生成，不会公开；但请勿上传试卷原题、他人隐私等不该外传的内容。", "Your material is only used for this generation and is never published, but don’t upload private or copyrighted exam papers.") + "</li>" +
+      "<li>" + L("结果由 AI 整理，可能有疏漏；重要考点请对照课本 / 老师讲义核对。", "AI output may contain mistakes — double-check key points against your textbook or teacher’s notes.") + "</li>" +
+      "<li>" + L("免费模型偶尔排队限流，提示「调用过于频繁」时等几秒再点一次即可。", "The free model sometimes rate-limits — if it says too many requests, wait a few seconds and retry.") + "</li>" +
+      "<li>" + L("未登录只存在本机浏览器；登录后自动同步云端，换设备也能接着刷。", "Without signing in, packs stay in this browser; sign in to sync them across devices.") + "</li>" +
+      "<li>" + L("资料很长时建议按章节拆开，一次生成一份题库效果更好。", "For long material, generate one pack per chapter — quality is better.") + "</li>" +
+      "</ul></div></div>" +
       '<div class="drop" id="drop"><div class="ico">📄</div><h3>' +
       L("把材料拖到这里，或点击选择文件", "Drop your file here or click to choose") + "</h3><p>" +
       L("材料只用于本次生成；保存后的题库随账号云同步", "Material is used for this generation only") + "</p>" +
