@@ -81,6 +81,7 @@
   };
   var sb = null, sbUser = null, syncState = "local", pushTimer = null;
   var clockTimer = null, uploadBusy = false;
+  var MAX_PACKS = 30;
 
   function pack() {
     for (var i = 0; i < P.packs.length; i++) if (P.packs[i].id === S.pack) return P.packs[i];
@@ -103,7 +104,7 @@
   function save(push) {
     P.activePack = S.pack;
     P.updatedAt = Date.now();
-    try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) { toast("浏览器不允许本地保存，登录后可用云同步"); }
+    try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) { toast("本地存储失败：空间可能已满，请到「管理」删除部分题库，或登录使用云同步"); }
     if (push !== false) {
       clearTimeout(pushTimer);
       pushTimer = setTimeout(pushCloud, 700);
@@ -269,6 +270,88 @@
         S.pack = el.dataset.pack; S.sub = null; S.tab = "syllabus";
         S.order = []; S.idx = 0; S.exam = null; S.view = "main";
         save(); render();
+      };
+    });
+    var chips = $("#packChips");
+    if (chips) chips.scrollLeft = 0;
+    syncPackBar(); setTimeout(syncPackBar, 80);
+  }
+
+  /* 题库条：题库变多时左右滑动（箭头 / 滚轮 / 触屏），并自动把当前题库滚进视野 */
+  function syncPackBar() {
+    var chips = $("#packChips");
+    if (!chips) return;
+    var bar = chips.parentElement;
+    var more = chips.scrollWidth > chips.clientWidth + 4;
+    if (bar) bar.classList.toggle("has-more", more);
+    var prev = $("#packPrev"), next = $("#packNext");
+    if (prev) prev.disabled = chips.scrollLeft <= 2;
+    if (next) next.disabled = chips.scrollLeft + chips.clientWidth >= chips.scrollWidth - 2;
+    var active = chips.querySelector(".pack-chip.on");
+    if (active && more) {
+      var ar = active.getBoundingClientRect(), cr = chips.getBoundingClientRect();
+      if (ar.left < cr.left) chips.scrollLeft -= (cr.left - ar.left) + 14;
+      else if (ar.right > cr.right) chips.scrollLeft += (ar.right - cr.right) + 14;
+    }
+  }
+  (function bindPackBar() {
+    var chips = $("#packChips"), prev = $("#packPrev"), next = $("#packNext");
+    if (!chips) return;
+    var step = function () { return Math.max(160, Math.round(chips.clientWidth * 0.7)); };
+    if (prev) prev.onclick = function () { chips.scrollBy({ left: -step(), behavior: "smooth" }); };
+    if (next) next.onclick = function () { chips.scrollBy({ left: step(), behavior: "smooth" }); };
+    chips.addEventListener("scroll", syncPackBar, { passive: true });
+    window.addEventListener("load", syncPackBar);
+    chips.addEventListener("wheel", function (e) {
+      if (chips.scrollWidth <= chips.clientWidth) return;
+      if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+        e.preventDefault();
+        chips.scrollLeft += e.deltaY;
+      }
+    }, { passive: false });
+    window.addEventListener("resize", syncPackBar);
+  })();
+
+  /* 题库管理：重命名 / 删除（内置 PP2 不可删），最多保存 MAX_PACKS 个 */
+  function openManage() {
+    var rows = P.packs.map(function (p) {
+      var builtin = p.id === "pp2";
+      return '<div class="pack-row">' +
+        '<input type="text" data-ptitle="' + esc(p.id) + '" value="' + esc(p.title) + '"' + (builtin ? " disabled" : "") + ">" +
+        '<span class="cnt">' + (p.questions || []).length + " " + L("题", "q") + "</span>" +
+        (builtin
+          ? '<span class="chip">' + L("内置", "Built-in") + "</span>"
+          : '<button type="button" class="btn btn-xs btn-danger" data-pdel="' + esc(p.id) + '">' + L("删除", "Delete") + "</button>") +
+        "</div>";
+    }).join("");
+    openModal('<h3>' + L("管理题库", "Manage packs") + "</h3>" +
+      '<p class="small muted" style="margin:0 0 12px">' +
+      L("共 " + P.packs.length + " / " + MAX_PACKS + " 个题库。题库多了可在顶部题库条用箭头或滚轮左右滑动；改名后点空白处即保存。",
+        P.packs.length + " of " + MAX_PACKS + " packs. Use the arrows or scroll wheel on the pack bar when it gets long; edits save when you click away.") +
+      "</p>" + rows +
+      '<div class="row" style="margin-top:16px"><button type="button" class="btn btn-primary" id="mgClose">' + L("完成", "Done") + "</button></div>");
+    $("#mgClose").onclick = function () { closeModal(); render(); };
+    $$("#modal [data-ptitle]").forEach(function (inp) {
+      inp.onchange = function () {
+        var id = inp.dataset.ptitle, v = inp.value.trim();
+        var p = P.packs.filter(function (x) { return x.id === id; })[0];
+        if (!p) return;
+        p.title = v || p.title;
+        inp.value = p.title;
+        save(); renderPackChips();
+      };
+    });
+    $$("#modal [data-pdel]").forEach(function (b) {
+      b.onclick = function () {
+        var id = b.dataset.pdel;
+        var p = P.packs.filter(function (x) { return x.id === id; })[0];
+        if (!p) return;
+        if (!confirm(L("删除题库「" + p.title + "」？里面的做题记录会一起移除。", "Delete pack “" + p.title + "”? Its practice history will be removed too."))) return;
+        P.packs = P.packs.filter(function (x) { return x.id !== id; });
+        (p.questions || []).forEach(function (q) { delete P.done[q.id]; delete P.wrong[q.id]; });
+        if (S.pack === id) { S.pack = P.packs[0].id; S.sub = null; S.view = "main"; S.exam = null; stopClock(); }
+        save(); render(); openManage();
+        toast(L("已删除题库", "Pack deleted"));
       };
     });
   }
@@ -852,6 +935,10 @@
     var saveBtn = $("#btnSavePack");
     if (saveBtn) saveBtn.onclick = function () {
       if (!S.aiResult) return;
+      if (P.packs.length >= MAX_PACKS) {
+        toast(L("最多保存 " + MAX_PACKS + " 个题库，请先在「管理」里删掉不用的", "Up to " + MAX_PACKS + " packs — delete some in Manage first"));
+        return;
+      }
       var p = S.aiResult;
       p.title = ($("#aiTitle") && $("#aiTitle").value.trim()) || p.title || "我的复习题库";
       p.source = "AI 生成";
@@ -924,6 +1011,8 @@
   $("#modalWrap").addEventListener("click", function (e) { if (e.target === this) closeModal(); });
 
   $("#btnNew").onclick = function () { S.view = "ai"; render(); };
+  var mgBtn = $("#btnManage");
+  if (mgBtn) mgBtn.onclick = openManage;
   $("#btnExport").onclick = function () {
     var blob = new Blob([JSON.stringify({ packs: P.packs, done: P.done, wrong: P.wrong, exams: P.exams }, null, 2)],
       { type: "application/json" });
@@ -946,6 +1035,7 @@
         var o = JSON.parse(txt);
         var packs = Array.isArray(o.packs) ? o.packs : (o.subjects ? [o] : []);
         if (!packs.length) throw new Error("JSON 中没有有效题库");
+        if (P.packs.length + packs.length > MAX_PACKS) throw new Error(L("题库最多 " + MAX_PACKS + " 个，请先在「管理」里删掉一些", "Up to " + MAX_PACKS + " packs — delete some first"));
         packs.forEach(function (p) {
           if (!p.id || !Array.isArray(p.subjects)) throw new Error("题库格式不正确");
           if (P.packs.some(function (x) { return x.id === p.id; })) p.id = p.id + "_" + Date.now().toString(36);
