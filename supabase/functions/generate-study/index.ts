@@ -7,7 +7,7 @@
 //   LLM_MODEL         可选，默认 deepseek-chat
 //   SUPABASE_ANON_KEY 可选，用于校验前端 publishable key
 // 前端调用：POST /functions/v1/generate-study
-//   Authorization: Bearer <publishable key>
+//   apikey: <publishable key>（新版网关要求 publishable key 放 apikey 头，不要放 Authorization）
 //   { text, title?, lang?, count? }
 
 const CORS = {
@@ -152,10 +152,12 @@ Deno.serve(async (req: Request) => {
     return fail("origin_blocked", "Origin not allowed", 403);
   }
 
+  const apiHeader = req.headers.get("apikey") || "";
   const auth = req.headers.get("authorization") || "";
   const bearer = auth.toLowerCase().startsWith("bearer ") ? auth.slice(7).trim() : "";
+  const presented = apiHeader || bearer;
   const expected = Deno.env.get("SUPABASE_ANON_KEY") || Deno.env.get("SUPABASE_PUBLISHABLE_KEY");
-  if (!bearer || (expected && bearer !== expected)) {
+  if (!presented || (expected && presented !== expected)) {
     return fail("unauthorized", "Missing or invalid client key", 401);
   }
 

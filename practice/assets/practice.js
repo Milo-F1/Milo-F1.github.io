@@ -879,7 +879,7 @@
     try {
       var res = await fetch(EXAM_FN, {
         method: "POST",
-        headers: { Authorization: "Bearer " + SB_KEY, "Content-Type": "application/json" },
+        headers: { apikey: SB_KEY, "Content-Type": "application/json" },
         body: JSON.stringify({ text: text.slice(0, 60000), title: title, lang: P.lang, count: Number($("#aiCount") && $("#aiCount").value) || 12 })
       });
       var data = {};
