@@ -995,7 +995,11 @@
       setStep(3, L("生成完成，检查后点「保存为我的题库」即可使用。", "Done! Review and save your pack."));
       toast("✨ " + L("生成完成", "Generation complete"));
     } catch (e) {
-      setStep(1, (e && e.message) || String(e), true);
+      var msg = (e && e.message) || String(e);
+      if (/频繁|429|限流|rate.limit/i.test(msg)) {
+        msg = L("上游免费模型正在限流（429），请等 10–20 秒再点「生成」重试。若反复出现，可在 Supabase 把 LLM_MODEL 改为更稳定的 glm-4-flash，或 deploy 新版函数自动降级。", "The free model is rate-limited (429). Wait 10–20s and retry.");
+      }
+      setStep(1, msg, true);
     } finally {
       uploadBusy = false;
       renderAI();
