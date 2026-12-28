@@ -4,127 +4,20 @@
 <title>Signing in…</title>
 <link rel="icon" href="../assets/icon.svg?v=1.7.61" type="image/svg+xml">
 <style>
-  body{margin:0;height:100vh;display:flex;align-items:center;justify-content:center;
-    font:15px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;background:#0b0b0f;color:#f2f2f5}
-  .box{text-align:center;max-width:390px;padding:30px}
-  .dot{width:34px;height:34px;border-radius:50%;border:3px solid rgba(255,255,255,.2);
-    border-top-color:#fff;margin:0 auto 18px;animation:spin .8s linear infinite}
+  html,body{margin:0;height:100vh}
+  body{display:flex;align-items:center;justify-content:center;font-family:var(--font)}
+  .box{text-align:center;max-width:400px;width:calc(100% - 40px);padding:38px 30px 30px;background:#fff;border-radius:28px;
+    box-shadow:10px 14px 30px var(--shd),-6px -6px 18px var(--shl)}
+  .dot{width:38px;height:38px;border-radius:50%;border:4px solid #FFE7F0;
+    border-top-color:#FF6F9C;margin:0 auto 18px;animation:spin .8s linear infinite}
   @keyframes spin{to{transform:rotate(360deg)}}
-  a{color:#8fb4ff}
-  .err{color:#ff9d9d;margin-top:10px;font-size:13px;line-height:1.6}
-</style><link rel="stylesheet" href="../assets/pixel-glass.css?v=1.7.61">
-  <style>
-:root{
---clay-font:"Yuanti SC","圆体-简","幼圆","YouYuan","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
---clay-ink:#3B3A7D;
---clay-body:#55558C;
---clay-pink:#FF6FA5; --clay-pink-d:#E14C85;
---clay-yellow:#FFD23F; --clay-yellow-d:#D9A800;
---clay-mint:#4ECDC4; --clay-purple:#9B8CFF; --clay-blue:#5BA8FF;
---clay-sh-d:rgba(120,110,170,.20);
---clay-sh-l:rgba(255,255,255,.95);
-}
-html body, body{
-background:
-radial-gradient(1100px 720px at 8% 4%, rgba(255,196,220,.7) 0%, transparent 58%),
-radial-gradient(1000px 760px at 92% 10%, rgba(180,220,255,.68) 0%, transparent 60%),
-radial-gradient(1200px 800px at 78% 96%, rgba(255,240,170,.6) 0%, transparent 62%),
-#FBF8FF !important;
-background-attachment:fixed !important;
-font-family:var(--clay-font) !important;
-letter-spacing:.02em !important;
-}
-html body h1, html body h2, html body .display, html body .hero h1{
-color:var(--clay-ink) !important;
-font-family:var(--clay-font) !important;
-font-weight:800 !important;
-letter-spacing:.03em !important;
-text-shadow:none !important;
-}
-html body .site-header, html body .nav{
-background:rgba(255,255,255,.55) !important;
--webkit-backdrop-filter:saturate(160%) blur(18px) !important;
-backdrop-filter:saturate(160%) blur(18px) !important;
-box-shadow:0 6px 24px var(--clay-sh-d) !important;
-}
-html body .navigation .brand, html body .brand{ color:var(--clay-ink) !important; font-weight:800 !important; }
-html body .navigation .brand .mark, html body .brand .mark{
-background:linear-gradient(145deg,var(--clay-pink),var(--clay-purple)) !important;
-border-radius:10px !important;
-box-shadow:3px 4px 8px var(--clay-sh-d),inset 2px 2px 5px rgba(255,255,255,.6) !important;
-}
-html body .btn-primary, html body .btn.btn-primary, html body button.primary{
-background:var(--clay-pink) !important;
-color:#fff !important;
-border:0 !important;
-border-radius:22px !important;
-font-weight:800 !important;
-box-shadow:0 5px 0 var(--clay-pink-d),5px 8px 16px var(--clay-sh-d),inset 2px 2px 6px rgba(255,255,255,.5) !important;
-transition:transform .12s cubic-bezier(.3,1.3,.5,1),box-shadow .12s !important;
-}
-html body .btn-primary:hover{ filter:brightness(1.05) !important; transform:translateY(-2px) !important; }
-html body .btn-primary:active{
-transform:translateY(5px) !important;
-box-shadow:0 0 0 transparent,2px 3px 8px var(--clay-sh-d),inset 2px 2px 6px rgba(255,255,255,.35) !important;
-}
-html body .btn-primary.pop{ animation:clay-lite-pop .42s cubic-bezier(.3,1.35,.5,1) !important; }
-@keyframes clay-lite-pop{
-0%{transform:translateY(0) scale(1)} 32%{transform:translateY(6px) scale(.94)}
-64%{transform:translateY(-3px) scale(1.05)} 100%{transform:translateY(0) scale(1)}
-}
-html body .nav-links a, html body .menu-trigger{
-color:var(--clay-ink)!important; opacity:1!important; font-weight:800!important;
-}
-html body .nav-links a:hover, html body .menu-trigger:hover{ color:var(--clay-pink)!important; }
-html body .nav-links .account-nav-link{
-color:#fff!important; background:var(--clay-pink)!important; border-color:transparent!important;
-padding:7px 14px!important; border-radius:999px!important;
-}
-html body .site-footer{
-background:rgba(255,255,255,.55)!important; border-top:1px solid rgba(120,110,170,.18)!important;
-;color:var(--clay-body)!important}
-html body .site-footer a{ color:var(--clay-body)!important; }
-html body #chatFab{
-background:var(--clay-pink)!important; color:#fff!important; border:0!important; border-radius:50%!important;
-box-shadow:0 6px 0 var(--clay-pink-d),6px 8px 18px var(--clay-sh-d)!important;
-}
-html{ background:#FBF8FF!important; }
-html body #lhRig, html body #lhLamp, html body #lhShade, html body #lhWarm, html body .lhBeamWrap{ display:none!important; }
-::-webkit-scrollbar{ width:10px; height:10px; }
-::-webkit-scrollbar-track{ background:#f4eefc; }
-::-webkit-scrollbar-thumb{ background:#d9c9f7; border-radius:999px; }
-html body .hero3 h1,
-html body .sites h1,
-html body .p3 h1,
-html body .gd h1,
-html body .mk h1,
-html body main > h1,
-html body main > h2{ color:var(--clay-ink)!important; text-shadow:none!important; }
-html body .hero3 h1 em{ color:var(--clay-pink-d)!important; }
-html body .hero3 p,
-html body .sites .lead,
-html body .p3 .lead,
-html body .gd .sub,
-html body .mk .sub,
-html body main > p{ color:var(--clay-body)!important; }
-html body .hero3 .kicker{ color:var(--clay-pink-d)!important; }
-html body .card h1, html body .card h2, html body .card h3,
-html body .card-login h1, html body .card-login h2, html body .card-login h3,
-html body .gate h1, html body .gate h2,
-html body .card3 h1, html body .card3 h2, html body .card3 h3,
-html body .item3 h1, html body .item3 h2,
-html body .panel h1, html body .panel h2, html body .panel h3,
-html body .auth-card h1, html body .auth-card h2{ color:#e8f6ff!important; }
-html body .detail .headline h1{ color:var(--clay-ink)!important; }
-html body .detail .url{ color:#6f73a8!important; }
-html body .detail .intro,
-html body .detail .why,
-html body .detail .why li{ color:var(--clay-body)!important; }
-html body .detail .tip{ background:rgba(255,255,255,.55)!important; border-left:3px solid var(--clay-pink)!important; color:var(--clay-body)!important; }
-html body .detail .back{ color:var(--clay-body)!important; }
-html body .detail .px-nav a{ color:var(--clay-body)!important; }
-html body .detail .px-nav a b{ color:var(--clay-ink)!important; }
+  #msg{color:#4A2B3A;font-weight:800;font-size:16px}
+  a{color:#D64E7C;font-weight:800;text-decoration:none}
+  a:hover{color:#FF6F9C;text-decoration:underline}
+  .err{color:#C0392B;margin-top:10px;font-size:13px;line-height:1.6}
 </style>
+  
+<link rel="stylesheet" href="/assets/theme.css?v=1">
 </head>
 <body>
 <div class="box">
