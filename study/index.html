@@ -23,6 +23,7 @@
           <div class="mega-col">
             <h4>Study</h4>
             <a href="../study/">Dashboard</a>
+            <a href="../practice/">AI 刷题台</a>
             <a href="../timer/">Focus timer</a>
             <a href="../mistakes/">Mistakes</a>
             <a href="../stats/">Progress</a>
@@ -53,6 +54,8 @@
       <a href="../sites/">Sites</a>
       <a href="../market/">Market</a>
       <a href="../games/">Games</a>
+      <a href="../practice/">Practice</a>
+      <a href="../timeline.html">Timeline</a>
       <a href="../about.html">About us</a>
       <a href="mailto:milo.shao@hotmail.com">Contact</a>
       <a class="account-nav-link" href="../login/">Sign in</a>
@@ -346,9 +349,13 @@ async function pushRemote(){
   if (!sb || !sbUser) return;
   syncState = "syncing"; updateCloudUI();
   try{
+    const cur = await sb.from("study_data").select("payload").eq("user_id", sbUser.id).maybeSingle();
+    if (cur.error) throw cur.error;
+    const merged = Object.assign({}, cur.data && cur.data.payload || {}, S);
+    if (cur.data && cur.data.payload && cur.data.payload.practice) merged.practice = cur.data.payload.practice;
     const { error } = await sb.from("study_data").upsert({
       user_id: sbUser.id,
-      payload: S,
+      payload: merged,
       updated_at: new Date().toISOString()
     }, { onConflict: "user_id" });
     if (error) throw error;

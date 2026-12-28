@@ -1,0 +1,232 @@
+// Supabase Edge Function: generate-study
+// 把用户上传的 PDF / Word 文本交给服务端配置的模型，生成结构化题库 Pack。
+//
+// 部署前在 Supabase Dashboard → Edge Functions → Secrets 配置：
+//   LLM_API_KEY       必填，模型 API Key（如 DeepSeek）
+//   LLM_BASE_URL      可选，默认 https://api.deepseek.com/v1
+//   LLM_MODEL         可选，默认 deepseek-chat
+//   SUPABASE_ANON_KEY 可选，用于校验前端 publishable key
+// 前端调用：POST /functions/v1/generate-study
+//   Authorization: Bearer <publishable key>
+//   { text, title?, lang?, count? }
+
+const CORS = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
+
+const MAX_TEXT = 60000;
+const ALLOWED_ORIGINS = [
+  "https://milo-f1.github.io",
+  "http://localhost",
+  "http://127.0.0.1",
+];
+
+function json(body: unknown, status = 200) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { ...CORS, "Content-Type": "application/json; charset=utf-8" },
+  });
+}
+
+function fail(code: string, message: string, status: number) {
+  return json({ ok: false, code, error: message }, status);
+}
+
+function extractJSON(raw: string): any {
+  let s = (raw || "").trim();
+  const fence = s.match(/```(?:json)?\s*([\s\S]*?)```/i);
+  if (fence) s = fence[1].trim();
+  const a = s.indexOf("{");
+  const b = s.lastIndexOf("}");
+  if (a < 0 || b <= a) throw new Error("模型未返回 JSON 对象");
+  return JSON.parse(s.slice(a, b + 1));
+}
+
+function normalizePack(obj: any, title: string, count: number) {
+  const subjects = Array.isArray(obj.subjects) ? obj.subjects : [];
+  const questions = Array.isArray(obj.questions) ? obj.questions : [];
+  const revision = obj.revision && typeof obj.revision === "object" ? obj.revision : {};
+  if (!subjects.length && !questions.length) throw new Error("材料内容不足，未能生成考点或题目");
+
+  const subKeys: string[] = [];
+  const normSubjects = subjects.slice(0, 12).map((s: any, i: number) => {
+    const key = String(s.key || `s${i + 1}`).replace(/[^a-zA-Z0-9_-]/g, "") || `s${i + 1}`;
+    subKeys.push(key);
+    return {
+      key,
+      zh: String(s.zh || s.name || `主题 ${i + 1}`),
+      en: String(s.en || s.zh || s.name || `Topic ${i + 1}`),
+      code: String(s.code || "AI 生成"),
+      color: ["#FF6F9C", "#FFC93C", "#5BC8BE", "#A78BFA"][i % 4],
+      exam: {
+        zh: String(s.exam?.zh || "根据上传材料整理的考点与练习"),
+        en: String(s.exam?.en || "Generated from your uploaded material"),
+      },
+      points: (Array.isArray(s.points) ? s.points : []).slice(0, 20).map((p: any) =>
+        typeof p === "string"
+          ? { zh: p, en: p }
+          : { zh: String(p.zh || p.en || ""), en: String(p.en || p.zh || "") }
+      ),
+    };
+  });
+
+  const fallbackSubject = subKeys[0] || "s1";
+  let qid = 0;
+  const normQuestions = questions.slice(0, Math.max(3, Math.min(30, count))).map((q: any) => {
+    const type = ["mcq", "input", "write"].includes(q.type) ? q.type : "write";
+    const s = subKeys.includes(String(q.s)) ? String(q.s) : fallbackSubject;
+    const zh = q.zh && typeof q.zh === "object" ? q.zh : {};
+    const en = q.en && typeof q.en === "object" ? q.en : {};
+    const item: any = {
+      id: String(q.id || `ai_${Date.now().toString(36)}_${++qid}`),
+      s,
+      type,
+      src: String(q.src || "AI 生成"),
+      zh: {
+        q: String(zh.q || en.q || ""),
+        e: String(zh.e || en.e || "见材料相关段落"),
+      },
+      en: {
+        q: String(en.q || zh.q || ""),
+        e: String(en.e || zh.e || "See the source material"),
+      },
+    };
+    if (type === "mcq") {
+      const oZh = Array.isArray(zh.o) ? zh.o.map(String) : [];
+      const oEn = Array.isArray(en.o) ? en.o.map(String) : oZh;
+      item.zh.o = oZh.slice(0, 5);
+      item.en.o = oEn.slice(0, 5);
+      const a = Number(q.a);
+      item.a = Number.isInteger(a) && a >= 0 && a < item.zh.o.length ? a : 0;
+    } else if (type === "input") {
+      const ans = Array.isArray(q.ans) ? q.ans.map(String) : [];
+      const main = String(ans[0] || zh.e || "");
+      item.ans = ans.length ? ans : [main];
+      item.zh.e = main;
+    } else {
+      item.min = Number(q.min) || 20;
+      item.max = Number(q.max) || 120;
+      item.zh.rubric = Array.isArray(zh.rubric) ? zh.rubric.map(String) : [];
+      item.en.rubric = Array.isArray(en.rubric) ? en.rubric.map(String) : item.zh.rubric;
+    }
+    return item;
+  }).filter((q: any) => q.zh.q);
+
+  const normRevision: Record<string, any[]> = {};
+  subKeys.forEach((k) => {
+    const secs = Array.isArray(revision[k]) ? revision[k] : [];
+    normRevision[k] = secs.slice(0, 10).map((sec: any) => ({
+      h: {
+        zh: String(sec?.h?.zh || sec?.h?.en || "复习要点"),
+        en: String(sec?.h?.en || sec?.h?.zh || "Revision notes"),
+      },
+      items: (Array.isArray(sec?.items) ? sec.items : []).slice(0, 20).map((it: any) =>
+        typeof it === "string"
+          ? { zh: it, en: it }
+          : { zh: String(it?.zh || it?.en || ""), en: String(it?.en || it?.zh || "") }
+      ),
+    }));
+  });
+
+  return {
+    id: `ai_${Date.now().toString(36)}`,
+    title: String(title || obj.title || "我的复习材料").slice(0, 60),
+    description: String(obj.description || "由上传材料 AI 自动生成"),
+    examMins: Number(obj.examMins) || 45,
+    source: "AI 生成",
+    subjects: normSubjects,
+    revision: normRevision,
+    passages: {},
+    questions: normQuestions,
+  };
+}
+
+Deno.serve(async (req: Request) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
+  if (req.method !== "POST") return fail("method_not_allowed", "Only POST is allowed", 405);
+
+  const origin = req.headers.get("origin") || "";
+  if (origin && !ALLOWED_ORIGINS.some((o) => origin === o || origin.startsWith(o + ":"))) {
+    return fail("origin_blocked", "Origin not allowed", 403);
+  }
+
+  const auth = req.headers.get("authorization") || "";
+  const bearer = auth.toLowerCase().startsWith("bearer ") ? auth.slice(7).trim() : "";
+  const expected = Deno.env.get("SUPABASE_ANON_KEY") || Deno.env.get("SUPABASE_PUBLISHABLE_KEY");
+  if (!bearer || (expected && bearer !== expected)) {
+    return fail("unauthorized", "Missing or invalid client key", 401);
+  }
+
+  const apiKey = Deno.env.get("LLM_API_KEY") || Deno.env.get("DEEPSEEK_API_KEY");
+  if (!apiKey) return fail("llm_not_configured", "服务端尚未配置 LLM_API_KEY", 503);
+
+  let body: any;
+  try {
+    body = await req.json();
+  } catch {
+    return fail("bad_request", "Invalid JSON body", 400);
+  }
+  const text = String(body.text || "").trim();
+  if (text.length < 40) return fail("text_too_short", "提取到的文字太少，请检查文件内容", 400);
+  if (text.length > MAX_TEXT) return fail("text_too_long", `材料过长，请控制在 ${MAX_TEXT} 字以内`, 413);
+
+  const title = String(body.title || "我的复习材料").slice(0, 60);
+  const lang = body.lang === "en" ? "English" : "中文";
+  const count = Math.max(3, Math.min(24, Number(body.count) || 10));
+
+  const system = [
+    "你是严谨的学习资料整理与命题助手。只依据用户提供的材料生成内容，不得编造材料之外的事实。",
+    "输出必须是单个合法 JSON 对象，不要使用 Markdown 代码块，不要附加解释。",
+    "结构：",
+    '{ "title": string, "description": string, "examMins": number,',
+    '  "subjects": [{ "key": "s1", "zh": "主题名", "en": "Topic", "code": "自定义", "exam": {"zh":"","en":""},',
+    '     "points": [{"zh":"考点","en":"Point"}] }],',
+    '  "revision": { "s1": [{ "h": {"zh":"小节","en":"Section"}, "items": [{"zh":"要点","en":"Point"}] }] },',
+    '  "questions": [{ "id":"q1", "s":"s1", "type":"mcq|input|write",',
+    '    "zh": {"q":"题干","o":["A项","B项","C项","D项"],"e":"解析","rubric":["要点"]},',
+    '    "en": {"q":"Question","o":["..."],"e":"Explanation","rubric":["..."]},',
+    '    "a": 0, "ans": ["标准答案"], "min": 20, "max": 120 }] }',
+    `要求：输出 ${lang}；subjects 2-6 个；每个 subject 3-8 个考点；revision 每科 1-4 节；questions 约 ${count} 题，混合选择/填空/简答，客观题必须有明确唯一答案，mcq 的 a 为选项下标，input 的 ans 为可接受答案数组；en 字段尽量给出英文对应，材料为中文时可填与 zh 相同。`,
+  ].join("\n");
+
+  const base = (Deno.env.get("LLM_BASE_URL") || "https://api.deepseek.com/v1").replace(/\/$/, "");
+  const model = Deno.env.get("LLM_MODEL") || "deepseek-chat";
+
+  let upstream: Response;
+  try {
+    upstream = await fetch(`${base}/chat/completions`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model,
+        temperature: 0.3,
+        max_tokens: 4096,
+        response_format: { type: "json_object" },
+        messages: [
+          { role: "system", content: system },
+          { role: "user", content: `材料标题：${title}\n\n材料正文：\n${text}` },
+        ],
+      }),
+    });
+  } catch (e) {
+    return fail("llm_unreachable", `模型服务连接失败：${String(e)}`, 502);
+  }
+
+  if (upstream.status === 429) return fail("quota_rate_limited", "模型调用过于频繁，请稍后再试", 429);
+  if (!upstream.ok) {
+    const t = await upstream.text();
+    return fail("llm_error", `模型服务返回 ${upstream.status}：${t.slice(0, 240)}`, 502);
+  }
+
+  try {
+    const data = await upstream.json();
+    const content = data?.choices?.[0]?.message?.content || "";
+    const obj = extractJSON(content);
+    const pack = normalizePack(obj, title, count);
+    return json({ ok: true, pack });
+  } catch (e) {
+    return fail("parse_error", `生成结果解析失败：${String(e)}`, 502);
+  }
+});
