@@ -196,36 +196,68 @@ Deno.serve(async (req: Request) => {
   const base = (Deno.env.get("LLM_BASE_URL") || "https://api.deepseek.com/v1").replace(/\/$/, "");
   const model = Deno.env.get("LLM_MODEL") || "deepseek-chat";
 
-  let upstream: Response;
-  try {
-    upstream = await fetch(`${base}/chat/completions`, {
+  const messages = [
+    { role: "system", content: system },
+    { role: "user", content: `材料标题：${title}\n\n材料正文：\n${text}` },
+  ];
+  const isZhipu = /bigmodel\.cn|z\.ai/i.test(base);
+  const callLLM = (disableThinking: boolean) => {
+    const payload: Record<string, unknown> = {
+      model,
+      temperature: 0.3,
+      max_tokens: 8192,
+      response_format: { type: "json_object" },
+      messages,
+    };
+    // GLM Flash 等带思考过程的模型：关闭 thinking，避免推理占满输出额度只返回思考内容
+    if (disableThinking) payload.thinking = { type: "disabled" };
+    return fetch(`${base}/chat/completions`, {
       method: "POST",
       headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        model,
-        temperature: 0.3,
-        max_tokens: 4096,
-        response_format: { type: "json_object" },
-        messages: [
-          { role: "system", content: system },
-          { role: "user", content: `材料标题：${title}\n\n材料正文：\n${text}` },
-        ],
-      }),
+      body: JSON.stringify(payload),
     });
-  } catch (e) {
-    return fail("llm_unreachable", `模型服务连接失败：${String(e)}`, 502);
+  };
+
+  let upstream: Response | undefined;
+  let lastErr = "";
+  let lastStatus = 0;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const disableThinking = isZhipu && attempt < 2;
+    try {
+      upstream = await callLLM(disableThinking);
+    } catch (e) {
+      return fail("llm_unreachable", `模型服务连接失败：${String(e)}`, 502);
+    }
+    if (upstream.ok) break;
+    lastStatus = upstream.status;
+    if (upstream.status === 429) {
+      await new Promise((r) => setTimeout(r, 1600));
+      continue;
+    }
+    const t = await upstream.text();
+    lastErr = `模型服务返回 ${upstream.status}：${t.slice(0, 240)}`;
+    // 若服务端不认识 thinking 参数（400），下一轮去掉后重试
+    if (upstream.status === 400 && disableThinking) continue;
+    break;
   }
 
-  if (upstream.status === 429) return fail("quota_rate_limited", "模型调用过于频繁，请稍后再试", 429);
-  if (!upstream.ok) {
-    const t = await upstream.text();
-    return fail("llm_error", `模型服务返回 ${upstream.status}：${t.slice(0, 240)}`, 502);
+  if (!upstream || !upstream.ok) {
+    if (lastStatus === 429) return fail("quota_rate_limited", "模型调用过于频繁，请稍后再试", 429);
+    return fail("llm_error", lastErr || `模型服务返回 ${lastStatus}`, 502);
   }
 
   try {
     const data = await upstream.json();
-    const content = data?.choices?.[0]?.message?.content || "";
-    const obj = extractJSON(content);
+    const msg = data?.choices?.[0]?.message || {};
+    const content = msg.content || "";
+    let obj: any;
+    try {
+      obj = extractJSON(content);
+    } catch (e) {
+      // 部分模型（带思考过程的）会把草稿放进 reasoning_content，最后兜底再试一次
+      const rc = msg.reasoning_content || "";
+      if (rc) obj = extractJSON(rc); else throw e;
+    }
     const pack = normalizePack(obj, title, count);
     return json({ ok: true, pack });
   } catch (e) {
