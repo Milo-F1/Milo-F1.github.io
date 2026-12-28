@@ -137,12 +137,18 @@ section[id]{scroll-margin-top:100px}
 .pop{animation:clayPop .46s cubic-bezier(.3,1.35,.5,1)}
 
 /* ---------- 导航 ---------- */
-.site-header{position:sticky;top:0;z-index:100;padding:14px 22px 0}
+.site-header{
+  position:sticky;top:0;z-index:100;padding:14px 22px 12px;
+  background:rgba(255,239,244,.9);
+  -webkit-backdrop-filter:saturate(150%) blur(16px);
+  backdrop-filter:saturate(150%) blur(16px);
+  box-shadow:0 8px 22px -14px var(--shd);
+}
 .navigation{
   max-width:var(--max);margin:0 auto;
   display:flex;align-items:center;gap:16px;
   padding:9px 12px 9px 16px;
-  background:rgba(255,255,255,.76);
+  background:rgba(255,255,255,.94);
   -webkit-backdrop-filter:saturate(160%) blur(18px);
   backdrop-filter:saturate(160%) blur(18px);
   border:1px solid rgba(255,255,255,.95);
