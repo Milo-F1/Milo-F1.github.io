@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#FFEFF4">
+<title>工作刷题台 · Work Practice · Milooooooooos Website</title>
+<meta name="description" content="上传 SOP / 培训手册 / 业务制度 / 项目资料，AI 自动生成工作要点、操作笔记与情景练习；支持多题库、测评与云同步。">
+<link rel="icon" href="../../assets/icon.svg?v=1.7.61" type="image/svg+xml">
+<script>window.__lh=true;</script>
+<link rel="stylesheet" href="../assets/practice.css">
+</head>
+<body>
+<header class="site-header">
+  <nav class="navigation">
+    <a class="brand" href="../../index.html"><span class="mark">M</span>Milo</a>
+    <div class="nav-links">
+      <div class="menu-item">
+        <button type="button" class="menu-trigger">Study</button>
+        <div class="mega">
+          <div class="mega-col">
+            <h4>Study</h4>
+            <a href="../../study/">Dashboard</a>
+            <a href="../../timer/">Focus timer</a>
+            <a href="../../mistakes/">Mistakes</a>
+            <a href="../../stats/">Progress</a>
+          </div>
+          <div class="mega-col">
+            <h4>Work</h4>
+            <a href="../../study/?mode=work">Work dashboard</a>
+            <a href="../work/" style="color:var(--brand-deep)">AI 刷题台 · 工作版</a>
+          </div>
+        </div>
+      </div>
+      <div class="menu-item">
+        <button type="button" class="menu-trigger">Play</button>
+        <div class="mega">
+          <div class="mega-col">
+            <h4>Play</h4>
+            <a href="../../games/">Games</a>
+            <a href="../../plant/">Plant</a>
+            <a href="../../cursor/">Cursor particles</a>
+          </div>
+          <div class="mega-col">
+            <h4>Mochi</h4>
+            <a href="../../desktop/">Download</a>
+            <a href="../../guide/">指南 Guide</a>
+          </div>
+        </div>
+      </div>
+      <a href="../../chat/">Chat</a>
+      <a href="../../sites/">Sites</a>
+      <a href="../../market/">Market</a>
+      <a href="../../games/">Games</a>
+      <a href="../" style="color:var(--brand-deep)">Practice</a>
+      <a href="../../timeline.html">Timeline</a>
+      <a href="../../about.html">About us</a>
+      <a href="mailto:milo.shao@hotmail.com">Contact</a>
+      <a class="account-nav-link" href="../../login/">Sign in</a>
+    </div>
+  </nav>
+</header>
+
+<div class="p-app">
+  <section class="p-hero">
+    <div>
+      <div class="scene-kicker kicker">✦ WORK PRACTICE WORKSPACE</div>
+      <h1>工作刷题台 <em>Work Practice</em></h1>
+      <p>上传 SOP / 培训手册 / 业务制度 / 项目资料，AI 整理工作要点、操作清单与情景练习；独立题库，与学习版互不干扰。</p>
+    </div>
+    <div class="p-tools">
+      <div class="modebox" id="modebox">
+        <a href="../">🎓 学习版</a>
+        <a href="./" class="on">💼 工作版</a>
+      </div>
+      <div class="langbox" id="langbox">
+        <button type="button" data-lang="zh">中文</button>
+        <button type="button" data-lang="both">双语</button>
+        <button type="button" data-lang="en">EN</button>
+      </div>
+      <span class="sync-pill" id="syncPill"><i></i><span>本地保存</span></span>
+    </div>
+  </section>
+
+  <div class="packbar">
+    <span class="lab">题库</span>
+    <button type="button" class="pack-arrow" id="packPrev" aria-label="向左看更多题库">‹</button>
+    <div class="pack-chips" id="packChips"></div>
+    <button type="button" class="pack-arrow" id="packNext" aria-label="向右看更多题库">›</button>
+    <div class="pack-actions">
+      <button type="button" class="btn btn-primary btn-sm" id="btnNew">＋ 上传材料生成</button>
+      <button type="button" class="btn btn-sm" id="btnManage">管理</button>
+      <button type="button" class="btn btn-sm" id="btnImport">导入 JSON</button>
+      <button type="button" class="btn btn-sm" id="btnExport">导出</button>
+    </div>
+  </div>
+
+  <div class="p-layout">
+    <aside class="p-side">
+      <h3>业务模块 / 主题</h3>
+      <div class="p-navlist" id="sideList"></div>
+    </aside>
+    <main class="p-main" id="view"></main>
+  </div>
+</div>
+
+<div class="modal-wrap" id="modalWrap"><div class="modal" id="modal"></div></div>
+<div id="toast"></div>
+
+<script src="../../assets/supabase.js"></script>
+<script src="../../assets/auth-nav.js"></script>
+<script src="../../assets/menu.js"></script>
+<script>window.PRACTICE_MODE = "work";</script>
+<script src="../data/work.js"></script>
+<script src="../assets/practice.js"></script>
+</body>
+</html>

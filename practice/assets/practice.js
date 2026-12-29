@@ -1,12 +1,16 @@
 /* ============================================================
    AI 刷题台 · 通用题库 / PDF·Word 上传 / 模考 / 错题 / 云同步
-   本地 localStorage + 登录后 Supabase study_data.payload.practice
+   学习版：localStorage practice_v1 + study_data.payload.practice
+   工作版：localStorage practice_work_v1 + study_data.payload.practiceWork
    ============================================================ */
 (function () {
   "use strict";
   window.__practice = true;
 
-  var KEY = "practice_v1";
+  var MODE = window.PRACTICE_MODE === "work" ? "work" : "study";
+  var KEY = MODE === "work" ? "practice_work_v1" : "practice_v1";
+  var CLOUD_KEY = MODE === "work" ? "practiceWork" : "practice";
+  var BUILTIN_ID = MODE === "work" ? "work-starter" : "pp2";
   var SB_URL = "https://zrjgbkdhtrnidzgyzkiv.supabase.co";
   var SB_KEY = "sb_publishable_TJHNTfap3rSp0E8SLvmdqA_sx3FeRYm";
   var EXAM_FN = SB_URL + "/functions/v1/generate-study";
@@ -31,8 +35,23 @@
     return n > 1048576 ? (n / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(n / 1024)) + " KB";
   }
 
-  /* ---------- 内置 PP2 包 ---------- */
+  /* ---------- 内置题库（学习版 PP2 / 工作版职场示例） ---------- */
   function builtinPack() {
+    if (MODE === "work") {
+      var wd = window.WORK_DATA || { subjects: [], passages: {}, questions: [], revision: {} };
+      return {
+        id: BUILTIN_ID,
+        title: wd.title || "职场基础 · 工作版示例",
+        description: wd.description || "",
+        examMins: wd.examMins || 30,
+        source: wd.source || "内置示例",
+        builtin: true,
+        subjects: wd.subjects || [],
+        revision: wd.revision || {},
+        passages: wd.passages || {},
+        questions: wd.questions || []
+      };
+    }
     var d = window.PP2_DATA || { syllabus: [], passages: {}, bank: [], revision: {} };
     return {
       id: "pp2",
@@ -57,18 +76,18 @@
   function load() {
     var base = {
       packs: [builtinPack()], done: {}, wrong: {}, exams: [],
-      lang: "zh", activePack: "pp2", updatedAt: 0
+      lang: "zh", activePack: BUILTIN_ID, updatedAt: 0
     };
     try {
       var o = JSON.parse(localStorage.getItem(KEY) || "{}");
       if (!o || !Array.isArray(o.packs)) return base;
       var packs = o.packs.filter(function (p) { return p && p.id && Array.isArray(p.subjects); });
-      if (!packs.some(function (p) { return p.id === "pp2"; })) packs.unshift(builtinPack());
+      if (!packs.some(function (p) { return p.id === BUILTIN_ID; })) packs.unshift(builtinPack());
       return {
         packs: packs,
         done: o.done || {}, wrong: o.wrong || {}, exams: Array.isArray(o.exams) ? o.exams : [],
         lang: ["zh", "both", "en"].indexOf(o.lang) >= 0 ? o.lang : "zh",
-        activePack: o.activePack || "pp2",
+        activePack: o.activePack || BUILTIN_ID,
         updatedAt: Number(o.updatedAt) || 0
       };
     } catch (e) { return base; }
@@ -128,18 +147,19 @@
       var r = await sb.from("study_data").select("payload").eq("user_id", sbUser.id).maybeSingle();
       if (r.error) throw r.error;
       var remote = r.data && r.data.payload;
-      if (remote && remote.practice && remote.practice.data) {
-        var rp = remote.practice.data;
-        if (Number(remote.practice.updatedAt || 0) > Number(P.updatedAt || 0)) {
+      var rk = remote && remote[CLOUD_KEY];
+      if (rk && rk.data) {
+        var rp = rk.data;
+        if (Number(rk.updatedAt || 0) > Number(P.updatedAt || 0)) {
           var packs = (rp.packs || []).filter(function (p) { return p && p.id && Array.isArray(p.subjects); });
-          if (!packs.some(function (p) { return p.id === "pp2"; })) packs.unshift(builtinPack());
+          if (!packs.some(function (p) { return p.id === BUILTIN_ID; })) packs.unshift(builtinPack());
           P.packs = packs;
           P.done = rp.done || {};
           P.wrong = rp.wrong || {};
           P.exams = rp.exams || [];
           P.lang = rp.lang || P.lang;
-          P.activePack = rp.activePack || "pp2";
-          P.updatedAt = Number(remote.practice.updatedAt) || Date.now();
+          P.activePack = rp.activePack || BUILTIN_ID;
+          P.updatedAt = Number(rk.updatedAt) || Date.now();
           S.pack = P.activePack;
           S.sub = null; S.order = []; S.exam = null;
           try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) {}
@@ -161,9 +181,8 @@
       var r0 = await sb.from("study_data").select("payload").eq("user_id", sbUser.id).maybeSingle();
       if (r0.error) throw r0.error;
       var base = (r0.data && r0.data.payload) || {};
-      var merged = Object.assign({}, base, {
-        practice: { updatedAt: Date.now(), data: P }
-      });
+      var merged = Object.assign({}, base, {});
+      merged[CLOUD_KEY] = { updatedAt: Date.now(), data: P };
       var r = await sb.from("study_data").upsert({
         user_id: sbUser.id, payload: merged, updated_at: new Date().toISOString()
       }, { onConflict: "user_id" });
@@ -198,8 +217,51 @@
     }, 100);
   }
 
-  /* ---------- 双语渲染 ---------- */
+  /* ---------- 双语渲染（工作版复用引擎，替换学习与考试用语） ---------- */
+  var WORK_TEXT = {
+    "上传复习材料 · AI 生成题库": "上传工作文档 · AI 生成题库",
+    "不限学科 / 考试": "不限行业 / 岗位",
+    "怎么用 · 三步出题库": "怎么用 · 三步出题库",
+    "拖入 PDF / Word(.docx) / TXT / Markdown，或直接粘贴课本、笔记文字（40 字～6 万字）。": "拖入 SOP / 培训手册 / 业务制度 / 项目资料（PDF · Word · TXT · MD），或直接粘贴文字（40 字～6 万字）。",
+    "填好题库名称和题量，约等 20–60 秒；AI 会整理出主题考点、复习笔记、选择题 / 填空题 / 简答题和解析。": "填好题库名称和题量，约等 20–60 秒；AI 会整理出业务要点、工作清单、情景选择题 / 填空题 / 案例题和解析。",
+    "点「保存为我的题库」，顶部题库条就能切过去，照常刷题、模考、记错题。": "点「保存为我的题库」，顶部题库条就能切过去，照常练习、测评、记错题。",
+    "扫描版 PDF / 图片没有文字层，读不出来；请用可复制文字的 PDF，或直接粘贴文字。": "扫描版 PDF / 图片没有文字层，读不出来；请用可复制文字的 PDF，或直接粘贴文字。",
+    "材料只用于本次生成，不会公开；但请勿上传试卷原题、他人隐私等不该外传的内容。": "文档只用于本次生成，不会公开；但请勿上传涉密合同、客户个人信息或未公开资料。",
+    "结果由 AI 整理，可能有疏漏；重要考点请对照课本 / 老师讲义核对。": "结果由 AI 整理，可能有疏漏；重要制度与流程请对照公司文件或业务负责人核对。",
+    "资料很长时建议按章节拆开，一次生成一份题库效果更好。": "资料很长时建议按模块 / 部门拆开，一次生成一份题库效果更好。",
+    "或直接粘贴材料文本（可选）": "或直接粘贴文档文本（可选）",
+    "粘贴课本段落、笔记、公式、题目…": "粘贴制度条款、SOP 步骤、培训讲义、业务案例…",
+    "例如：历史期中复习": "例如：新员工入职 SOP / 销售话术考核",
+    "按你上传的材料整理的考点、复习笔记与练习题。切换「双语」可同时看中英文。": "按你上传的工作文档整理的要点、工作笔记与情景练习。切换「双语」可同时看中英文。",
+    "题库总览": "题库总览",
+    "最近模考": "最近测评",
+    "考点": "要点",
+    "考点清单": "要点清单",
+    "复习资料": "工作笔记",
+    "模考": "测评",
+    "开始模考": "开始测评",
+    "这一主题还没有复习资料。上传材料后 AI 会自动整理。": "这一模块还没有工作笔记。上传文档后 AI 会自动整理。",
+    "这个主题还没有练习题，去上传材料生成吧。": "这个模块还没有练习题，去上传文档生成吧。",
+    "按计时模考，过程中不给对错反馈，交卷后统一判分；错题自动进错题本。": "按计时测评，过程中不给对错反馈，交卷后统一判分；错题自动进错题本。",
+    "再考一次": "再测一次",
+    "去上传材料生成吧": "去上传文档生成吧",
+    "＋ 上传材料生成": "＋ 上传文档生成",
+    "我的复习题库": "我的工作题库",
+    "我的复习材料": "我的工作文档",
+    "请输入至少 40 字的材料": "请输入至少 40 字的文档内容",
+    "请先上传材料或粘贴至少 40 字的文本。": "请先上传文档或粘贴至少 40 字的文本。",
+    "提取到的文字太少，请换一份可复制文字的文件，或直接粘贴文本。": "提取到的文字太少，请换一份可复制文字的文档，或直接粘贴文本。",
+    "提取到的文字太少，请检查文件内容": "提取到的文字太少，请检查文档内容",
+    "材料过长，请控制在 60000 字以内": "文档过长，请控制在 60000 字以内",
+    "一份题库": "一份题库"
+  };
+  function workText(s) {
+    if (MODE !== "work" || !s) return s;
+    return WORK_TEXT[s] || s;
+  }
   function L(zh, en) {
+    zh = workText(zh);
+    en = workText(en);
     if (P.lang === "en") return esc(en || zh || "");
     var s = esc(zh || en || "");
     if (P.lang === "both" && en && en !== zh) s += '<div class="en" lang="en">' + esc(en) + "</div>";
@@ -315,7 +377,7 @@
   /* 题库管理：重命名 / 删除（内置 PP2 不可删），最多保存 MAX_PACKS 个 */
   function openManage() {
     var rows = P.packs.map(function (p) {
-      var builtin = p.id === "pp2";
+      var builtin = p.id === BUILTIN_ID;
       return '<div class="pack-row">' +
         '<input type="text" data-ptitle="' + esc(p.id) + '" value="' + esc(p.title) + '"' + (builtin ? " disabled" : "") + ">" +
         '<span class="cnt">' + (p.questions || []).length + " " + L("题", "q") + "</span>" +
@@ -435,7 +497,7 @@
       ["wrong", "错题" + (w ? " (" + w + ")" : ""), "Mistakes" + (w ? " (" + w + ")" : "")]];
     var h = '<div class="tabs">' + tabs.map(function (t) {
       return '<div data-tab="' + t[0] + '" class="' + (S.tab === t[0] ? "on" : "") + '">' +
-        esc(P.lang === "en" ? t[2] : t[1]) + "</div>";
+        esc(workText(P.lang === "en" ? t[2] : t[1])) + "</div>";
     }).join("") + "</div>";
 
     if (S.tab === "syllabus") {
@@ -472,7 +534,7 @@
       h += q ? renderQuestion(q, S.idx, S.order.length)
         : '<div class="card"><div class="empty"><div class="big">✨</div>' +
           L("这个主题还没有练习题，去上传材料生成吧。", "No questions yet — generate some from your material.") +
-          '</div><div class="row" style="justify-content:center"><button class="btn btn-primary" data-g ai>＋ 上传材料生成</button></div></div>';
+          '</div><div class="row" style="justify-content:center"><button class="btn btn-primary" data-g ai>' + workText("＋ 上传材料生成") + '</button></div></div>';
     } else if (S.tab === "wrong") {
       var ws = itemsOf(s.key).filter(function (q) { return P.wrong[q.id]; });
       h += ws.length
@@ -982,7 +1044,7 @@
       var res = await fetch(EXAM_FN, {
         method: "POST",
         headers: { apikey: SB_KEY, "Content-Type": "application/json" },
-        body: JSON.stringify({ text: text.slice(0, 60000), title: title, lang: P.lang, count: Number($("#aiCount") && $("#aiCount").value) || 12 })
+        body: JSON.stringify({ text: text.slice(0, 60000), title: title, lang: P.lang, mode: MODE, count: Number($("#aiCount") && $("#aiCount").value) || 12 })
       });
       var data = {};
       try { data = await res.json(); } catch (e) {}

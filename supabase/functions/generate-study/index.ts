@@ -178,9 +178,12 @@ Deno.serve(async (req: Request) => {
   const title = String(body.title || "我的复习材料").slice(0, 60);
   const lang = body.lang === "en" ? "English" : "中文";
   const count = Math.max(3, Math.min(24, Number(body.count) || 10));
+  const isWork = body.mode === "work";
 
   const system = [
-    "你是严谨的学习资料整理与命题助手。只依据用户提供的材料生成内容，不得编造材料之外的事实。",
+    isWork
+      ? "你是严谨的工作资料整理与测评命题助手。只依据用户提供的 SOP / 培训手册 / 业务制度 / 项目文档生成内容，不得编造材料之外的事实。"
+      : "你是严谨的学习资料整理与命题助手。只依据用户提供的材料生成内容，不得编造材料之外的事实。",
     "输出必须是单个合法 JSON 对象，不要使用 Markdown 代码块，不要附加解释。",
     "结构：",
     '{ "title": string, "description": string, "examMins": number,',
@@ -191,7 +194,7 @@ Deno.serve(async (req: Request) => {
     '    "zh": {"q":"题干","o":["A项","B项","C项","D项"],"e":"解析","rubric":["要点"]},',
     '    "en": {"q":"Question","o":["..."],"e":"Explanation","rubric":["..."]},',
     '    "a": 0, "ans": ["标准答案"], "min": 20, "max": 120 }] }',
-    `要求：输出 ${lang}；subjects 2-6 个；每个 subject 3-8 个考点；revision 每科 1-4 节；questions 约 ${count} 题，混合选择/填空/简答，客观题必须有明确唯一答案，mcq 的 a 为选项下标，input 的 ans 为可接受答案数组；en 字段尽量给出英文对应，材料为中文时可填与 zh 相同。`,
+    `要求：输出 ${lang}；subjects 2-6 个；每个 subject ${isWork ? "3-8 个工作要点 / 操作步骤" : "3-8 个考点"}；revision 每科 1-4 节；questions 约 ${count} 题，混合选择/填空/${isWork ? "案例简答" : "简答"}，客观题必须有明确唯一答案，mcq 的 a 为选项下标，input 的 ans 为可接受答案数组；en 字段尽量给出英文对应，材料为中文时可填与 zh 相同。`,
   ].join("\n");
 
   const base = (Deno.env.get("LLM_BASE_URL") || "https://api.deepseek.com/v1").replace(/\/$/, "");

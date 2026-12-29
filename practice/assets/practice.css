@@ -321,3 +321,19 @@ body #chatFab{
   .gen-steps{grid-template-columns:repeat(2,1fr)}
   .guide{grid-template-columns:1fr}
 }
+
+/* ---------- 学习版 / 工作版切换 ---------- */
+.modebox{
+  display:flex;gap:4px;background:var(--surface);border-radius:999px;padding:4px;
+  box-shadow:inset 4px 4px 9px var(--shd),inset -4px -4px 9px var(--shl);
+}
+.modebox a{
+  text-decoration:none;border:0;background:transparent;color:var(--body);
+  font:inherit;font-size:12.5px;font-weight:800;padding:7px 13px;border-radius:999px;
+  white-space:nowrap;transition:background .15s,color .15s;
+}
+.modebox a.on{background:var(--brand);color:#fff;box-shadow:0 3px 0 var(--d1)}
+.p-hero .p-tools{margin-left:auto}
+/* 题库条按钮：避免白色外阴影在磨砂条上出现灰晕 */
+.packbar .btn{box-shadow:0 4px 0 var(--d1),3px 6px 12px var(--shd)}
+.packbar .btn:active{box-shadow:0 1px 0 var(--d1),2px 4px 8px var(--shd)}
