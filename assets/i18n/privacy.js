@@ -1,0 +1,31 @@
+/* 隐私政策中文词典 */
+window.__i18n = window.__i18n || {};
+window.__i18n["privacy"] = {
+  "Privacy · Milooooooooos Website": "隐私政策 · Milooooooooos 小站",
+  "← Back home": "← 回首页",
+  "Last updated: December 2026": "最后更新：2026 年 12 月",
+  "Short version: if you don't sign in, your data never leaves your device.": "一句话版本：不登录的话，你的数据永远不会离开你的设备。",
+  "When you're not signed in": "未登录时",
+  "Everything — timer records, mistake notes, photos — is stored in your browser's local storage. Nothing is sent to a server. I can't see any of it, because I never receive it.": "所有数据——计时记录、错题笔记、照片——都存在浏览器的本地存储里，不会发送到任何服务器。我看不到任何内容，因为我根本收不到。",
+  "When you sign in": "登录后",
+  "Email": "邮箱",
+  "goes to Supabase, a database service, so it can send you a code and identify your account;": "会交给数据库服务 Supabase，用于给你发验证码、识别你的账号；",
+  "Your study data": "你的学习数据",
+  "is stored in a record under your own account. Only someone signed in as you can read or write it;": "存在你自己账号名下的一条记录里，只有以你的身份登录才能读写；",
+  "It's used only to sync across your devices.": "只用于在你的设备之间同步。",
+  "No one except Supabase can see this data.": "除了 Supabase，没有人能看到这些数据。",
+  "What I don't do": "我不会做的事",
+  "No ads, no ad networks;": "没有广告，没有广告联盟；",
+  "No analytics, heatmaps, or A/B testing scripts;": "没有统计脚本、热力图或 A/B 测试；",
+  "No selling your data, and no training models on it.": "不出售你的数据，也不用它训练模型。",
+  "Cookies": "Cookies",
+  "No tracking cookies. Your sign-in state is kept in local storage and cleared when you sign out.": "没有跟踪 Cookie。登录状态保存在本地存储里，退出登录时清除。",
+  "Your choices": "你的选择",
+  "Take it": "带走",
+  "— Settings → Export gives you a single JSON file with everything;": "——设置 → 导出，一个 JSON 文件包含全部数据；",
+  "Delete it": "删除",
+  "— Settings → Clear all data. For cloud data, email me;": "——设置 → 清空所有数据。云端数据请发邮件给我；",
+  "Skip accounts": "不注册",
+  "— everything works without signing in, except syncing.": "——除了同步，不登录一切功能照常使用。",
+  "Privacy questions:": "隐私相关问题："
+};

@@ -1,0 +1,31 @@
+/* 使用指南 guide/ 中文词典（页面主体已是中文，这里补齐英文 UI 标签） */
+window.__i18n = window.__i18n || {};
+window.__i18n["guide"] = {
+  "使用指南 · Milooooooooos": "使用指南 · Milooooooooos 小站",
+  "Timer": "计时器",
+  "Tasks": "任务",
+  "Hours": "工时",
+  "Weekly": "每周",
+  "Water": "水分",
+  "Sunlight": "光照",
+  "Feed": "施肥",
+  " 浇水、": "、",
+  " 补光、": "、",
+  " 施肥。": "。",
+  "Sell an item": "卖东西",
+  "→ 填名字、商品、价格、描述、照片 → Publish。": "→ 填名字、商品、价格、描述、照片 → 发布。",
+  "：Browse 里逛 → 点": "：在「逛一逛」里浏览 → 点",
+  "Reserve": "预订",
+  "My listings": "我的发布",
+  "Agreement →": "协议书 →",
+  "Download for Mac": "下载 Mac 版",
+  "Download for Windows": "下载 Windows 版",
+  "；SmartScreen 点 More info → Run anyway。": "；SmartScreen 点「更多信息」→「仍要运行」。",
+  "Pet": "宠物",
+  "Notebook": "笔记本",
+  "Reminders": "提醒",
+  "Care": "照顾",
+  "Style": "样式",
+  "Users": "用户",
+  "Visits": "访问"
+};

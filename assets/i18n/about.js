@@ -1,0 +1,32 @@
+/* 关于页中文词典 */
+window.__i18n = window.__i18n || {};
+window.__i18n["about"] = {
+  "About · Milo": "关于 · Milo",
+  "About": "关于",
+  "Hi, I'm Milo.": "嗨，我是 Milo。",
+  "9th grade student. I build small tools for studying, then put them online.": "九年级学生。我做学习用的小工具，然后把它们放到网上。",
+  "I'm Milo, in 9th grade. I built this site for myself at first — a few tools I wanted to use every day. Then I thought: if it's already here, why not put it online so anyone can use it.": "我是 Milo，九年级。这个站起初是做给自己的——几个我每天都想用的工具。后来我想：既然都做好了，不如放到网上，谁都能用。",
+  "I don't like studying just to tick a box. How long did I study? Which questions do I keep getting wrong? Where did the time go? When you can't see any of this, it's easy to feel busy without getting better. The dashboard makes it visible.": "我不喜欢为了打卡而学习。学了多久？哪些题一直在错？时间都去哪儿了？看不见这些的时候，很容易瞎忙却没进步。学习看板让它们变得看得见。",
+  "Building it taught me something too: how to turn a vague complaint (\"not enough time\") into a real question (\"where is the time going?\"), and then into something that works.": "做这个站也教会我一件事：怎么把一句模糊的抱怨（「时间不够」）变成一个真正的问题（「时间都去哪儿了？」），再变成一个能用的东西。",
+  "I'm still in school, so progress is slow. If something feels off, email me.": "我还在上学，所以进度不快。哪里觉得不对，发邮件告诉我。",
+  "Now": "现在",
+  "9th grade student": "九年级学生",
+  "Building": "正在做",
+  "Study dashboard · this site": "学习看板 · 这个站",
+  "Tools": "工具",
+  "Status": "状态",
+  "Always updating": "持续更新中",
+  "Send an email": "发邮件",
+  "What I'm working on": "我在做什么",
+  "One person. Priorities change.": "一个人做，优先级随时会变。",
+  "Study dashboard": "学习看板",
+  "Focus timer, photo notes, spaced review, simple stats. Built for phones. Data stays on your device by default.": "专注计时、拍照笔记、间隔复习、简单统计。为手机而做，数据默认留在你的设备上。",
+  "Open →": "打开 →",
+  "This site": "这个站",
+  "A place for the tools and ideas. Also practice at finishing something from start to finish.": "放工具和想法的地方，也是练习把一件事从头做完的地方。",
+  "Back home →": "回首页 →",
+  "Next": "接下来",
+  "Cloud sync, more devices, subject templates. When I get to it — no rush.": "云同步、更多设备、科目模板。等有空再做——不急。",
+  "Say hello": "打个招呼",
+  "Questions, ideas, or just want to show me what you use — email works best.": "问题、想法，或者只是想给我看看你在用什么——发邮件最好。"
+};
